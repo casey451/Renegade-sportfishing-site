@@ -1,0 +1,64 @@
+---
+// Site footer, every page (05 task 7; DESIGN-DECISIONS §2.3 Footer, §5 Footer, O16). Lives in Base.astro.
+// Copy is 02 §7 plus O16: logo · Built on Good Times · H&M Landing · 2803 Emerson St · Directions ·
+// Book Online · Instagram · Privacy · Accessibility · © {year} Renegade Sportfishing (25 words allowed, about 18 used).
+// Instagram appears once INSTAGRAM is set in site.ts (the handle is not confirmed). The year is the build year
+// in the HTML and the visitor's current year once motion.ts runs (04 §10), so Jan 1 needs no rebuild.
+// The logo is the stand-in compact mark (site.ts LOGO) until the vector logo with COAST TO COAST arrives (07 Q20).
+// Effects by name: rise (slogan), line-draw (the hairline above the meta).
+import '../styles/ui.css';
+import '../styles/motion.css';
+import { ADDRESS, DIRECTIONS_HREF, INSTAGRAM, LOGO } from '../data/site';
+import { bookLink } from '../scripts/booking';
+
+const year = new Date().getFullYear();
+---
+<footer class="footer" data-budget="footer">
+  <div class="footer__inner">
+    <a class="footer__logo" href="/" data-budget-ignore>
+      <picture>
+        <source type="image/avif" srcset={LOGO.avif} />
+        <img src={LOGO.webp} width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing" loading="lazy" decoding="async" />
+      </picture>
+    </a>
+    <p class="footer__slogan" data-rise>Built on Good Times</p>
+    <div class="footer__meta label" data-line>
+      <p class="footer__addr">{ADDRESS.join(' · ')} · <a href={DIRECTIONS_HREF}>Directions</a></p>
+      <nav aria-label="Footer">
+        <ul class="footer__links">
+          <li><a {...bookLink()}>Book Online</a></li>
+          {INSTAGRAM && <li><a href={INSTAGRAM.href}>Instagram</a></li>}
+          <li><a href="/privacy/">Privacy</a></li>
+          <li><a href="/accessibility/">Accessibility</a></li>
+        </ul>
+      </nav>
+      <p class="footer__copy">© <span data-year>{year}</span> Renegade Sportfishing</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--ink); padding: 4.5rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom)); }
+  .footer__inner { display: grid; justify-items: center; gap: var(--space-5); max-width: var(--max-width); margin-inline: auto; text-align: center; }
+  .footer__logo { display: block; width: 13.75rem; } /* 220 */
+  .footer__logo img { width: 100%; height: auto; }
+  .footer__slogan { font-family: var(--font-serif); font-style: italic; font-size: 2.25rem; line-height: 1.1; color: var(--accent-soft); }
+  .footer__meta { --rule: var(--line); display: grid; justify-items: center; gap: var(--space-1); width: 100%; margin-top: var(--space-5); padding-top: var(--space-5); color: var(--cream-2); }
+  .footer__meta p { margin: 0; }
+  .footer__meta a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; text-decoration: none; }
+  .footer__addr { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.5em; }
+  .footer__links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.5rem; }
+  .footer__copy { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); }
+  @media (hover: hover) {
+    .footer__meta a:hover { color: var(--cream); text-decoration: underline 1px var(--cream); text-underline-offset: 0.5rem; }
+  }
+  @media (min-width: 64em) {
+    .footer { padding: 6rem var(--gutter) 3rem; }
+    .footer__logo { width: 20rem; } /* 320 */
+    .footer__slogan { font-size: 2.75rem; }
+    .footer__meta { grid-template-columns: auto auto auto; justify-content: space-between; align-items: center; justify-items: stretch; gap: var(--space-5); }
+    .footer__addr { flex-wrap: nowrap; white-space: nowrap; }
+    .footer__addr { justify-content: flex-start; }
+    .footer__copy { justify-content: flex-end; }
+  }
+</style>

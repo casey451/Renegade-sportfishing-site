@@ -70,6 +70,10 @@ if (header) {
 // iOS Safari only shows :active (`press`) if the document has a touch listener (08 §3).
 document.addEventListener('touchstart', () => {}, { passive: true });
 
+// Things that keep themselves current with no rebuild (04 §10): the footer year, and anything past its `data-ends`.
+for (const el of document.querySelectorAll<HTMLElement>('[data-year]')) el.textContent = '' + new Date().getFullYear();
+for (const el of document.querySelectorAll<HTMLElement>('[data-ends]')) if (Date.now() >= Date.parse(el.dataset.ends!)) el.hidden = true;
+
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // swap (/trips/): the panels switch by `:target`, so the page works without this. Here: no scroll jump,

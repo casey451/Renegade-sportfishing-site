@@ -1,0 +1,41 @@
+---
+// The privacy policy text (04 §8: CalOPPA). Sections: what the site collects, booking and payments, cookies and
+// Do Not Track, your California rights, children, changes, contact. Phone and email appear only once PHONE / EMAIL
+// are set in site.ts. The booking service named here follows BOOKING.provider, so the text stays true when the
+// service changes. NOT LEGAL ADVICE: Casey to review before launch (notes.md, Dec 14).
+import { ADDRESS, BOOKING, EMAIL, PHONE } from '../data/site';
+
+const SERVICE: Record<string, string> = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' };
+const service = SERVICE[BOOKING.provider];
+const interim = BOOKING.provider === 'interim';
+const sections = [
+  ['What this site collects', ['This site has no forms, accounts, ads or sign-ups, and it does not ask for your name, phone or email.', 'We count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you. Our host, Cloudflare, handles your IP address to deliver the pages and keep them secure.', 'The weather and water readings on the home page come from NOAA through our own server. Nothing about you is sent to NOAA.']],
+  ['Booking and payments', [interim
+    ? `When you tap Book you leave this site for ${service}'s booking page, which takes your name, contact details and payment and sets its own cookies. Its privacy policy applies there. We do not see your card details.`
+    : `When you tap Book, ${service} takes your name, contact details and payment and sets its own cookies, in a window over this site or on its own page. Its privacy policy applies, and it is linked on its booking page. We do not see your card details.`]],
+  ['Cookies and Do Not Track', ['This site sets no cookies and does not track you across other sites.', 'Because it does not track visitors, it treats everyone the same whether or not your browser sends a Do Not Track signal.']],
+  ['Your California rights', ['If you live in California you can ask what personal information we hold about you and ask us to delete it. Contact us using the details below.']],
+  ['Children', ['This site is not aimed at children under 13 and collects nothing from them.']],
+  ['Changes', ['If this policy changes, the new version goes on this page with a new date at the top.']],
+] as const;
+const address = `${ADDRESS.join(', ')}, San Diego, CA 92106`;
+---
+{sections.map(([heading, paras]) => (
+  <section class="legal-section" data-line>
+    <h2 data-rise>{heading}</h2>
+    <div class="legal-text" data-rise>{paras.map((p) => <p>{p}</p>)}</div>
+  </section>
+))}
+<section class="legal-section" data-line>
+  <h2 data-rise>Contact</h2>
+  <div class="legal-text" data-rise>
+    <p>Renegade Sportfishing, {address}.</p>
+    {(PHONE || EMAIL) && (
+      <p>
+        {PHONE && <>Phone <a href={`tel:${PHONE.tel}`}>{PHONE.display}</a></>}
+        {PHONE && EMAIL && <br />}
+        {EMAIL && <>Email <a href={`mailto:${EMAIL.mailto}`}>{EMAIL.display}</a></>}
+      </p>
+    )}
+  </div>
+</section>

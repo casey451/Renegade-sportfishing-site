@@ -29,6 +29,8 @@ export const SHOW_SAMPLE_PRICES = true;
 /** Promo chip (02 §7). Hidden by itself once `ends` passes: end of May 31, 2027 in San Diego. */
 export const PROMO = {
   parts: ['May', 'Overnight'],
+  /** The trip the May card and chip are for (a `TripLength` in trips.ts); the card's "Limited load" comes from it. */
+  trip: 'overnight' as const,
   price: '$199',
   ends: '2027-06-01T07:00:00Z',
   href: '/trips/#open',
@@ -46,6 +48,21 @@ export const NAV = [
  * and the menu shows Directions alone, full width, in place of Call · Directions.
  */
 export const PHONE: { display: string; tel: string } | undefined = undefined;
+
+/**
+ * Email: waits on Jimmy (07 Q7). While undefined, every email slot (the /accessibility/ button, the privacy
+ * page's contact line) is left out. Same rule as PHONE. Use `{ display: 'info@…', mailto: 'info@…' }`.
+ */
+export const EMAIL: { display: string; mailto: string } | undefined = undefined;
+
+/**
+ * Instagram: the full handle is not confirmed (06: "@daiwa_p…", and it may be renamed). While undefined the
+ * footer leaves the Instagram link out (O16 lists it, but a guessed address would be worse than none).
+ */
+export const INSTAGRAM: { href: string } | undefined = undefined;
+
+/** Date shown at the top of the privacy and accessibility pages. Update it whenever either page's text changes. */
+export const LEGAL_UPDATED = 'December 14, 2026';
 
 /** The landing, as the copy writes it (02 §7), and a maps link that opens Apple or Google Maps on phones. */
 export const ADDRESS = ['H&M Landing', '2803 Emerson St'] as const;

@@ -110,7 +110,10 @@ for (const file of htmlFiles(dist)) {
   pages++;
   const notes = [`${r.total} words`];
   const pageMax = PAGE_MAX[route];
-  if (pageMax !== undefined && r.total > pageMax) fail(`${route}: ${r.total} words, limit ${pageMax}`);
+  // The 404's 6 words are its own copy: the header and the footer line have their own budgets above.
+  const own = r.total - ['header', 'footer'].reduce((a, n) => a + (r.sections[n] ?? []).reduce((b, c) => b + c.count, 0), 0);
+  if (route === '/404.html') notes.push(`${own} own words`);
+  if (pageMax !== undefined && (route === '/404.html' ? own : r.total) > pageMax) fail(`${route}: ${route === '/404.html' ? own : r.total} words, limit ${pageMax}`);
   if (route === '/' && r.fold > FOLD_MAX) fail(`${route}: ${r.fold} words above the fold, limit ${FOLD_MAX}`);
   if (route === '/') notes.push(`${r.fold} above fold`);
   for (const [name, list] of Object.entries(r.sections)) {

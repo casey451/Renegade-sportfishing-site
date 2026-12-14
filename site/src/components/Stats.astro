@@ -1,0 +1,86 @@
+---
+// The Renegade by the numbers (05 task 7; DESIGN-DECISIONS §2.3 "02 The Renegade", §2.5 specs, O13).
+// variant 'strip' (home 02): five stat cells, number + raised unit, name below, hairline above each (`line-draw`),
+//   cells `rise`. 2 columns on phones (the sixth cell is left free for `See inside →`), 5 across from tablet up.
+//   Copy is 02 §7: 60 ft Length · 20 Bunks · 11 kn Cruise · 3 well Bait tank · 2 ton Fish hold.
+// variant 'rows' (/renegade/): the spec list as hairline rows (`row`), name left, value right. Copy is 01's list;
+//   Galley and A/C have no value (the copy gives none, and "Yes" would be a new word).
+// Count-up only on 60, 20 and 11 (O13): `data-count` is on those and nowhere else. The final numbers are in the
+// HTML, so no script means no change; motion.ts counts them once when they come into view.
+// Prop: variant = 'strip' | 'rows' (default 'strip').
+import '../styles/motion.css';
+
+interface Props {
+  variant?: 'strip' | 'rows';
+}
+const { variant = 'strip' } = Astro.props;
+
+const STRIP = [
+  { n: '60', unit: 'ft', name: 'Length', count: true },
+  { n: '20', unit: '', name: 'Bunks', count: true },
+  { n: '11', unit: 'kn', name: 'Cruise', count: true },
+  { n: '3', unit: 'well', name: 'Bait tank' },
+  { n: '2', unit: 'ton', name: 'Fish hold' },
+];
+
+// Spec rows (01 /renegade/). `n` is the number that counts up, `rest` the text after it.
+const ROWS: { name: string; n?: string; rest?: string; count?: boolean }[] = [
+  { name: 'Length', n: '60', rest: ' ft', count: true },
+  { name: 'Beam', n: '18', rest: ' ft' },
+  { name: 'Bunks', n: '20', count: true },
+  { name: 'Licensed for', n: '44' },
+  { name: 'Cruise', n: '11', rest: ' kn', count: true },
+  { name: 'Fish hold', n: '2', rest: '-ton refrigerated' },
+  { name: 'Bait tank', n: '3', rest: ' wells' },
+  { name: 'Galley' },
+  { name: 'Heads', n: '2' },
+  { name: 'Shower', n: '1' },
+  { name: 'A/C' },
+];
+---
+{variant === 'strip' ? (
+  <ul class="stats">
+    {STRIP.map((s) => (
+      <li class="stat" data-line>
+        <div class="stat__body" data-rise>
+          <span class="stat__num serif"><span data-count={s.count ? '' : undefined}>{s.n}</span>{s.unit && <span class="stat__unit label">{s.unit}</span>}</span>
+          <span class="stat__name label">{s.name}</span>
+        </div>
+      </li>
+    ))}
+  </ul>
+) : (
+  <dl class="specs">
+    {ROWS.map((r, i) => (
+      <div class="spec" data-row={i === ROWS.length - 1 ? 'last' : ''}>
+        <dt class="label">{r.name}</dt>
+        {r.n && <dd class="serif">{r.count ? <span data-count>{r.n}</span> : r.n}{r.rest}</dd>}
+      </div>
+    ))}
+  </dl>
+)}
+
+<style>
+  /* strip */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--col-gap); margin: 0; }
+  .stat { padding: var(--space-5) 0 var(--space-6); }
+  .stat__body { display: grid; gap: var(--space-2); }
+  .stat__num { font-size: var(--fs-stat); line-height: 1; white-space: nowrap; }
+  .stat__unit { margin-inline-start: 0.5em; vertical-align: 1.1em; color: var(--cream-2); }
+  .stat__name { color: var(--cream-2); }
+  @media (min-width: 48em) {
+    .stats { grid-template-columns: repeat(5, 1fr); }
+    .stat { padding-inline-start: var(--space-5); }
+    .stat:first-child { padding-inline-start: 0; }
+    /* vertical hairlines between cells */
+    .stat + .stat::after { content: ''; position: absolute; inset: var(--space-5) auto var(--space-6) 0; width: 1px; background: var(--line); }
+  }
+
+  /* rows */
+  .specs { display: grid; margin: 0; }
+  .spec { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); min-height: 4rem; padding-block: var(--space-3); }
+  .spec { align-items: center; }
+  .spec dt { color: var(--cream-2); }
+  .spec dd { margin: 0; font-size: var(--fs-trip); line-height: 1.1; text-align: end; }
+  @media (min-width: 64em) { .spec { min-height: 4.5rem; } }
+</style>

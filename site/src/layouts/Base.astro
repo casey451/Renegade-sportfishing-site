@@ -5,6 +5,7 @@ import { transform } from 'esbuild';
 import bootSource from '../scripts/boot.js?raw';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
 import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
@@ -13,8 +14,10 @@ interface Props {
   hero?: boolean;
   /** Keep the page out of search results (test pages). */
   noindex?: boolean;
+  /** The shared footer (every page). Only the 404 turns it off: it ends on one label line instead (O19). */
+  footer?: boolean;
 }
-const { title, description, hero = false, noindex = false } = Astro.props;
+const { title, description, hero = false, noindex = false, footer = true } = Astro.props;
 
 // boot.js runs inline before first paint (04 §3). Its CSP hash is added to dist/_headers by integrations/csp-hash.mjs.
 const preload = hero ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes] : 0;
@@ -39,9 +42,10 @@ const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload
     <noscript><style>[data-menu-btn]{display:none!important}.site-header::before{opacity:1}@supports (animation-timeline:scroll()){.site-header::before{animation:hs linear both;animation-timeline:scroll(root);animation-range:0 80px}@keyframes hs{from{opacity:0}}}</style></noscript>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main" data-budget-ignore>Skip to content</a>
     <div class="depth" aria-hidden="true"></div>
     <Header />
     <slot />
+    {footer && <Footer />}
   </body>
 </html>

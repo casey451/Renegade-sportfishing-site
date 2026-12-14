@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import LegalPage from '../components/LegalPage.astro';
+import AccessibilityContent from '../components/AccessibilityContent.astro';
+import { LEGAL_UPDATED } from '../data/site';
+---
+<Base title="Accessibility | Renegade Sportfishing" description="How this site supports keyboards, screen readers and reduced motion, and how to get help booking.">
+  <LegalPage title="Accessibility" updated={LEGAL_UPDATED}>
+    <AccessibilityContent />
+  </LegalPage>
+</Base>

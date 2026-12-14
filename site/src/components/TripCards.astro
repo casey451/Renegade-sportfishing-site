@@ -1,0 +1,183 @@
+---
+// Trip cards (05 task 7; DESIGN-DECISIONS §2.3 "01 Trips", §5 "Trip card and trip rows"; O1, O12, O17).
+// Two parts, shown together or one at a time (Fable places them: on desktop the card is pinned in the rail and
+// the rates fill the list column):
+//   card   the May Open Party card: one link, "Book Overnight, May, Open Party". Comes from PROMO (site.ts)
+//          and the overnight row of TRIPS (trips.ts). Hides itself after PROMO.ends (motion.ts, `data-ends`).
+//   rates  the Charter Rates label and a real table: Trip · Max anglers · Rate · Book. One row per TRIPS entry.
+// Props: show = 'both' | 'card' | 'rates' (default 'both'); feeNote = show "+3.5% card fee" under the rates
+//   (default true) / on the card (default false: the card sits beside the rates on home, put it where it reads best).
+// Prices: typed in trips.ts until a booking service feeds them (notes.md, Dec 14). Each price is marked
+//   `data-sample`; the whole Rate column and the card's price are left out while SHOW_SAMPLE_PRICES is false
+//   (F5) and the layout closes up. Open-party prices that are null in trips.ts are never rendered.
+// Book links come from bookLink() only (booking.ts). Effects by name: rise (card), row + span + press (rows).
+import '../styles/ui.css';
+import '../styles/motion.css';
+import Arrow from './Arrow.astro';
+import { PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
+import { CARD_FEE_NOTE, TRIPS, usd, type TripLength } from '../data/trips';
+import { bookLink } from '../scripts/booking';
+
+interface Props {
+  show?: 'both' | 'card' | 'rates';
+  feeNote?: boolean;
+}
+const { show = 'both', feeNote } = Astro.props;
+
+// Trip length as a share of the row (half day 20% of the row … 2.5 day 100%): the brass `span` line.
+const SPAN: Record<TripLength, number> = { half: 0.2, 'three-quarter': 0.3, full: 0.4, overnight: 0.55, 'one-half': 0.7, two: 0.85, 'two-half': 1 };
+
+const promoTrip = TRIPS.find((t) => t.id === PROMO.trip)!;
+const promoLive = Date.now() < Date.parse(PROMO.ends); // build-time check; motion.ts checks again on every visit
+const cardPrice = SHOW_SAMPLE_PRICES ? PROMO.price : undefined;
+const showRate = SHOW_SAMPLE_PRICES;
+const fee = (on: boolean | undefined, fallback: boolean) => (on ?? fallback) && SHOW_SAMPLE_PRICES;
+const uid = 'charter-rates';
+---
+{show !== 'rates' && promoLive && (
+  <div class="trip-card-wrap" data-ends={PROMO.ends}>
+    <a class="trip-card" {...bookLink({ trip: promoTrip.id, kind: 'open-party' })} data-rise data-press>
+      <span class="sr-only">Book </span>
+      <span class="trip-card__kicker label">{PROMO.parts[0]} · Open Party</span>
+      <span class="trip-card__name serif">{promoTrip.label}</span>
+      {cardPrice && <span class="trip-card__price" data-sample>{cardPrice}</span>}
+      <span class="trip-card__meta label">Per angler · Limited load {promoTrip.charterMaxAnglers}</span>
+    </a>
+    {fee(feeNote, false) && <p class="trip-card__note">{CARD_FEE_NOTE}</p>}
+  </div>
+)}
+
+{show !== 'card' && (
+  <div class="rates-wrap">
+    <p class="rates__title label" id={uid}>Charter Rates</p>
+    <table class:list={['rates', !showRate && 'rates--free']} role="table" aria-labelledby={uid}>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col" class="rates__h-trip label">Trip</th>
+          <th role="columnheader" scope="col" class="rates__h-max label">Max anglers</th>
+          {showRate && <th role="columnheader" scope="col" class="rates__h-rate label">Rate</th>}
+          <th role="columnheader" scope="col" class="rates__h-book label">Book</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {TRIPS.map((t, i) => (
+          <tr role="row" data-row={i === TRIPS.length - 1 ? 'last' : ''} data-press="row">
+            <td role="cell" class="rates__trip">
+              <span class="rates__n label" aria-hidden="true" data-budget-ignore>{String(i + 1).padStart(2, '0')}</span>
+              <span class="rates__name serif">{t.label}</span>
+            </td>
+            <td role="cell" class="rates__max label"><span class="rates__k" aria-hidden="true" data-budget-ignore>Max anglers </span>{t.charterMaxAnglers}</td>
+            {showRate && <td role="cell" class="rates__rate"><span data-sample>{usd(t.charterTotal)}</span></td>}
+            <td role="cell" class="rates__go">
+              <a class="rates__book label" {...bookLink({ trip: t.id, kind: 'charter' })} aria-label={`Book ${t.label} charter`}>
+                <span class="rates__book-text">Book</span><Arrow />
+              </a>
+            </td>
+            <td role="presentation" aria-hidden="true" data-span style={`--span:${SPAN[t.id]}`}></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {fee(feeNote, true) && <p class="rates__note">{CARD_FEE_NOTE}</p>}
+  </div>
+)}
+
+<style>
+  /* ---- the card ---- */
+  .trip-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'kicker kicker' 'name price' 'meta meta';
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    padding: 1.75rem; /* 28 */
+    background: var(--navy-2);
+    border: var(--hairline);
+    border-radius: var(--radius);
+    color: var(--cream);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color var(--dur-hover) var(--ease), transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
+  }
+  .trip-card__kicker { grid-area: kicker; color: var(--accent-soft); margin-bottom: var(--space-1); }
+  .trip-card__name { grid-area: name; font-size: var(--fs-trip); line-height: 1.1; }
+  .trip-card__price { grid-area: price; font-family: var(--font-serif); font-style: italic; font-size: var(--fs-price); line-height: 1; }
+  .trip-card__meta { grid-area: meta; color: var(--cream-2); margin-top: var(--space-2); }
+  .trip-card-wrap[hidden] { display: none; }
+  .trip-card__note, .rates__note { margin-top: var(--space-3); color: var(--cream-2); font-size: var(--fs-small); }
+  @media (hover: hover) {
+    .trip-card:hover { border-color: rgb(198 161 91 / 0.6); }
+  }
+  @media (min-width: 64em) {
+    .trip-card { grid-template-columns: 1fr; grid-template-areas: 'kicker' 'name' 'price' 'meta'; padding: 2rem; }
+  }
+
+  /* ---- the charter rate table ----
+     A real <table> with explicit roles: each row is a grid (so the name and "Max anglers" can stack on phones),
+     and browsers that drop table semantics from a grid row keep them through the roles. */
+  .rates__title { color: var(--accent-soft); margin-bottom: var(--space-4); }
+  .rates, .rates thead, .rates tbody { display: block; width: 100%; border-collapse: collapse; }
+  .rates tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 2.75rem;
+    grid-template-areas: 'trip rate go' 'max rate go';
+    align-items: center;
+    align-content: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    min-height: 5.5rem; /* 88: two lines */
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rates--free tr { grid-template-columns: minmax(0, 1fr) 2.75rem; grid-template-areas: 'trip go' 'max go'; }
+  .rates td, .rates th { padding: 0; font-weight: 400; text-align: start; }
+  .rates thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* phones: heads are read, not seen */
+  .rates__trip, .rates__h-trip { grid-area: trip; display: flex; align-items: baseline; gap: var(--space-4); }
+  .rates__name { font-size: var(--fs-trip); line-height: 1.1; }
+  .rates__n { color: var(--cream-2); min-width: 1.5rem; display: none; }
+  .rates__max, .rates__h-max { grid-area: max; color: var(--cream-2); }
+  .rates__k { text-transform: uppercase; }
+  .rates__rate, .rates__h-rate { grid-area: rate; text-align: end; font-variant-numeric: tabular-nums; }
+  .rates__rate { font-size: var(--fs-body); }
+  .rates__go, .rates__h-book { grid-area: go; justify-self: end; }
+  .rates__book {
+    position: static; /* the link stretches over its row (the row is the containing block) */
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .rates__book::after { content: ''; position: absolute; inset: 0; }
+  .rates__book:focus-visible { outline: none; }
+  .rates__book:focus-visible::after { outline: 2px solid var(--cream); outline-offset: -2px; border-radius: var(--radius); }
+  .rates__book-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rates__book .quiet__arrow { transition: transform var(--dur-hover) var(--ease); }
+  .rates [data-span] { display: block; }
+  @media (hover: hover) {
+    .rates tbody tr:hover { --rule: rgb(243 235 221 / 0.3); }
+    .rates tbody tr:hover .quiet__arrow { transform: translateX(4px); }
+  }
+
+  /* tablet and up: heads visible, one line per row */
+  @media (min-width: 48em) {
+    .rates thead { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    .rates thead tr { min-height: 0; padding-block: var(--space-3); }
+    .rates th { color: var(--cream-2); }
+    .rates tr {
+      grid-template-columns: minmax(0, 1fr) 9.5rem 8rem 8rem;
+      grid-template-areas: 'trip max rate go';
+      min-height: 4.75rem;
+    }
+    .rates--free tr { grid-template-columns: minmax(0, 1fr) 9.5rem 8rem; grid-template-areas: 'trip max go'; }
+    .rates__max, .rates__h-max { text-align: end; }
+    .rates__k { display: none; }
+    .rates__book-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; text-decoration: underline 1px rgb(243 235 221 / 0.35); text-underline-offset: 0.5rem; }
+  }
+  @media (min-width: 64em) {
+    .rates tr { min-height: var(--row-h); }
+    .rates__n { display: block; }
+  }
+</style>

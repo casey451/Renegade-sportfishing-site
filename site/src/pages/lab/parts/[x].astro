@@ -1,0 +1,46 @@
+---
+// Scratch route for the task 7 components (05 task 7): the components on stand-in sections, so the word budgets,
+// axe and Playwright checks can see them. Like the motion lab it is built ONLY with MOTION_LAB=1
+// (`npm run build:lab`), never in a normal build or a deploy, and it is noindex. Page composition is task 9.
+import Base from '../../../layouts/Base.astro';
+import TripCards from '../../../components/TripCards.astro';
+import TripCalendar from '../../../components/TripCalendar.astro';
+import Stats from '../../../components/Stats.astro';
+import InfoRows from '../../../components/InfoRows.astro';
+import { INFO_GROUPS } from '../../../data/info';
+
+export function getStaticPaths() {
+  return process.env.MOTION_LAB ? [{ params: { x: 'components' } }] : [];
+}
+---
+<Base noindex title="Components lab" description="Task 7 components on stand-in sections.">
+  <main id="main" style="padding-top: calc(var(--header-h) + 2rem)">
+    <h1 class="sr-only">Components lab</h1>
+    <section style="padding: 2rem var(--gutter)" data-budget="trips">
+      <p class="label" style="color: var(--accent-soft)">01</p>
+      <h2>Trips</h2>
+      <TripCards />
+      <a class="quiet" href="/trips/#charter">Charter details <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
+    </section>
+    <section style="padding: 2rem var(--gutter)" data-budget="renegade">
+      <p class="label" style="color: var(--accent-soft)">02</p>
+      <h2>The Renegade</h2>
+      <p class="serif italic">Founded on Old Testament Values</p>
+      <Stats />
+      <a class="quiet" href="/renegade/">See inside <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
+    </section>
+    <section style="padding: 2rem var(--gutter)" data-budget="info">
+      <p class="label" style="color: var(--accent-soft)">03</p>
+      <h2>Trip Info</h2>
+      <InfoRows />
+      <a class="quiet" href="/info/">All trip info <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
+    </section>
+    <section style="padding: 2rem var(--gutter)" id="specs"><h2>Specs</h2><Stats variant="rows" /></section>
+    <section style="padding: 2rem var(--gutter)" id="calendar"><h2>Calendar</h2><TripCalendar /></section>
+    <section style="padding: 2rem var(--gutter)" id="calendar-list"><h2>Calendar list</h2><TripCalendar view="list" label="Open Party dates, list" /></section>
+    <section style="padding: 2rem var(--gutter)" id="info-page">
+      <h2>Info page</h2>
+      {INFO_GROUPS.map((g) => (<><p class="label" style="color: var(--accent-soft); margin-top: 2rem">{g.label}</p><InfoRows variant="page" rows={g.rows} /></>))}
+    </section>
+  </main>
+</Base>

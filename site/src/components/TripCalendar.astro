@@ -1,0 +1,136 @@
+---
+// Trip calendar (05 task 7; notes.md Dec 14: the calendar is OUR design, never the booking service's embed).
+// Not live (`CALENDAR_LIVE` false in trips.ts, i.e. no provider feed yet): renders the designed empty state only,
+// "Dates coming soon" and a Book a Trip button (DESIGN-DECISIONS §2.4: with no live dates the month and arrows
+// are not rendered). Live: src/scripts/calendar.ts fills it from `loadAvailability()` (booking.ts), the same
+// `Availability` shape whatever the service, and swaps the empty state for a month bar (name, two arrow buttons)
+// and the dates. If the feed answers with nothing, or fails, the empty state stays. A date's Book link carries the
+// availability id, so it opens the service's checkout on that exact departure.
+// Props:
+//   view  'auto' (default): month grid from 768 px up, list on phones. 'month' or 'list' force one.
+//         ('list' is the dated-rows layout of §2.4: day, trip, spots, price, Book.)
+//   label the section's accessible name (default "Open Party dates"; make it unique if a page has two).
+//   live  default CALENDAR_LIVE; a page can force it for a test.
+// A11y: the grid is a real <table> (weekday column heads, `abbr` with the full name, one row per week); each
+// departure is a link named "Book Overnight, Saturday May 1" (or "Join Wait List, …"); the arrows are real
+// buttons with names, disabled at the ends; the month name is a polite live region; sold out keeps full
+// contrast (O12). Keyboard is plain Tab order, so nothing can trap or skip.
+// Effects by name: row (list rows), rise and line-draw (empty state), press (buttons).
+import '../styles/ui.css';
+import '../styles/motion.css';
+import { CALENDAR_LIVE } from '../data/trips';
+import { bookLink } from '../scripts/booking';
+
+interface Props {
+  view?: 'auto' | 'month' | 'list';
+  live?: boolean;
+  label?: string;
+}
+const { view = 'auto', live = CALENDAR_LIVE, label = 'Open Party dates' } = Astro.props;
+---
+<section class="cal" data-calendar data-view={view} aria-label={label}>
+  {live && (
+    <>
+      <div class="cal__bar" data-cal-bar hidden>
+        <p class="cal__month serif" data-cal-month aria-live="polite"></p>
+        <div class="cal__nav">
+          <button class="round" type="button" data-cal-prev aria-label="Previous month">
+            <svg viewBox="0 0 14 14" aria-hidden="true" style="fill:none;stroke:currentColor"><path d="M9 1L3 7l6 6" /></svg>
+          </button>
+          <button class="round" type="button" data-cal-next aria-label="Next month">
+            <svg viewBox="0 0 14 14" aria-hidden="true" style="fill:none;stroke:currentColor"><path d="M5 1l6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="cal__body" data-cal-body hidden></div>
+    </>
+  )}
+  <div class="cal__empty" data-cal-empty data-line="both" data-rise>
+    <p class="cal__empty-text serif">Dates coming soon</p>
+    <a class="book book--lg" {...bookLink()}>Book a Trip</a>
+  </div>
+</section>
+{live && <script>
+  import { mount } from '../scripts/calendar';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-calendar]')) mount(root);
+</script>}
+
+<style is:global>
+  .cal { display: grid; gap: var(--space-5); }
+  .cal__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+    padding-block: var(--space-8);
+  }
+  .cal__empty[hidden], .cal [hidden] { display: none; }
+  .cal__empty-text, .cal__none { font-size: var(--fs-stat); line-height: 1; }
+  .cal__none { padding-block: var(--space-7); }
+
+  .cal__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+  .cal__month { font-size: var(--fs-stat); line-height: 1; }
+  .cal__nav { display: flex; gap: var(--space-3); }
+  .cal .round { width: 3rem; height: 3rem; }
+  .cal .round svg { width: 0.875rem; height: 0.875rem; fill: none; }
+  .cal .round:disabled { opacity: 0.35; cursor: default; }
+
+  /* views */
+  .cal[data-view='auto'] .cal__grid, .cal[data-view='list'] .cal__grid, .cal[data-view='month'] .cal__list { display: none; }
+  @media (min-width: 48em) {
+    .cal[data-view='auto'] .cal__grid { display: table; }
+    .cal[data-view='auto'] .cal__list { display: none; }
+  }
+
+  /* month grid */
+  .cal__grid { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .cal__wd { padding: 0 0 var(--space-3); color: var(--cream-2); font-weight: 500; text-align: start; }
+  .cal__wd abbr { text-decoration: none; }
+  .cal__grid td { vertical-align: top; height: 7rem; padding: var(--space-3) var(--space-2) var(--space-3) 0; border-top: var(--hairline); }
+  .cal__n { display: block; color: var(--cream-2); font-size: var(--fs-small); margin-bottom: var(--space-2); }
+  .cal__deps { display: grid; gap: var(--space-2); }
+  .cal__dep {
+    display: grid;
+    gap: 2px;
+    min-height: var(--tap);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--cream);
+    text-decoration: none;
+    transition: border-color var(--dur-hover) var(--ease), transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
+  }
+  .cal__dep-name { font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.1; }
+  .cal__dep-note { color: var(--accent-soft); letter-spacing: 0.08em; }
+  .cal__dep--out .cal__dep-note { color: var(--cream-2); }
+  .cal__dep:active { transform: scale(0.97); opacity: 0.85; }
+  @media (hover: hover) {
+    .cal__dep:hover { border-color: rgb(198 161 91 / 0.6); }
+  }
+
+  /* list */
+  .cal__list { display: grid; }
+  .cal__row {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    min-height: 9.25rem; /* 148 on phones */
+    padding-block: var(--space-4);
+  }
+  .cal__when { display: grid; justify-items: start; gap: var(--space-1); }
+  .cal__wk, .cal__spots { color: var(--cream-2); }
+  .cal__num { font-size: var(--fs-stat); line-height: 1; }
+  .cal__what { display: grid; gap: var(--space-1); }
+  .cal__name { font-size: var(--fs-trip); line-height: 1.1; }
+  .cal__go { display: grid; justify-items: end; gap: var(--space-3); }
+  .cal__price { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-price); line-height: 1; }
+  .cal__wait-long { display: none; }
+  @media (min-width: 48em) {
+    .cal__row { grid-template-columns: 6rem minmax(0, 1fr) auto; min-height: 7.75rem; }
+    .cal__go { grid-auto-flow: column; align-items: center; gap: var(--space-5); }
+    .cal__wait-long { display: inline; }
+    .cal__wait-short { display: none; }
+    .cal .book { min-height: var(--tap); min-width: 7.5rem; }
+  }
+  .cal .book { min-height: var(--tap); }
+</style>

@@ -1,0 +1,47 @@
+---
+// 404 (DESIGN-DECISIONS §2.8, O19). One screen, no scroll, an open night sea with no boat (the boat isn't here).
+// STAND-IN scene: a night sky-to-sea gradient with the horizon drawn as a hairline. Fable's task 9 swaps in the
+// real boat-free night plate (§2.9: 9:16 phone, 16:9 desktop). Copy is 02 §7: "Wrong spot." and Book a Trip, plus
+// the one label line at the bottom in place of the footer. Effects by name: arrive only.
+import '../styles/ui.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import { bookLink } from '../scripts/booking';
+
+const year = new Date().getFullYear();
+---
+<Base footer={false} title="Page not found | Renegade Sportfishing" description="That page is not here. Book a trip with Renegade Sportfishing.">
+  <div class="nf" data-scene="night">
+    <div class="nf__sea" aria-hidden="true"></div>
+    <main id="main" class="nf__copy" data-budget="title-band">
+      <h1 class="nf__h1 arrive-line"><span>Wrong spot.</span></h1>
+      <a class="book book--lg arrive" style="--i:1" {...bookLink()}>Book a Trip</a>
+    </main>
+    <footer class="nf__foot label" data-budget="footer">© <span data-year>{year}</span> Renegade Sportfishing</footer>
+  </div>
+</Base>
+
+<style>
+  .nf { position: relative; display: grid; grid-template-rows: 1fr auto; height: 100svh; min-height: 30rem; overflow: hidden; }
+  .nf__sea {
+    position: absolute;
+    inset: 0;
+    /* sky to horizon at 56%, then the sea; a stand-in for the night plate */
+    background:
+      linear-gradient(transparent 55.8%, rgb(243 235 221 / 0.22) 56%, transparent 56.4%),
+      linear-gradient(#050b14 0%, #0b1a2c 38%, #1a2b3f 56%, #0b1829 56.2%, #07111c 100%);
+  }
+  .nf__copy {
+    position: relative;
+    align-self: end;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+    padding: 0 var(--gutter) var(--space-7);
+  }
+  .nf__h1 { font-size: var(--fs-hero); line-height: var(--lh-display); overflow: hidden; padding-bottom: 0.08em; }
+  .nf__h1 > span { display: block; }
+  .nf .book { width: 100%; }
+  .nf__foot { position: relative; padding: var(--space-4) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom)); color: var(--cream-2); }
+  @media (min-width: 40em) { .nf .book { width: 20rem; } }
+</style>

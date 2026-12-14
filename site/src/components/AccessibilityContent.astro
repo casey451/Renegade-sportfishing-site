@@ -1,0 +1,38 @@
+---
+// The accessibility statement text (04 §7; 01 sitemap). Sections: our goal, what we did, what may fall short,
+// how to get help and tell us. The phone and email buttons (cream hairline `.outline`, 56 px, DESIGN-DECISIONS
+// §2.7) and the sentence that points to them appear only once PHONE / EMAIL are set in site.ts (07 Q7); until
+// then the page offers Directions alone. Update the claims here when the build changes (they describe 04 §7).
+import '../styles/ui.css';
+import { DIRECTIONS_HREF, EMAIL, PHONE } from '../data/site';
+
+const help = !!(PHONE || EMAIL);
+const sections = [
+  ['Our goal', ['We want everyone to be able to use this site and book a trip. We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2, level AA.']],
+  ['What we did', [
+    'You can use the whole site with a keyboard, and the focus ring is always visible. There is a link at the top to skip to the content.',
+    'Text is set to be read against the picture behind it. The picture can be paused, and if your device is set to reduce motion, the page keeps still and nothing moves as you scroll.',
+    'Buttons and links are at least 44 pixels tall, links say where they go, and the pages work with a screen reader.',
+  ]],
+  ['What may fall short', ['The booking window or page is run by our booking service, not by us. We chose it with accessibility in mind, but we cannot change how it works. If it gives you trouble, contact us and we will help you book another way.']],
+] as const;
+---
+{sections.map(([heading, paras]) => (
+  <section class="legal-section" data-line>
+    <h2 data-rise>{heading}</h2>
+    <div class="legal-text" data-rise>{paras.map((p) => <p>{p}</p>)}</div>
+  </section>
+))}
+<section class="legal-section" data-line>
+  <h2 data-rise>Help and feedback</h2>
+  <div class="legal-text" data-rise>
+    {help
+      ? <p>If something on this site is hard to use, or you want help booking, call or email us and tell us what happened. We will answer as soon as we can.</p>
+      : <p>If something on this site is hard to use, tell us at the H&amp;M Landing office, 2803 Emerson St, or use Directions to find us.</p>}
+    <div class="legal-actions">
+      {PHONE && <a class="outline label" href={`tel:${PHONE.tel}`}>Call {PHONE.display}</a>}
+      {EMAIL && <a class="outline label" href={`mailto:${EMAIL.mailto}`}>Email</a>}
+      {!help && <a class="outline label" href={DIRECTIONS_HREF}>Directions</a>}
+    </div>
+  </div>
+</section>

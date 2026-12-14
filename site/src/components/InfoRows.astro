@@ -1,0 +1,70 @@
+---
+// Trip Info rows (05 task 7; DESIGN-DECISIONS §2.3 "03 Trip Info", §2.6 /info/, §5 "Info rows", O3; copy in 09).
+// Native <details>, closed at load; the `open` effect (motion.css) animates them and `row` steps them in.
+// Props:
+//   variant  'home' (default): the six home rows, one open at a time (shared `name`), answers counted as
+//            `info-row` (20 words); 'page': the rows of `rows`, free to open several, answers `info-answer` (35).
+//   rows     InfoRow[] (src/data/info.ts). Default: HOME_ROWS for 'home'. For /info/ pass one group's rows:
+//            `INFO_GROUPS.map(g => <InfoRows variant="page" rows={g.rows} />)`; group labels and the map are
+//            composed around it (task 9). The last row of each call draws its closing hairline.
+//   name     overrides the shared `name` of a home list.
+// Rows whose copy waits on Jimmy (09 "[brackets]") are left out, or lose just the waiting sentence: see
+// src/data/info.ts. Each <details> has an `id` so /info/#weather-calls and the like land on the row.
+import '../styles/ui.css';
+import '../styles/motion.css';
+import Arrow from './Arrow.astro';
+import { HOME_ROWS, shipped, type InfoRow } from '../data/info';
+
+interface Props {
+  variant?: 'home' | 'page';
+  rows?: InfoRow[];
+  name?: string;
+}
+const { variant = 'home', rows = variant === 'home' ? HOME_ROWS : [], name = variant === 'home' ? 'home-info' : undefined } = Astro.props;
+const items = rows.map((row) => ({ row, ...shipped(row) })).filter((r): r is typeof r & { text: string } => !!r.text);
+const budget = variant === 'home' ? 'info-row' : 'info-answer';
+---
+{items.length > 0 && (
+  <div class="info">
+    {items.map(({ row, text, link }, i) => (
+      <details data-open data-row={i === items.length - 1 ? 'last' : ''} name={name} id={row.id}>
+        <summary>
+          <span class="info__label">{row.label}</span>
+          <span class="info__plus" aria-hidden="true"><span class="plus"></span></span>
+        </summary>
+        <div class="info__answer" data-budget={budget}>
+          <p>{text}</p>
+          {link && (
+            <a class="quiet" href={link.href}>{link.label} <Arrow /></a>
+          )}
+        </div>
+      </details>
+    ))}
+  </div>
+)}
+
+<style>
+  .info { display: grid; }
+  .info details { scroll-margin-top: calc(var(--header-h) + var(--space-4)); }
+  .info summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--row-h);
+    font-family: var(--font-sans);
+    font-size: var(--fs-row);
+    line-height: 1.3;
+    list-style: none;
+    color: var(--cream);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .info summary::-webkit-details-marker { display: none; }
+  .info__plus { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-inline-end: -0.75rem; flex: none; }
+  @media (hover: hover) {
+    .info details:hover { --rule: rgb(243 235 221 / 0.3); }
+    .info summary:hover { color: #fffaf0; }
+  }
+  .info__answer { max-width: 34em; padding: var(--space-2) 0 1.75rem; color: var(--cream-2); font-size: var(--fs-body); }
+  .info__answer .quiet { margin-top: var(--space-2); }
+</style>

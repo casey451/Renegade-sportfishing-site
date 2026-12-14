@@ -1,0 +1,51 @@
+---
+// Shell for the quiet pages, /privacy/ and /accessibility/ (DESIGN-DECISIONS §2.7, §4.6, O19): a short title band,
+// then one text column. Title is section size, not page-title size. Effects by name: arrive (title), rise and
+// line-draw (each section, applied by the content components). Fable's task 9 may swap the band for the
+// shared scenic band (§2.2); the content components do not depend on it.
+// Props: title (the h1, 6 words at most), updated (shown under the title as "Updated {date}").
+import '../styles/motion.css';
+interface Props {
+  title: string;
+  updated?: string;
+}
+const { title, updated } = Astro.props;
+---
+<main id="main" class="legal">
+  <header class="legal__band" data-budget="title-band">
+    <div class="legal__band-inner">
+      {updated && <p class="label legal__updated arrive">Updated {updated}</p>}
+      <h1 class="legal__title arrive-line"><span>{title}</span></h1>
+    </div>
+  </header>
+  <div class="legal__body">
+    <slot />
+  </div>
+</main>
+
+<style is:global>
+  .legal__band {
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(18rem, 36svh, 24rem);
+    padding: calc(var(--header-h) + var(--space-7)) var(--gutter) var(--space-7);
+    background: linear-gradient(rgb(7 17 28 / 0.55), transparent 70%);
+  }
+  .legal__band-inner { display: grid; gap: var(--space-4); width: 100%; max-width: var(--max-width); margin-inline: auto; }
+  .legal__updated { color: var(--accent-soft); }
+  .legal__title { font-size: var(--fs-section); line-height: var(--lh-display); overflow: hidden; padding-bottom: 0.08em; }
+  .legal__title > span { display: block; }
+  .legal__body { padding: var(--space-6) var(--gutter) var(--section-pad); max-width: var(--max-width); margin-inline: auto; }
+  /* One text column, max 38em. Desktop: section headings sit as labels in the left three columns, on the text's baseline. */
+  .legal-section { display: grid; gap: var(--space-4); padding-block: var(--space-7); }
+  .legal-section + .legal-section { margin-top: 0; }
+  .legal-section h2 { font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 500; font-stretch: 125%; letter-spacing: var(--tracking-label); text-transform: uppercase; line-height: 1.2; color: var(--accent-soft); }
+  .legal-section .legal-text { display: grid; gap: var(--space-4); max-width: 38em; font-size: var(--fs-body); color: var(--cream); }
+  .legal-section .legal-text a { text-decoration-color: rgb(243 235 221 / 0.5); }
+  .legal-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  @media (min-width: 64em) {
+    .legal-section { grid-template-columns: repeat(12, 1fr); column-gap: var(--col-gap); align-items: baseline; }
+    .legal-section h2 { grid-column: 1 / span 3; }
+    .legal-section .legal-text { grid-column: 5 / span 7; }
+  }
+</style>
