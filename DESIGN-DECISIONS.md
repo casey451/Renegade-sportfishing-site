@@ -1,0 +1,477 @@
+# Design decisions (Fable gate A: layout and UI lock)
+
+Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
+
+## For Casey
+
+The Renegade site is quiet and cinematic: one boat on open water, very few words, and one brass Book button that is always in reach. Every page moves gently as you scroll. The camera eases back from the boat, thin lines draw themselves, trip rows step in, the page darkens like deeper water, and a brass line shows how far you've read. Nothing bounces, blurs or takes over the scroll, so it stays smooth on ordinary phones. I simplified three things: the home page lost a switch that hid nothing, the $199 trip now comes first on phones, and Trip Info rows start closed. Three things need your call: prices at launch, real photos, and the phone video framing.
+
+---
+
+## 1. Design thesis
+
+**One boat, one horizon, one button.** The site is a single calm picture of the sea that you descend through. The horizon line is the motif: every rule on the site is a thin horizon that draws itself from the left, and the page itself gets darker as you go down, like water getting deeper.
+
+What makes it memorable:
+1. **The live hero.** The Renegade underway, fixed in frame, in San Diego's real light and weather. Nothing else on the site competes with it; the boat appears in full exactly once.
+2. **Horizon lines.** Every hairline draws in. Charter rows carry a second, brass line whose length is the length of the trip (`span`, §4). It is the one piece of data drawn rather than written.
+3. **Depth.** The background slides from navy to ink as you scroll (`depth`). No section "changes colour"; you just go deeper.
+4. **Type that behaves like a rate sheet.** Serif for things you can book (trip names, the vessel, numbers, prices). Sans for things you read (Trip Info). Wide small caps for labels. Nothing else.
+5. **Speed as a design feature.** First paint is the finished picture. No loader, no fade-in of the page, no waiting for a button.
+
+What it refuses to do:
+- No preloader, no scroll-jacking, no smooth-scroll library, no horizontal sections, no custom cursor, no sound.
+- No scrubbed text. Text arrives once and stays put (this includes the hero headline, §6 O7).
+- No `backdrop-filter`, no `mix-blend-mode`, no SVG filters, no animated `clip-path`, no full-screen overlays above content. These are the effects that make mid-range phones stutter.
+- No control that does nothing, no empty widget, no number that can go stale without anyone noticing.
+- No second full view of the boat. Home section 02 and the inner pages never reuse the hero composition.
+- No added words. Layout never needs a word the packet copy doesn't have.
+
+---
+
+## 2. Layout
+
+### 2.1 Breakpoints and grid
+
+| Name | Range | Columns | Column gap | Gutter | Header |
+|---|---|---|---|---|---|
+| Phone | under 768 px (designed at 390×844) | 4 | 16 px | 24 px at 390 | 64 px: logo · Book · Menu |
+| Tablet | 768–1023 px | 8 | 24 px | 41 px at 768 | 64 px: logo · Book · Menu (same as phone) |
+| Desktop | 1024–1439 px (designed at 1280 and 1440) | 12 | 24 px | 53 px at 1024, 64 px at 1280, 72 px at 1440 | 72 px: logo · nav · Book Online |
+| Wide | 1440–1920 px | 12 | scales | scales | scales |
+| Beyond | over 1920 px | 12 | fixed | page centred at 1920 px; hero and photo bands stay full-bleed | fixed |
+
+- Media queries: `48em` (tablet), `64em` (desktop). No others unless a section below names one.
+- **Wide screens scale, they don't stretch.** From 1440 px the root font size grows with the viewport (`html { font-size: clamp(100%, 1.1111vw, 133.34%) }`, already in `tokens.css`), so a 1920 px screen shows the 1440 px design at 1.33×. All sizes are therefore in `rem`. Page width is `--max-width: 90rem` including gutters.
+- **The rail.** On desktop every section that holds a list uses the same two-part layout: a **rail** in columns 1–4 (index number, serif title, one link or card) and the **list** in columns 6–12. Column 5 stays empty. On tablet and phone the rail stacks above the list. This one structure carries Home 01, Home 03, /trips/ charter, /renegade/ specs and /info/.
+- Full-bleed elements (hero, scenic bands, photo bands, ink bands, footer) ignore the page width cap for their background, never for their text.
+
+### 2.2 Shared shell (every page)
+
+Order: skip link → header (fixed) → `main` → footer. Behind everything sits the `depth` layer (§4). Inner pages open with a **scenic band**: open sea and sky in the current scene, no boat, title bottom-left.
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Scenic band height | `clamp(340px, 52svh, 460px)` | `clamp(400px, 50svh, 520px)` | `clamp(30rem, 58svh, 38.75rem)` (480–620 px) |
+| Band crop | Horizon at 38% of band height | 40% | 42% |
+| Eyebrow + title | Bottom-left, 32 px above the band's lower edge; eyebrow has no dash | same | Bottom-left, 48 px above lower edge; eyebrow with a 44 px hairline dash before it |
+| Band fade | Bottom 40% fades to the page (gradient, never a flat box) | same | same |
+
+One sea-and-sky plate per scene is shared by all inner pages (cached once); pages differ only by `object-position`: /trips/ `70% 50%` (faint coast at right), /renegade/ `30% 50%`, /info/ `50% 35%` (more water), legal pages `50% 65%` (more sky). Budget: phone AVIF ≤ 60 KB, desktop ≤ 90 KB.
+
+### 2.3 Home
+
+Section order: Hero → 01 Trips → 02 The Renegade → 03 Trip Info → footer.
+
+#### Hero
+
+Height `100svh`, minimum 560 px. The still is the LCP image and paints at full opacity. Zones are from `video-spec.md` §6; UI is positioned against the **viewport** with the gutter, never against the centred page column, so text can't drift onto the boat on wide screens.
+
+| | Phone (390×844) | Tablet portrait (768×1024) | Desktop (1280–1440) | Wide and beyond |
+|---|---|---|---|---|
+| Plate | Portrait 9:16 | Portrait 9:16 | Landscape 16:9 | Landscape 16:9 |
+| `object-position` | `50% 49%` | `50% 80%` (lifts the boat clear of the UI) | `63% 40%` | `63% 40%` |
+| Name safe zone (of the plate) | x 18–82%, y 44–54% | same plate zone; lands at about y 32–45% of the screen | x 48–78%, y 32–48% | same |
+| Headline block | Bottom-anchored stack, full width inside gutters, top edge no higher than 60% of the screen | Same stack, max width 30 rem, top edge no higher than 62% | Left, from the gutter to x ≤ 37%, bottom edge at 82% of the screen, top no higher than 48% | same percentages |
+| Stack order | chip → H1 (2 lines) → **Book a Trip** (full width, 56 px) → pause + readout row | same; button 20 rem wide | eyebrow (dash + label) → H1 (2 lines) → **Book a Trip** (52 px) and `Full Schedule →` side by side | same |
+| Bottom band | Last row of the stack: pause button (44 px) then readout; 24 px + safe-area inset below | same | y 86–100%: hairline on top, pause + readout left, chip right | same |
+| Scrim | Bottom gradient, ink 0 → 70%, from 45% down | same | Left-and-bottom gradient under the text, ink 0 → 55%; top scrim under the header, ink 55% → 0 over 120 px | same |
+
+- H1 breaks as "Offshore from / San Diego." at every size (a `<br>` inside the H1, hidden from nothing).
+- **Short screens.** Phone under 700 px tall (e.g. 375×667): H1 drops with the height (`--fs-hero` already carries `7.4svh`), gaps tighten from 24 to 12 px, the readout text hides and the pause button stays. Desktop under 700 px tall: the eyebrow hides. Phone landscape: uses the desktop composition with the phone header.
+- Tall phones (19.5:9) crop about 9% off each side of the portrait plate. See §6 flag F6: the portrait video must keep the whole boat inside x 10–90%.
+- The live readout and the promo chip take no space when absent; the stack closes up. Nothing is ever shown empty.
+- The Book a Trip button, the header and the still are never animated in. They are there at first paint.
+
+#### 01 Trips
+
+**No toggle on the home page** (O1). The section shows both things at once: the open-party offer as one card, and Charter Rates as the list.
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Layout | Stack: index `01` → title → **card** → `Charter Rates` label → rows → `Charter details →` | Rail stacked on top: title left (cols 1–4), card right (cols 5–8); list full width below | Rail cols 1–4: index, title at top, card pinned to the bottom of the rail so its lower edge lines up with the last row. List cols 6–12 |
+| Card | Full width. Line 1 `May · Open Party` (label, accent). Line 2 `Overnight` left, `$199` right (italic serif). Line 3 `Per angler · Limited load 20` | Same | Name above price, both left-aligned (as rendering 01) |
+| Card style | `--navy-2` fill, 1 px `--line` border, 2 px radius, 28 px padding. The whole card is one link ("Book Overnight, May, Open Party") | | 32 px padding |
+| List | A real `<table>`. Column heads hidden visually; each row shows name (serif, `--fs-trip`), under it `Max anglers 30` (label), rate right, chevron | Table with visible heads: Trip · Max anglers · Rate · Book | Same as tablet, plus a small row number `01`–`07` before the name |
+| Row height | 88 px (two lines) | 76 px | 76 px (`--row-h`) |
+| Row action | The whole row is the Book link; the chevron sits in a 44 px target | `BOOK →` | `BOOK →` |
+
+The card comes before the rate list on phones because it is the one thing most visitors can actually buy (the rendering buried it under seven $3,000+ rows). Row numbers and chevrons are `aria-hidden` and marked `data-budget-ignore`. The rate column and the card price are **slots**: if prices aren't shown (§6 F5, Casey's call), the Rate column and the `$199` are simply absent and the layout holds.
+
+#### 02 The Renegade
+
+A full-bleed photo band. The photo is **not** the hero composition (O14): it is a close crop of the bow quarter with the name lettering filling a third of the frame, or a deck photo once real photos arrive.
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Band | Section about 170svh tall. Photo layer is sticky (`hold`, §4) at the top, `100svh` tall, 4:5 crop, focus `50% 45%` | Same, 3:4 crop | Band `min(88svh, 51.25rem)` tall, not sticky. 21:9 crop, subject on the right two-thirds, focus `65% 45%` |
+| Text | Scrolls up over the held photo: index `02` → title → (photo shows through) → slogan on two lines → stats. The stats block carries its own navy gradient behind it, so numbers always sit on solid colour | Same | Index + title top-left; `See inside →` top-right; slogan lower-left on one line; stat strip along the bottom on a gradient scrim |
+| Stats | 2 columns, hairline above each cell; sixth cell holds `See inside →` | 5 across | 5 across, vertical hairlines between, 124 px tall |
+| Stat | Number in serif `--fs-stat`, unit as a small raised label after it (`FT`, `KN`, `WELL`, `TON`), name as a label below | | |
+
+#### 03 Trip Info
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Layout | Stack: index `03` → title → six rows → `All trip info →` | Same, rows span 8 cols | Rail cols 1–4: index, title, `All trip info →`. Rows in cols 6–12, **one column** |
+| Rows | Native `<details name="home-info">`, all closed at load, one open at a time. Summary 72 px tall, label in sans `--fs-row`, plus sign right | | 76 px tall |
+| Answer | `--cream-2`, `--fs-body`, max width 34 em, 8 px above and 28 px below | | |
+
+One column instead of the rendering's three (O3): in a three-column grid an opened row leaves two holes beside it. All rows start closed because an open answer adds 19 words to a 160-word page.
+
+#### Footer (every page)
+
+Ink background, full-bleed. Centred: logo (220 px wide phone, 320 px desktop) → *Built on Good Times* (italic serif, `--accent-soft`, 36 px phone / 44 px desktop) → hairline → meta.
+
+| | Phone and tablet | Desktop and wide |
+|---|---|---|
+| Meta | Three centred lines: `H&M Landing · 2803 Emerson St · Directions` / `Book Online · Instagram · Privacy · Accessibility` / `© {year} Renegade Sportfishing`. Lines may wrap at the dots | One row, three groups: address left, links centre, © right |
+| Padding | 72 px top, 40 px + safe-area bottom | 96 px top, 48 px bottom |
+
+Every footer link has a 44 px tall target. No "San Diego, CA" line (it is in the rendering but not in the copy).
+
+### 2.4 /trips/
+
+Order: scenic band (eyebrow `Departs H&M Landing · San Diego`, title **Trips**) → toggle bar → **one** panel (Open Party or Private Charter) → three steps → footer.
+
+**The toggle is a real switch here** (O2): it swaps the panel, it does not sit above both. `#open` is the default; `#charter` shows the charter panel. The two options are links (`<a href="#open">`, `<a href="#charter">`, `aria-current="true"` on the active one) so the page works with no script through `:target`; the script only stops the jump and cross-fades (`swap`, §4).
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Toggle bar | Toggle full width (56 px tall pill, cream thumb). Month and arrows on the next line: month left in serif 44 px, two 48 px round arrow buttons right | Toggle left, month + arrows right, one line | Same as tablet |
+| Open Party rows (live dates, booking Level 3) | Grid: day label + date numeral (serif `--fs-stat`) left · name (serif) with `[n] spots left` label under it · price (italic serif) with **Book** button under it. Row 148 px | Table, heads visible: Date · Trip · Targets · Spots · Per angler · action | Same as tablet. Row 124 px. Book is the brass button, 44 px tall, 120 px wide |
+| Open Party rows (launch default, booking Level 2: no live dates) | The same row with only name, targets and **Book**. Month and arrows are not rendered | Same | Same |
+| Sold out | Text in `--cream-2`, no opacity dimming (O12). `Sold out` label; `Wait List` link | `Join Wait List` | `Join Wait List` |
+| Private Charter panel | Ink band, full-bleed. Stack: eyebrow `Whole boat` → **Private Charter** → *Your group. Your date.* → `Charter Rates` table (rows 88 px: name, `Max anglers 30` under it, rate right) → **Book a Charter** full width → *Founded on Old Testament Values* (italic, `--accent-soft`, centred) | Rail stacked above list | Rail cols 1–4: eyebrow, title, line, **Book a Charter**; rail is sticky at `top: header + 48px` while the table scrolls. Table cols 6–12 (Trip · Max anglers · Rate). Slogan closes the table, right-aligned under the last row |
+| Three steps | Stacked rows: number left, serif title, one line under | 3 columns | 3 columns in cols 1–4, 5–8, 9–12, hairline above each |
+| "Prices include all fees." | Small line under the active panel, only if true | | |
+
+"Sample dates" notes in the renderings never ship. When the live feed fails the panel silently becomes the Level 2 list.
+
+### 2.5 /renegade/
+
+Order: scenic band (eyebrow `60 ft · Sleeps 20`, title **The Renegade**) → slogan → full-bleed photo → specs beside a held profile photo → amenities → gallery → footer.
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Title | Two lines, "The / Renegade" | One line | One line |
+| Slogan | *Founded on Old Testament Values*, italic `--fs-slogan`, two lines, left, 72 px above and below | One line, left | One line, starts at column 6 (aligns with the lists) |
+| Full-bleed photo | 4:5, edge to edge | 3:2 | 21:9, max height 80svh. The best real photo of the vessel at the dock or underway from astern; never the hero angle |
+| Specs | Profile photo strip (16:10, full width) sticks under the header (`hold`) while the 11 spec rows pass beneath it; total hold about 700 px, under one screen | Photo cols 1–4 sticky, rows cols 5–8 | Rail cols 1–5: profile photo 4:5, sticky at `top: header + 48px`. Rows cols 7–12 |
+| Spec row | Name (label, `--cream-2`) left, value (serif `--fs-trip`) right, 64 px | | 72 px |
+| Amenities | Single words in serif `--fs-trip`, wrapping inline, separated by a centred dot, left-aligned | | Starts at column 6 |
+| `Built [year] · Refit [year]` | Label line under the amenities, only if known | | |
+| Gallery | Native horizontal scroll-snap strip: cards 84vw wide, 4:5, 12 px gap, next card peeking. Tap opens the lightbox | Same, cards 44vw | 12-column editorial grid, repeating pattern of rows: 7 + 5, 5 + 7, 4 + 4 + 4. Row height 30 rem. 24 px gaps |
+| Lightbox | Native `<dialog>`, ink 96% backdrop, image `object-fit: contain`, native scroll-snap between photos, visible Close, arrows on desktop, Escape closes, focus returns to the thumbnail | | |
+
+The page ships with whatever real photos exist. With fewer than 6, the gallery is not rendered and the page ends after the amenities.
+
+### 2.6 /info/
+
+Order: scenic band (eyebrow `Before you go`, title **Trip Info**) → five groups → footer. The Getting Here group carries the map.
+
+| | Phone | Tablet | Desktop and wide |
+|---|---|---|---|
+| Layout | One column. Each group: sticky group label, then its rows | Same | Rail cols 1–3: a sticky list of the five group names (the page's own index, `nav` with an `aria-label`, no visible heading). Groups in cols 5–11 |
+| Group label | Small caps label in `--accent-soft`, 40 px strip, sticks under the header with an ink 92% background while its group is on screen | Same | Not sticky; the rail shows the current group with a 16 px brass dash before its name |
+| Rows | `<details>`, closed at load, free to open several. Summary 72 px, sans `--fs-row` | | 76 px |
+| Answer | `--fs-body`, `--cream-2`, max 34 em. Links (`CDFW licenses →`, `Directions →`) as quiet arrow links on their own line | | |
+| Map | In Getting Here, above its rows. A drawn SVG map in the site's own colours (ink water, navy land, cream hairline coast, one brass dot at H&M Landing), 4:3 on phone, 16:9 from tablet up, full width of the group. The whole map is a link to Directions. No map iframe | | |
+| Group spacing | 72 px between groups | 96 px | 128 px |
+
+Rows whose copy still waits on Jimmy are left out, as 09 says; the layout doesn't change.
+
+### 2.7 /privacy/ and /accessibility/
+
+Scenic band at the shell's minimum height. Title in `--fs-section` (not page-title size; these pages are quiet, O19). One text column, max 38 em: on desktop it sits in cols 5–11 with the section headings as labels in cols 1–3 on the same baseline; on tablet and phone headings stack above their text. Body `--fs-body`, `--cream`. Section spacing 64 px. /accessibility/ ends with the phone and email as two 56 px outlined buttons (cream hairline, not brass).
+
+### 2.8 404
+
+One screen, `100svh`, no scroll. Full-bleed **night scene of open water with no boat** (the boat isn't here; that is the joke). "Wrong spot." in `--fs-hero`, with **Book a Trip** under it: bottom-left stack on phone, left at the hero's desktop position on desktop. Header as normal. The footer is replaced by one label line at the bottom: `© {year} Renegade Sportfishing`.
+
+### 2.9 Image crops (for the image pipeline, 05 task 11)
+
+| Image | Phone | Tablet | Desktop | Notes |
+|---|---|---|---|---|
+| Hero still / video | 9:16 | 9:16 | 16:9 | Zones per video-spec §6 |
+| Scenic band plate | 4:5 | 3:2 | 21:9 | One per scene, no boat |
+| Home 02 | 4:5 | 3:4 | 21:9 | Close bow-quarter or deck; lettering large |
+| /renegade/ full-bleed | 4:5 | 3:2 | 21:9 | Dock or astern view |
+| /renegade/ profile | 16:10 | 4:5 | 4:5 | Side-on, whole vessel |
+| Gallery | 4:5 thumbs; originals up to 2000 px long edge in the lightbox | | grid cells | Deck, rail, galley, bunks, bait tank, wheelhouse, fish hold, catch |
+| 404 | 9:16 | 9:16 | 16:9 | Night plate, no boat |
+
+Grain (2%) and a soft vignette are **baked into every image at encode time**, not added in the browser.
+
+---
+
+## 3. Spacing and type in use
+
+### 3.1 Space
+
+4 px steps: 4, 8, 12, 16, 24, 32, 48, 64, 96, 128 (`--space-1` … `--space-10`).
+
+| Use | Phone (390) | Desktop (1440) | Token |
+|---|---|---|---|
+| Section padding, top and bottom | 72 px | 128 px | `--section-pad` |
+| Gutter | 24 px | 72 px | `--gutter` |
+| Index number → section title | 16 px | 16 px | `--space-4` |
+| Section title → first content | 48 px | n/a (rail) | `--space-7` |
+| Rail title → rail link or card | n/a | 48 px minimum | `--space-7` |
+| Label → first hairline | 16 px | 16 px | `--space-4` |
+| List row | 72 px (88 px for two-line rows) | 76 px | `--row-h` |
+| List → closing link | 32 px | 40 px | |
+| Between stacked blocks inside a section | 64 px | 96 px | `--space-8`, `--space-9` |
+| Hero stack gaps | 24 px (12 px on short screens) | eyebrow → H1 24, H1 → buttons 40 | |
+| Button height | 56 px hero and full-width, 40 px visual in the header (44 px target) | 52 px, header 40 px | |
+
+Corners stay 2 px. Pills only for the toggle, the promo chip and round icon buttons.
+
+### 3.2 Type
+
+| Role | Phone (390) | Desktop (1440) | Line height | Face | Token |
+|---|---|---|---|---|---|
+| Page title (Trips, The Renegade, Trip Info) | 92 px (shrinks with width under 390) | 132 px | 0.92 | Serif | `--fs-page-title` |
+| Hero line, 404 line | 60 px (44 px floor on short screens) | 72 px at 1024 → 92 px at 1440 | 0.98 | Serif | `--fs-hero` |
+| Section title, legal page title | 52 px | 72 px | 1.0 | Serif | `--fs-section` |
+| Slogan lines | 40 px | 60 px | 1.05 | Serif italic | `--fs-slogan` |
+| Price on cards and dated rows | 34 px | 40 px | 1.0 | Serif italic | `--fs-price` |
+| Trip name, spec value, step title, amenity | 30 px | 34 px | 1.1 | Serif | `--fs-trip` |
+| Stat number, date numeral, month | 44 px | 56 px | 1.0 | Serif | `--fs-stat` |
+| Trip Info row label | 20 px | 22 px | 1.3 | Archivo 400 | `--fs-row` |
+| Body, answers, charter rates figures | 16 px | 18 px | 1.55 | Archivo 400, tabular figures | `--fs-body` |
+| Small (the one fees line) | 14 px | 15 px | 1.5 | Archivo 400 | `--fs-small` |
+| Label, eyebrow, nav, button | 11 px | 13 px | 1.2 | Archivo 500, width 125, caps, tracking 0.2em | `--fs-label` |
+
+Rules: serif is for what you can book or count; sans is for what you read. Italic serif only for the two slogans, *Your group. Your date.* and prices. **Nothing is set under 11 px** (O6). The ¾ fraction is built as 02 §4 says. Measured in the real font: "Offshore from" is 289 px at 60 px (fits 342), "Renegade" is 301 px at 92 px (fits 342, and scales down below 390), "Private Charter" is 269 px at 52 px.
+
+### 3.3 What changed in `tokens.css` (done in this gate; build passes)
+
+- Type scale re-fitted to 390 → 1440 in `rem`; `--fs-page-title` and `--fs-slogan` shrink with width on narrow phones; `--fs-hero` is 60 px on phones, capped by screen height, with a desktop value from `64em`; `--fs-label` now reaches 13 px at 1440 (it reached 13 px only near 2300 px before).
+- New: `--fs-slogan`, `--fs-price`, `--fs-row`, `--fs-small`, `--lh-title`, `--space-10`, `--cols`, `--col-gap`, `--dur-line`, `--dur-mask`, `--dur-open`, `--stagger`, `--z-depth`.
+- `--section-pad` 64/96 → fluid 72–128. `--gutter` 24/48 → fluid 24–72. `--max-width` 75 rem → 90 rem. `--row-h` desktop 74 → 76 px. `--lh-display` 1.02 → 1.
+- Desktop header height and desktop row height switch at `64em`, not `48em` (tablets use the phone header).
+- Root font scaling for wide screens.
+
+For later tasks (not changed now): `base.css` must leave `body` background transparent once the `depth` layer exists, with `html` keeping `--navy` as the fallback colour.
+
+---
+
+## 4. The scroll experience
+
+### 4.1 The kit
+
+Every effect on the site is one of these. All motion CSS lives in `motion.css` inside `@media (prefers-reduced-motion: no-preference)`. Scroll-driven ones also sit inside `@supports (animation-timeline: scroll())`. One easing everywhere: `--ease`. "IO" means IntersectionObserver in `motion.ts`.
+
+| Name | What moves | Trigger | Duration / range | Properties | No scroll-timeline support | Reduced motion |
+|---|---|---|---|---|---|---|
+| `arrive` | Above-the-fold text on load: H1 and page-title lines rise out of a clipped line box; eyebrow, chip and readout fade up after. The still, header and Book button do not animate | Page load, pure CSS, 80 ms delay | Lines 900 ms, 90 ms apart; others 600 ms, starting at 350 ms. All done by 1.3 s | `transform` (lines, inside `overflow: hidden` boxes), `opacity` + `transform` (others) | Same (not scroll-driven) | Static |
+| `rise` | A block or row: 16 px up and fade in | IO, once, at 15% visible, then unobserved | 600 ms; children staggered `calc(var(--i) * 50ms)`, `--i` capped at 7 | `opacity`, `transform` | Same | Static |
+| `line-draw` | A hairline (a pseudo-element, not a border) grows from the left | With its row's `rise` | 800 ms | `transform: scaleX` | Same | Fully drawn |
+| `span` | On charter rows: a 1 px brass line (60% alpha, 3 px end tick) over the row's hairline; its length is the trip's length (half day 20% of the row … 2.5 day 100%) | 200 ms after its row's `line-draw` | 900 ms | `transform: scaleX` on an element whose width is set once in HTML | Same | Drawn |
+| `pull-back` | Hero or scenic-band media: scale 1.04 → 1 and 0 → 10svh down, origin at the name zone (`63% 40%` desktop, `50% 49%` phone; band: `50% 40%`) | `scroll(root)` | First `100svh` (band: its own height) | `transform` | Static | Static |
+| `veil` | An ink layer over the media and **under** the text: 0 → 45% | `scroll(root)`, same range as `pull-back` | | `opacity` | Static at 0 | Static |
+| `settle` | An image inside its `overflow: hidden` frame: scale 1.10 → 1 | `view()`, `entry 0%` → `cover 45%` | Scrubbed | `transform` | IO, once: scale 1.06 → 1 over 900 ms | Static |
+| `drift` | The image's wrapper inside the same frame: −3% → +3% vertical (image is 106% of frame height) | `view()`, full pass | Scrubbed | `transform` | Static | Static |
+| `hold` | A photo stays put while text passes | `position: sticky`, no script | Never longer than one screen of scroll | none (layout only) | Works | Works (not motion) |
+| `depth` | The page background: one fixed layer `200lvh` tall, navy at the top to ink at the bottom with the grain baked in, slides up by `100lvh` over the whole page | `scroll(root)`, 0–100% | Scrubbed | `transform` | Static navy | Static navy |
+| `tide-line` | 2 px brass line on the header's lower edge | `scroll(root)`, 0–100% | Scrubbed | `transform: scaleX` | Not shown | Not shown |
+| `count` | Stat numbers 60, 20 and 11 count up from 0 in a fixed-width box. 3 and 2 don't count; they `rise` | IO, once | 900 ms, eased, about 30 steps | text content (final values are in the HTML) | Same | Final numbers |
+| `open` | A Trip Info row opens: answer height grows, text fades in 120 ms later; the plus sign's upright stroke scales to nothing | Tap / Enter on the summary | 280 ms | `block-size` on `::details-content` with `interpolate-size: allow-keywords` (the one allowed non-compositor animation, user-started only); `opacity`; `transform` on the icon | Opens at once, text still fades | Opens at once |
+| `swap` | /trips/ panels cross-fade; the toggle's cream thumb slides | Tap; `document.startViewTransition()` | Fade 220 ms; thumb 260 ms | `opacity`; `transform: translateX` | Instant swap, thumb still slides | Instant |
+| `press` | Every button, row and card on touch or click | `:active` | 120 ms | `transform: scale(.97)`, `opacity: .85` | Same | Kept (it is feedback, not decoration), without the scale |
+| `nav-mark` | The 2 px brass underline of the active nav item slides from the old page's item to the new one | Page navigation (`view-transition-name: nav-mark`) | 320 ms | view transition | Underline simply present | Present |
+| `page-fade` | Page-to-page cross-fade; the header holds still (`view-transition-name: site-header`) | `@view-transition { navigation: auto }` | 280 ms | view transition | Normal page load | Off |
+| `zoom` | Gallery thumbnail grows into the lightbox image | Tap; `startViewTransition` | 320 ms | view transition | Dialog opens with a 150 ms fade | Opens at once |
+| `gull` | Gull shadow per video-spec §12 | Random, 45–120 s, sunny daytime scenes only | 2–5 s | `transform`, `opacity` on a plain dark shape (O10) | Same | Off |
+
+Build rules for the kit:
+- Start states apply only under `html.m`, a class `motion.ts` adds itself. Before adding it, the script marks every `[data-rise]` already on screen as arrived, so nothing visible ever blinks out. If the script never loads, everything is simply visible.
+- Rows inside a list share one observer on the list: the list arrives, the rows stagger. Never one observer per row.
+- Text is never tied to scroll position. `pull-back`, `veil`, `settle`, `drift` and `depth` touch images and backgrounds only.
+- Header solid state: a 1 px sentinel 80 px down the page, watched by IO, toggles `data-solid` on the header; the ink 92% background is a pseudo-element whose `opacity` transitions over 200 ms. No scroll listener.
+- `will-change: transform` on exactly three things: the hero/band media wrapper, the `tide-line`, the `depth` layer.
+- `motion.ts` holds: the `html.m` gate, one reveal observer, the header sentinel, `count`, the /trips/ `swap`, the menu (08 §1) and the empty `touchstart` listener. **Budget ≤ 4 KB gzipped** (O15). The gallery lightbox is its own module, loaded on /renegade/ only.
+
+### 4.2 Home, section by section
+
+| Section | What the visitor feels | Effects |
+|---|---|---|
+| Hero | The finished picture is there at once; the headline rises into place. Scrolling away, the camera eases back and the scene dims; the words just leave with the page | `arrive`; `pull-back` + `veil`; video pauses off screen; `gull` |
+| 01 Trips | Index and title rise; the card rises; then the seven rows step in, each with its line drawing and its brass trip-length line growing after it | `rise` (rail), `rise` + `line-draw` + `span` (rows, 50 ms apart), `press` |
+| 02 The Renegade | Phone and tablet: the photo holds while the title, the slogan and then the stats slide up over it; the photo slowly settles. Desktop: the photo settles and drifts in its band. 60, 20 and 11 count up once | `hold` (phone, tablet), `settle`, `drift` (desktop), `rise` (title, slogan, cells), `line-draw` (cell rules), `count` |
+| 03 Trip Info | Rows step in with their lines; a row opens smoothly to one line and the previous one closes | `rise` + `line-draw`, `open` |
+| Footer | Logo, then slogan, rise; the closing hairline draws; the page has reached its darkest | `rise`, `line-draw`, end of `depth` |
+| All the way down | The brass line in the header fills; the background deepens | `tide-line`, `depth` |
+
+### 4.3 /trips/
+
+| Section | What the visitor feels | Effects |
+|---|---|---|
+| Scenic band | Title rises; the sea eases back and dims as you leave | `arrive`, `pull-back`, `veil` |
+| Toggle bar | The thumb slides, the panel cross-fades, the address bar keeps `#open` / `#charter` | `swap`, `press` |
+| Open Party rows | Rows step in by date, lines drawing; the date numeral arrives 60 ms ahead of the rest of its row | `rise` + `line-draw` |
+| Private Charter panel | Rail text rises and holds (desktop) while the rate rows step past it, each growing its trip-length line, shortest to longest; the slogan arrives last | `rise`, `hold` (desktop rail), `line-draw`, `span` |
+| Three steps | 01, 02, 03 arrive left to right (top to bottom on phones), each under its own drawing line | `rise` + `line-draw`, 120 ms apart |
+| Footer | As home | |
+
+### 4.4 /renegade/
+
+| Section | What the visitor feels | Effects |
+|---|---|---|
+| Scenic band | As /trips/ | `arrive`, `pull-back`, `veil` |
+| Slogan | Rises as one piece | `rise` |
+| Full-bleed photo | Settles from a slight zoom and drifts inside its frame as it passes | `settle`, `drift` |
+| Specs | The profile photo holds; eleven facts tick past it, line by line; 60, 20 and 11 count up | `hold`, `rise` + `line-draw`, `count` |
+| Amenities | The words arrive one after another | `rise`, 50 ms apart |
+| Gallery | Phone: a native sideways swipe with snap, each photo settling as it enters. Desktop: grid cells rise in pairs and settle. Tap: the photo grows into the lightbox | `settle`, `rise`, `zoom`, `press` |
+| Footer | As home | |
+
+### 4.5 /info/
+
+| Section | What the visitor feels | Effects |
+|---|---|---|
+| Scenic band | As /trips/ | `arrive`, `pull-back`, `veil` |
+| Each group | The group label arrives and (phone) takes its place under the header, replacing the last one; rows step in with their lines. Desktop: the brass dash in the rail moves to the current group | `rise` + `line-draw`; sticky label (no script); rail marker by IO on the five groups (class change only; the dash is a `transform`) |
+| Rows | Open smoothly; several may stay open | `open` |
+| Map | Settles in its frame; the brass dot fades in last | `settle`, `rise` |
+| Down the page | Five groups, each a little deeper than the last | `depth`, `tide-line` |
+
+### 4.6 /privacy/, /accessibility/, 404
+
+- Legal pages: `arrive` on the title, `pull-back` + `veil` on the short band, `rise` once per section, `line-draw` on section rules, `tide-line`, `depth`. Nothing else.
+- 404: `arrive` only. No scroll, no loop.
+
+---
+
+## 5. Components: look and states
+
+### Header
+- Fixed, full width, constant height (64 px; 72 px from `64em`). It never hides and never changes size.
+- **Top state:** transparent over a top scrim (ink 55% → 0 over 120 px). **Solid state** (past 80 px): ink 92% plus a `--line` rule on the lower edge, faded in over 200 ms. No blur (O8).
+- Desktop: logo left (44 px tall, links home); nav and **Book Online** grouped at the right, nav items 40 px apart, 32 px before the button; phone number between nav and button from 1280 px, in `--cream-2`.
+- Nav item: label style, cream. Hover: a 1 px cream underline draws from the left (180 ms). Active page: `aria-current="page"` and the 2 px brass `nav-mark`, 8 px under the label. Focus: the 2 px cream ring.
+- Phone and tablet: logo (36 px tall) · **Book** (84 × 40 px visual, 44 px target) · Menu (two-line icon and the word, 44 px tall target). 12 px between Book and Menu.
+- `tide-line` on the lower edge, above the rule.
+
+### Menu (phone and tablet)
+As 08 §1 for behaviour. Look: ink 98% full screen (solid, no blur). Header row stays in place (logo · Book · Close). Three numbered serif items, 60 px type on phone and 72 px on tablet, each in a 112 px row between hairlines; number as a label in `--accent-soft`. Current page: a 32 px brass bar under the item. Then **Book a Trip** (full width, 64 px), **Call** and **Directions** side by side (cream hairline outline, 56 px), then the address label and the slogan in italic `--accent-soft`, pinned to the bottom above the safe-area inset. On screens under 700 px tall the item rows drop to 88 px.
+Motion: overlay fade 200 ms; hairlines `line-draw`; items rise 12 px, 40 ms apart; close 150 ms. Tablet: content column max 30 rem, left-aligned in the gutter.
+
+### Book button
+One look everywhere: 1.25 px brass outline, fill ink 37% with brass 12% over it, `--brass-light` label text, 2 px radius.
+- Sizes: 56 px (hero on phone, full-width), 52 px (hero on desktop, charter), 44 px (dated rows), 40 px visual (header).
+- Hover (pointer devices only): brass fill rises to 22%, 180 ms. Active: `press`. Focus: 2 px cream ring, 3 px offset. While the booking window is loading: the hover fill holds and `aria-busy="true"`; no spinner. Disabled never exists; a sold-out trip shows a `Join Wait List` text link instead.
+- Quiet links (`Full Schedule →`, `BOOK →`, `Charter details →`, `See inside →`, `All trip info →`): label style, cream, 1 px cream underline 6 px below, 44 px tall target. Hover: underline turns brass, arrow moves 4 px right (180 ms). Active: `press`.
+
+### Trip card (home) and trip rows
+- Card: described in §2.3. Hover: border goes from `--line` to brass at 60% (180 ms). Active: `press`. Focus ring on the card.
+- Rows (charter and dated): hairlines are pseudo-elements so they can draw. Hover (pointer devices): the row's hairline brightens to cream 30% and the arrow moves 4 px; no background change. Active: `press` with scale .99 (rows are wide; .97 looks broken). Each Book link has a full name for screen readers ("Book Half Day charter", "Book Overnight, Saturday May 1").
+- Sold out: `--cream-2` text, `Sold out` label, `Join Wait List` link in cream.
+- Numbers are tabular and right-aligned; prices never animate.
+
+### Stats
+Cell: hairline above (draws), number + raised unit label, name label below. No hover state; they are not links.
+
+### Info rows
+`<details>`: summary is the whole row (72/76 px), label left, 16 px plus sign right in a 44 px target. Hover: label goes from cream to pure white-cream (no change of weight), hairline brightens. Open: plus becomes minus (upright stroke scales to 0), answer shows per `open`. Focus ring on the summary. Home rows share a `name` so one is open at a time; /info/ rows don't.
+
+### Toggle (/trips/ only)
+Pill, 56 px tall, 1 px `--line` border, 4 px inner padding. A cream thumb sits under the active label; active label text is ink, inactive is cream. Thumb slides (`swap`). Each side is a 48 px tall link target. Focus ring on the link.
+
+### Promo chip
+Pill, 40 px tall, ink 45% fill, 1 px `--line` border, a 6 px brass square then `May · Overnight · $199` in label style. It is a link to that trip. No blur (O8). Hidden after its end date.
+
+### Gallery and lightbox
+In §2.5. Thumbnails: hover scale 1.02 on the image inside its frame (300 ms), `press` on tap, focus ring on the frame. Lightbox buttons (Close, previous, next) are 48 px round, cream hairline outline, ink 60% fill.
+
+### Footer
+In §2.3. Links: label style, `--cream-2`, hover cream with a drawn underline.
+
+### Scene accents
+`--accent-soft` (changes with the scene) colours: index numbers, eyebrows and their dash, the footer and menu slogans, group labels on /info/. **Brass never changes** and is used only for: Book buttons, `tide-line`, `nav-mark` and the menu's current-page bar, `span`, the chip's square, the map dot, the rail marker.
+
+---
+
+## 6. Overrides and flags
+
+### Overrides (this file wins)
+
+| # | What changes | Was (source) | Why |
+|---|---|---|---|
+| O1 | Home 01 has no Open Party / Private Charter toggle. The card and the Charter Rates list are both shown. On phones the card comes first | Toggle on home (02 §7, 08 §3, renderings 01–02); card after the list on phone (rendering 02) | In the renderings the toggle hides nothing; a control that does nothing is a usability fault and a judge will tap it. Removes 4 words. The $199 trip is what most visitors can buy and was buried |
+| O2 | On /trips/ the toggle swaps one panel; the charter block is not also shown below | Renderings 03–04 show the charter band under the Open Party list as well | Follows 01's own wireframe ("toggle swaps the panel"). One long list at a time; the phone page is a third shorter |
+| O3 | Home 03: one column of rows in the rail layout, all closed at load, one open at a time | Three-column grid with the first row open (01, rendering 01) | An open row leaves holes in a three-column grid, and an open answer adds 19 words to the 160-word page |
+| O4 | The rail layout (cols 1–4 and 6–12) for every list section on desktop | Mixed layouts per section (01) | One structure across five pages reads as one system |
+| O5 | Section padding 72–128 px; gutter 24–72 px; page fluid to 1440 px, then scaled in proportion to 1920 px | 64/96 px, 24/48 px, max width 1200 px (02 §5) | The approved renderings already use a 72 px gutter and a 1296 px column at 1440; 1200 px leaves a small island on large monitors |
+| O6 | Hero line 60 px on phones; page title shrinks under 390 px; desktop hero line 72 px at 1024; no text under 11 px | 54 px; fixed 92 px minimum; 92 px; labels 9–12 px (02 §4) | Measured in the real font: 60 px fills the phone width properly; "Renegade" at 92 px overflows a 320 px phone; 92 px at 1024 runs into the bow; 9 px caps fail legibility |
+| O7 | The hero headline is not moved or faded by scroll. The media pulls back (1.04 → 1, anchored on the name) and dims under the text | Headline drifts at half speed and fades; scale 1.06 (08 §3) | 08 §2 says text is never tied to scroll; 08 §3 broke its own rule. 1.06 softens the video and shifts the name zone |
+| O8 | No `backdrop-filter` anywhere. Header solid state is ink 92%; chip is ink 45% | Glass header and chip, 20 px blur (02 §5) | Blur behind a fixed bar is recomputed every scroll frame, and behind the chip every video frame. It is the most common cause of phone scroll stutter. 02 also contradicts itself (solid ink vs glass) |
+| O9 | Grain is baked into images and the `depth` layer. No grain overlay over the page | Film grain over the whole page (02 §5) | A full-screen layer above the content is blended on every frame |
+| O10 | Gull shadows are plain dark shapes moved with `transform` and `opacity`. No `mix-blend-mode`, no noise filter | Multiply blend and animated noise displacement (video-spec §12) | Blend modes and SVG filters over a playing video are not compositor-cheap. Black at low alpha looks the same as multiply |
+| O11 | Tablets (768–1023 px) use the phone header and menu; desktop nav starts at 1024 px | Desktop header implied from tablet up (tokens switched at 768 px) | The three wide-caps nav labels, logo and Book Online need about 770 px; they collide at 768 |
+| O12 | Sold-out rows use `--cream-2` text, not reduced opacity | Rows dimmed to about 45% (renderings 03–04) | The dimmed text fails 4.5:1 contrast |
+| O13 | Only 60, 20 and 11 count up | All five stats count (08 §3) | Counting 0-1-2-3 looks like a glitch |
+| O14 | Home 02 and the inner pages never reuse the hero's full-boat composition; home 02 holds a close crop | Home 02 shows the hero boat again (renderings 01–02) | 02 §5 itself says the hero boat should stay special; seeing the same picture twice in two scrolls cheapens it |
+| O15 | `motion.ts` stays ≤ 4 KB gzipped | May grow to 8 KB (08 §3b, §5) | The kit needs one observer, a counter and a toggle. The saved budget goes to the lightbox |
+| O16 | Footer links: Book Online · Instagram · Privacy · Accessibility. No "San Diego, CA" line | 02 §7 omits Accessibility (08 §1 and 01 require it); rendering 02 adds "San Diego, CA" | An accessibility statement nobody can reach is a fault; the city line is not in the copy |
+| O17 | Phone charter rows read `Max anglers 30` | "Up to 30 anglers" (renderings 02, 04) | "Up to" is not in the copy; `Max anglers` is the approved column label |
+| O18 | Header solid state and reveals use IntersectionObserver; header never blurs or resizes | "after 80 px of scroll" (method not given) | Keeps the no-scroll-listener rule without exception |
+| O19 | Legal page titles use section size. 404 uses the open night sea with no boat and a one-line footer | Title band (02 §7); "still of the night scene" (01) | Quiet pages should be quiet; an empty sea suits "Wrong spot." and keeps the boat to one appearance |
+| O20 | Scenic band heights follow the screen (`svh` with min and max) | Fixed 360 / 520 px (02 §5) | 360 px is 54% of a small phone and 39% of a tall one |
+| O21 | Italic serif is also used for *Your group. Your date.* | "Reserved for the two slogans and prices" (02 §4) | The approved rendering sets it in italic and it is right there |
+| O22 | /info/ index on desktop has no visible "On this page" heading; on phones the group label itself sticks | A small sticky "On this page" list (08 §1) | The heading would add words; the sticky label does the job with none |
+
+### Flags: packet rules I think are wrong or stale
+
+| # | Rule | Problem | What I did |
+|---|---|---|---|
+| F1 | 08 §6 rule 1 (never animate height) vs 08 §3 (animate `<details>` height) | They contradict | Allowed once, user-started, as `open`; cut first if it costs frames (§7) |
+| F2 | 04 §2 "Fonts: 1 variable woff2 ≤ 60 KB" | The approved type needs three files; phase 3 already logged it | Keep two preloads (55.7 KB). The italic is never preloaded. 04 §2 should be reworded |
+| F3 | 02 §8 header budget of 8 words | Trips, The Renegade, Trip Info, Book Online is 7; the phone number from 1280 px could tip it | Mark the phone number `data-budget-ignore` (it is a number, like the readout) |
+| F4 | Word-budget script | Decorative row numbers (`01`–`07`) and chevrons would be counted | Mark them `aria-hidden` and `data-budget-ignore` |
+| F5 | CLAUDE.md "don't hard-code prices" and 03 Level 2 "the site shows no prices" vs 02 §7, which prints `$199` and a full Charter Rates table | At launch (Level 2) there is no live feed, so every price in the copy would be hand-typed | Layout treats prices as optional slots. **Casey decides** (see report) |
+| F6 | video-spec §6 portrait boat zone x 4–96% | Phones are mostly 19.5:9, which crops about 9% off each side of a 9:16 clip; the bow and stern would be cut | Ask the video thread to keep the whole boat inside x 10–90% on the portrait master. **Needs Casey's yes** since it changes the video brief |
+| F7 | 08 §3 "page's tone shifts between sections: cross-fade a fixed layer's opacity" | Needs per-section timelines for a subtle result | Replaced by `depth` (one transform); same intent |
+| F8 | 02 §5 "ink at 55%" band for Private Charter | Fine, but over the `depth` layer it must be a real element background, not a blend | Noted for the build |
+
+---
+
+## 7. Guardrails for these choices
+
+### Measure (05 tasks 13–14, and Gate B)
+| What | Pass |
+|---|---|
+| Scroll smoothness: Chrome trace, 4× CPU, phone viewport, three top-to-bottom passes per page | No long task over 50 ms; at least 95% of frames on time; no "partially presented" frame during the hero exit, home 02 hold, or a list reveal |
+| Real devices: iPhone (Low Power Mode on and off) and a mid-range Android | No visible hitch on any page; home 02 `hold` and the /renegade/ spec hold feel native |
+| Layers | At most 3 elements with `will-change`; at most 12 composited layers on screen at once on a phone (check the Layers panel on home 01 mid-reveal and on home 02) |
+| CLS | ≤ 0.05 on every page with fonts swapping; hero text must not shift when the italic and Archivo arrive (fallback metrics are already set) |
+| LCP | Hero still or scenic band is the LCP element and is never opacity-animated; ≤ 2.0 s |
+| INP | ≤ 200 ms for: opening a Trip Info row, the /trips/ toggle, opening the menu, tapping Book |
+| Weight | `motion.ts` ≤ 4 KB gz; `motion.css` ≤ 5 KB gz; total before first paint ≤ 60 KB; lightbox module ≤ 3 KB gz, /renegade/ only |
+| Safe zones | Hero checked at 375×667, 390×844, 430×932, 768×1024, 820×1180, 1024×768, 1366×768, 1440×900, 1920×1080, 2560×1080: nothing overlaps the name; headline clear of the bow and the coast band |
+| Contrast | Every text style over the brightest frame of each scene with its scrim; `--cream-2` labels on `--navy`, `--navy-2` and `--ink`; sold-out rows; brass outline ≥ 3:1 over the hero |
+| Reduced motion | Every page complete and readable; no element stuck at a start state; hero on the still with a play button |
+| No script | With JavaScript off: all content visible, /trips/ panels switch by `:target`, Book links work, `<details>` open |
+| Keyboard and screen reader | Focus never under the header or a sticky label (`scroll-padding-top` grows by 40 px on /info/ phone); sticky photos are `alt`-described once and not focusable; chevrons and numbers hidden from the reader |
+| Zoom | 200% zoom and 320 px width: no horizontal scroll, no clipped title |
+
+### Cut order (if a device can't hold 60 fps, cut from the top; smooth beats busy)
+1. `drift` (keep `settle`).
+2. `depth` (static navy; the ink bands still give rhythm).
+3. `open` height animation (rows open at once, text still fades).
+4. `hold` on phones for home 02 (photo scrolls normally with `settle`).
+5. `span` (also cut if people at Gate B read the uneven brass lines as a bug rather than as trip length).
+6. `pull-back` scale (keep `veil`).
+7. `zoom` and `nav-mark`.
+
+Never cut: `rise`, `line-draw`, `tide-line`, `press`, the header. They are the cheapest and carry the feel.
+
+### Standing bans for builders
+No scroll listeners. No animation of layout properties except `open`. No `backdrop-filter`, `mix-blend-mode`, `filter` on anything larger than an icon, or animated `clip-path`. No looping animation anywhere except the hero video and `gull`. No element hidden by a start state unless `html.m` is set. No new words.
+
+---
+
+## Gate B
+
+Not yet signed off. Gate B (05 task 19) reviews the built site against this file and records the sign-off here.

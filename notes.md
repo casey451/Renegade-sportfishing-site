@@ -87,3 +87,30 @@ Full spec in video-spec.md. Tool pick: Runway account, HappyWan first (top of Ar
 - Dec 14 (phase 0a): JIMMY-SETUP-GUIDE.md v2 checked against BUILD-PLAN, 06, 07, 09, 11, 03. Added: renderings PDF note; GoDaddy renewal date and existing-email check (11 §1); bank details entered by Jimmy in FareHarbor, never sent; owner name on site (06); official rename date, photo-shoot shot list, crew photos, year built/refit (07 Q8, Q21); open-party max anglers and kids' price (03 items); charter cancellation and galley minimum (07 Q13, 09); meal plans by trip length; fuel surcharge (09); boat-problem calls and slow-fishing line (07 Q17, 09); bedding confirm; Mexican permit for all aboard vs anglers and in fare (07 Q15); overnight meals and tackle on board (09); processor (07 Q18); ask H&M to rename and link (11 §3); a "Later" list (video realism check, owner-guide call, test booking). PDF re-exported.
 
 - 2026-12-14 (phase 3 scaffold): Astro 7.5.1 confirmed. Fonts are three woff2 files, not one (spec needs Instrument Serif regular + italic and Archivo expanded): 19.1 KB + 20.1 KB + 36.6 KB = 75.7 KB total; the two preloaded files are 55.7 KB, inside 04 §2's 60 KB font line. Lighthouse font cap set to 80 KB. Archivo is limited to wght 400–600 and wdth 100–125 to save weight.
+
+## Dec 14, 2026: Fable gate A (layout and UI lock)
+`DESIGN-DECISIONS.md` written at the repo root. It is the binding spec for page, hero and motion work and wins over 01, 02 and 08. `site/src/styles/tokens.css` updated to match (type scale 390 → 1440 in rem, fluid section padding and gutter, 90rem page width, wide-screen root scaling, desktop header from 64em); build passes. Overrides (numbers match DESIGN-DECISIONS §6):
+- O1: no Open Party / Private Charter toggle on the home page; card and Charter Rates both shown; card first on phones.
+- O2: on /trips/ the toggle swaps one panel (`#open` / `#charter`); the charter block is not repeated below.
+- O3: home Trip Info is one column of rows, all closed at load, one open at a time (was three columns, first row open).
+- O4: one "rail" layout (cols 1–4 title, cols 6–12 list) for every list section on desktop.
+- O5: section padding 72–128 px, gutter 24–72 px, page fluid to 1440 px then scaled to 1920 px (was 64/96, 24/48, max 1200).
+- O6: hero line 60 px on phones and 72 px at 1024; page title shrinks under 390 px; no text under 11 px.
+- O7: the hero headline is not moved or faded by scroll; the media pulls back 1.04 → 1 and dims under the text (08 §3 had the headline scrubbed, against 08 §2).
+- O8: no `backdrop-filter` anywhere; header solid state is ink 92%, chip ink 45% (02 §5 had glass).
+- O9: film grain baked into images and the background layer, not a page overlay.
+- O10: gull shadows without `mix-blend-mode` or noise filters (video-spec §12).
+- O11: tablets (768–1023 px) use the phone header and menu; desktop nav from 1024 px.
+- O12: sold-out rows use `--cream-2`, not opacity (contrast).
+- O13: only 60, 20 and 11 count up.
+- O14: home 02 and inner pages never reuse the hero's full-boat picture.
+- O15: `motion.ts` stays ≤ 4 KB gzipped (08 allowed 8).
+- O16: footer links are Book Online · Instagram · Privacy · Accessibility; no "San Diego, CA" line.
+- O17: phone charter rows read "Max anglers 30", not "Up to 30 anglers".
+- O18: header solid state and reveals by IntersectionObserver; no scroll listeners.
+- O19: legal page titles at section size; 404 is the open night sea with no boat.
+- O20: scenic band heights follow the screen height (was fixed 360 / 520 px).
+- O21: italic serif also for "Your group. Your date."
+- O22: /info/ has no visible "On this page" heading; on phones the group label sticks instead.
+- Flags for the packet (DESIGN-DECISIONS §6 F1–F8): details-height vs rule 1 in 08; 04 §2 font line is stale; header word budget and the phone number; decorative numerals in the word count; printed prices vs "no hard-coded prices" at booking Level 2 (Casey to decide); portrait video should keep the boat inside x 10–90% (Casey to OK the change to the video brief); section tone replaced by one background layer.
+- Open for Casey: (1) show Charter Rates and the $199 at launch from site data, or hold prices until they come live; (2) real photos needed for home 02, /renegade/ and the gallery; (3) OK the portrait video framing change.

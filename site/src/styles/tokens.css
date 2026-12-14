@@ -62,19 +62,25 @@
   --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
   --font-sans: 'Archivo', 'Archivo Fallback', ui-sans-serif, system-ui, sans-serif;
 
-  /* Type scale: phone value at 390px, desktop value at 1280px, fluid between (02 §4) */
-  --fs-page-title: clamp(92px, 4.66rem + 4.49vw, 132px);
-  --fs-hero: clamp(54px, 2.33rem + 4.27vw, 92px);
-  --fs-section: clamp(52px, 2.7rem + 2.25vw, 72px);
-  --fs-trip: clamp(30px, 1.74rem + 0.56vw, 35px);
-  --fs-stat: clamp(44px, 2.48rem + 1.12vw, 54px);
-  --fs-body: clamp(1rem, 0.94rem + 0.23vw, 1.125rem);
-  --fs-label: clamp(0.6875rem, 0.64rem + 0.12vw, 0.8125rem);
-  --lh-display: 1.02;
+  /* Type scale (DESIGN-DECISIONS.md §3): phone value at 390px, desktop value at 1440px, fluid between.
+     Above 1440px the root font-size scales (see html rule below), so every rem value grows in proportion up to 1920px. */
+  --fs-page-title: min(23.6vw, clamp(5.75rem, 4.82rem + 3.81vw, 8.25rem)); /* 92 → 132; shrinks under 390 so "Renegade" fits */
+  --fs-hero: clamp(2.75rem, min(15.4vw, 7.4svh), 4.5rem); /* 60 at 390×844; 44–72; desktop override below */
+  --fs-section: clamp(3.25rem, 2.79rem + 1.9vw, 4.5rem); /* 52 → 72 */
+  --fs-slogan: min(10.2vw, clamp(2.5rem, 2.04rem + 1.9vw, 3.75rem)); /* 40 → 60, italic serif */
+  --fs-price: clamp(2.125rem, 1.99rem + 0.57vw, 2.5rem); /* 34 → 40, italic serif */
+  --fs-trip: clamp(1.875rem, 1.78rem + 0.38vw, 2.125rem); /* 30 → 34 */
+  --fs-stat: clamp(2.75rem, 2.47rem + 1.14vw, 3.5rem); /* 44 → 56 */
+  --fs-row: clamp(1.25rem, 1.2rem + 0.19vw, 1.375rem); /* 20 → 22, Trip Info row labels (sans) */
+  --fs-body: clamp(1rem, 0.954rem + 0.19vw, 1.125rem); /* 16 → 18 */
+  --fs-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem); /* 14 → 15 */
+  --fs-label: clamp(0.6875rem, 0.641rem + 0.19vw, 0.8125rem); /* 11 → 13; nothing on the site is set smaller than 11px */
+  --lh-title: 0.92;
+  --lh-display: 1;
   --lh-body: 1.55;
   --tracking-label: 0.2em;
 
-  /* Space: 8px grid, section padding, gutters, max width (02 §5) */
+  /* Space (DESIGN-DECISIONS.md §3): 4px steps; fluid section padding and gutter */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -84,9 +90,12 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --space-9: 6rem;
-  --section-pad: 4rem;
-  --gutter: 1.5rem;
-  --max-width: 75rem;
+  --space-10: 8rem;
+  --section-pad: clamp(4.5rem, 3.21rem + 5.29vw, 8rem); /* 72 → 128 */
+  --gutter: clamp(1.5rem, 0.386rem + 4.57vw, 4.5rem); /* 24 → 72 */
+  --max-width: 90rem; /* page width incl. gutters: 1440 at 16px root, 1920 at the scaled root */
+  --cols: 4;
+  --col-gap: 1rem;
   --header-h: 4rem;
   --row-h: 4.5rem;
   --tap: 2.75rem; /* 44px minimum hit area */
@@ -101,21 +110,39 @@
   --dur-hover: 180ms;
   --dur-menu: 200ms;
   --dur-reveal: 600ms;
+  --dur-line: 800ms;
+  --dur-mask: 900ms;
+  --dur-open: 280ms;
+  --stagger: 50ms;
   --dur-video: 900ms;
   --dur-theme: 600ms;
 
   /* Layers */
+  --z-depth: -1;
   --z-header: 50;
   --z-menu: 60;
   --z-dialog: 70;
 }
 
+/* Wide screens: from 1440px the whole layout scales in proportion, capped at 1920px (133.34%).
+   Below 1440px, and for anyone with a larger default text size, the browser's own size stands. */
+html { font-size: clamp(100%, 1.1111vw, 133.34%); }
+
+/* Tablet: 8 columns */
 @media (min-width: 48em) {
   :root {
-    --section-pad: 6rem;
-    --gutter: 3rem;
+    --cols: 8;
+    --col-gap: 1.5rem;
+  }
+}
+
+/* Desktop: 12 columns, desktop header, two-column hero */
+@media (min-width: 64em) {
+  :root {
+    --cols: 12;
     --header-h: 4.5rem;
-    --row-h: 4.625rem;
+    --row-h: 4.75rem;
+    --fs-hero: min(clamp(4.5rem, 1.42rem + 4.81vw, 5.75rem), 9.6svh); /* 72 at 1024 → 92 at 1440 */
   }
 }
 
