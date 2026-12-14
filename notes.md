@@ -114,3 +114,4 @@ Full spec in video-spec.md. Tool pick: Runway account, HappyWan first (top of Ar
 - O22: /info/ has no visible "On this page" heading; on phones the group label sticks instead.
 - Flags for the packet (DESIGN-DECISIONS §6 F1–F8): details-height vs rule 1 in 08; 04 §2 font line is stale; header word budget and the phone number; decorative numerals in the word count; printed prices vs "no hard-coded prices" at booking Level 2 (Casey to decide); portrait video should keep the boat inside x 10–90% (Casey to OK the change to the video brief); section tone replaced by one background layer.
 - Open for Casey: (1) show Charter Rates and the $199 at launch from site data, or hold prices until they come live; (2) real photos needed for home 02, /renegade/ and the gallery; (3) OK the portrait video framing change.
+- Dec 14: guide photo list widened for Gate A crops (side-on, dock astern, bow close-up, rail, wheelhouse, fish hold). PDF re-exported.
