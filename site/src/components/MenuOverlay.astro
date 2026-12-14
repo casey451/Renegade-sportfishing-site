@@ -5,7 +5,8 @@
 // or with no script by its own :target. Copy is 02 §7, word for word: the menu is a closed overlay, so its
 // words are not counted on the page (data-budget-ignore), the same way a closed <details> body is not.
 // Call appears only once the site has a phone number (07 Q7); until then Directions takes the whole row.
-import { ADDRESS, BOOK_HREF, DIRECTIONS_HREF, NAV, PHONE } from '../data/site';
+import { ADDRESS, DIRECTIONS_HREF, NAV, PHONE } from '../data/site';
+import { bookLink } from '../scripts/booking';
 
 interface Props {
   current: (href: string) => boolean;
@@ -27,7 +28,7 @@ const { current } = Astro.props;
       </ol>
     </nav>
     <div class="menu__actions" style={`--i:${NAV.length}`}>
-      <a class="book book--xl" href={BOOK_HREF} data-book>Book a Trip</a>
+      <a class="book book--xl" {...bookLink()}>Book a Trip</a>
       <div class="menu__pair">
         {PHONE && <a class="outline label" href={`tel:${PHONE.tel}`}>Call</a>}
         <a class="outline label" href={DIRECTIONS_HREF}>Directions</a>

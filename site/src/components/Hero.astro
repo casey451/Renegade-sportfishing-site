@@ -11,7 +11,8 @@ import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
 import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
-import { BOOK_HREF, PROMO, SCHEDULE_HREF, SHOW_SAMPLE_PRICES } from '../data/site';
+import { PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
+import { bookLink, scheduleHref } from '../scripts/booking';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
 const { p, l } = STILLS;
@@ -64,8 +65,8 @@ const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_
         <span class="hero__line arrive-line" style="--i:1"><span>San Diego.</span></span>
       </h1>
       <div class="hero__actions">
-        <a class="book book--lg" href={BOOK_HREF} data-book data-fold>Book a Trip</a>
-        <a class="quiet" href={SCHEDULE_HREF}>Full Schedule <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
+        <a class="book book--lg" {...bookLink()} data-fold>Book a Trip</a>
+        <a class="quiet" href={scheduleHref}>Full Schedule <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
       </div>
     </div>
     <div class="hero__band">

@@ -1,8 +1,22 @@
-// Site-wide facts that are not copy. Later tasks add phone, address and FareHarbor ids here (04 §11).
+// Site-wide facts that are not copy (04 §11).
 
-/** Where Book links point until the booking facade (05 task 5) swaps in the FareHarbor link and Lightframe. */
-export const BOOK_HREF = '/trips/';
-export const SCHEDULE_HREF = '/trips/';
+/**
+ * Booking service (05 task 5; notes.md, Dec 14: not chosen yet). The facade is src/scripts/booking.ts; every
+ * Book link on the site comes from it. To switch service, change `provider` (one line), fill in that
+ * service's ids below and per trip in src/data/trips.ts, and add its domains to the CSP (see its adapter).
+ * Ids are public account names, never keys: API keys go in Cloudflare secrets for the Worker.
+ */
+export const BOOKING = {
+  provider: 'interim' as 'interim' | 'fareharbor' | 'checkfront' | 'xola',
+  /** Until a service is live: H&M Landing's page for the boat, open-trips tab (checked Dec 14, 2026). */
+  interim: { href: 'https://www.hmlanding.com/boat/daiwa-pacific#tab-open-trips' },
+  /** TODO: shortname and flow ids from Jimmy's FareHarbor dashboard. */
+  fareharbor: { shortname: '', flows: { openParty: '', charter: '' } },
+  /** TODO: the account's host, e.g. `<name>.checkfront.com`. */
+  checkfront: { host: '' },
+  /** TODO: the seller id from Jimmy's Xola account. */
+  xola: { seller: '' },
+};
 
 /**
  * Prices (Casey, Dec 14): the live site shows only what FareHarbor feeds it; nothing is typed in for launch.

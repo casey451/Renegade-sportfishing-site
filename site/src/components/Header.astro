@@ -10,7 +10,9 @@ import '../styles/ui.css';
 import '../styles/header.css';
 import '../styles/motion.css';
 import MenuOverlay from './MenuOverlay.astro';
-import { BOOK_HREF, LOGO, NAV, PHONE } from '../data/site';
+import BookingScript from './BookingScript.astro';
+import { LOGO, NAV, PHONE } from '../data/site';
+import { bookLink, needsScript } from '../scripts/booking';
 
 const path = Astro.url.pathname;
 const current = (href: string) => path === href || path.startsWith(href);
@@ -36,7 +38,7 @@ const current = (href: string) => path === href || path.startsWith(href);
       </ul>
     </nav>
     {PHONE && <a class="site-header__phone label" href={`tel:${PHONE.tel}`} data-budget-ignore>{PHONE.display}</a>}
-    <a class="book book--head" href={BOOK_HREF} data-book><span>Book<span class="site-header__wide"> Online</span></span></a>
+    <a class="book book--head" {...bookLink()}><span>Book<span class="site-header__wide"> Online</span></span></a>
     <button class="menu-btn label" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" data-budget-ignore>
       <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
       <span class="menu-btn__open">Menu</span><span class="menu-btn__close">Close</span>
@@ -50,6 +52,8 @@ const current = (href: string) => path === href || path.startsWith(href);
   <span class="site-header__tide" aria-hidden="true"></span>
   <MenuOverlay current={current} />
 </header>
+
+{needsScript && <BookingScript />}
 
 <script>
   import '../scripts/motion.ts';

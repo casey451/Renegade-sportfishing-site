@@ -1,6 +1,6 @@
 // Trip types and interim prices (Casey, Dec 14, 2026).
 //
-// INTERIM: until FareHarbor is live and grants External API access (05 task 16), prices are typed in here
+// INTERIM: until a booking service is live and feeds dates and prices (05 task 16; service not chosen, notes.md Dec 14), prices are typed in here
 // from Jimmy's private charter rate sheet. Once the API feed works, `/api/trips.json` supplies prices,
 // dates and seats, and the price fields below are deleted. Nothing else on the site holds a price.
 //
@@ -19,8 +19,8 @@ export interface TripType {
   charterMaxAnglers: number;
   /** Open party: price per angler, USD. null = not known yet (Jimmy, 07 Q9); the slot is not rendered. */
   openPartyPrice: number | null;
-  /** FareHarbor item ids, filled in once the account exists (03 Part A). */
-  fareharbor?: { openParty?: number; charter?: number };
+  /** The booking service's item ids for this trip length, per service (src/scripts/booking.ts). Filled in once the account exists (03 Part A). */
+  booking?: Partial<Record<'fareharbor' | 'checkfront' | 'xola', { openParty?: string | number; charter?: string | number }>>;
 }
 
 export const TRIPS: TripType[] = [
@@ -38,9 +38,9 @@ export const CARD_FEE_PERCENT = 3.5;
 export const CARD_FEE_NOTE = '+3.5% card fee';
 
 /**
- * Trip calendar: the designed calendar renders with no dates until FareHarbor's feed exists.
- * Empty state copy and layout are Fable's (task 9). When the API is live, dates, seats and per-date
- * prices come only from `/api/trips.json`.
+ * Trip calendar: the designed calendar renders with no dates until a booking service's feed exists.
+ * Empty state copy and layout are Fable's (task 9). When the feed is live, dates, seats and per-date
+ * prices come only from `/api/trips.json` (`loadAvailability` in src/scripts/booking.ts).
  */
 export const CALENDAR_LIVE = false;
 
