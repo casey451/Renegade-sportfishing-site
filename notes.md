@@ -1,0 +1,83 @@
+# Renegade Sportfishing website — source notes (Dec 14, 2026)
+Boat: currently DAIWA PACIFIC (H&M Landing, San Diego), renaming to RENEGADE. Owner Jimmy (Casey's friend).
+Brand: "Renegade Sportfishing — Coast to Coast", San Diego CA. Taglines seen: "Founded on Old Testament Values", "Built on Good Times", "Powered by MAXXN". Colors black / gold / cream (flyer also cyan). Brush-script logo with seagull mark.
+Images in source-images/: photos labelled DAIWA PACIFIC are real; RENEGADE ones are AI renderings. Daiwa hull name font size is the realistic reference for video.
+
+## Specs (from hmlanding.com/boat/daiwa-pacific)
+60 x 18 ft, sleeps 20, licensed 44, cruise 11 kn, 2-ton refrigerated fish hold, 3-well bait tank, full galley, color TV, latest electronics (Furuno radar visible). Old page: Capt Griffin Doye, owner Jimmy Wilkie — new flyer says new owner/new crew, so confirm.
+Amenities (new sheet): 2 bathrooms, 1 shower, A/C throughout, bedding/pillows/towels, hygiene kit per guest. Limited load, raffles & giveaways every trip.
+
+## Private charter rates (new sheet) — total / anglers
+Half $3,000/30; 3/4 $5,250/30; Full $6,875/25; Overnight $8,000/20; 1.5 Day $12,000/20; 2 Day $14,400/18; 2.5 Day $18,000/18.
+Old H&M extras (confirm still apply): meal plans ($20 half, $40 full/overnight optional; $65 1.5-day, $110 2-day required), Mexican permits, licenses, rod rental, gratuity extra, 3.5% processing fee.
+
+## Open party
+Individual tickets per trip, listed by date: trip name, depart/return, price, seats open/max, note, Book Now.
+May launch special: overnight $199/angler, 20 max, targeting tuna, yellowtail, dorado.
+Instagram: @daiwa_p... (Diawa Pacific Sportfishing).
+
+## Open questions
+- Booking: through H&M's system or own site/payments?
+- Still departing H&M Landing?
+- Deposit, cancellation, weather policy; captain/crew bios.
+
+## Booking decision (Dec 14)
+Casey: no hand-built booking program; use an established service; user-friendly for non-tech owner, low maintenance; look at how H&M does it.
+H&M trip calendar is custom (footer: "Website by Atlas Solutions"); no third-party vendor visible. List style: date, trip, depart/return, price, seats open/max, note, Book Now; 3.5% processing fee; fuel surcharge paid at boarding.
+Recommended: FareHarbor (backups Xola, Peek Pro) — prices to verify before packet. Open question: will H&M also sell Renegade open-party seats (calendar sync)?
+- Domain (owned): renegadesportfishingsd.com. Departs H&M Landing for now (same port). Bookings sold through BOTH H&M Landing and the Renegade site -> double-booking risk. Suggested: split seat allotments per channel unless H&M's system can share inventory with FareHarbor (ask H&M).
+- Dec 14: Jimmy not worried about double-booking: Renegade site bookings take priority, he'll tell H&M by hand. Casey wants an off-the-shelf app/service (no custom backend) where Jimmy adds trips, changes prices and manages bookings. Plan: FareHarbor dashboard + phone app; site embeds its calendar/Book Now. Pricing still to verify.
+
+## Design direction (Dec 14, Casey)
+Goal: "most awe-inspiring fishing vessel website" — super high end, somewhat interactive, but must load fast.
+Hero: cinematic Pirates-of-the-Caribbean-opening-style shot (not that film's ship): low angle from the hull name down to waterline, swells splashing on hull, fishing lines being cast; occasional regional fish caught. All AI-generated.
+Palette (proposed, not yet approved): midnight navy base, logo gold accent, warm cream text, ocean teal sparingly.
+Video plan (proposed): 8-10s seamless 1080p loop, ~2-4 MB (AV1/WebM + MP4 fallback), instant poster frame, lighter mobile version, subtle mouse/scroll parallax. Fish-catch DROPPED (Casey Dec 14): lines being cast only. Name added in post (AI garbles text).
+- Hero realism (Casey Dec 14): must feel peaceful and NOT read as AI; water physics, casting speed, lures/line weight accurate for San Diego. Plan: rail-fishing from a stopped/drifting boat, conventional reels, 20-40 lb line, flylined live sardine/anchovy (short lob off the rail, not long casts); gentle open-ocean swells with small slaps on hull; golden morning light. Generate several takes, pick best; Jimmy to review for authenticity.
+- Live time-of-day + weather hero (Casey Dec 14): background reflects current San Diego sun position (dawn/midday/dusk/moonlit night) and weather (clear/overcast/storm; suggested + fog for marine layer). Plan: pre-generated matching clip set (~12-16, identical framing), site computes sun position in-browser (e.g. SunCalc) + free weather API (NWS or Open-Meteo, no key), loads only the one matching clip; site color theme shifts per state (moonlit silver/blue at night, warm gold at dusk); optional "Live from San Diego Bay" temp/swell readout.
+- Performance (Casey Dec 14): wants fastest possible, no lag; asked about Rust. Advised: server language isn't the bottleneck; use Astro static site (minimal JS, islands for video/time-of-day/weather), hosted on CDN (e.g. Cloudflare Pages), no server to maintain. Packet to set hard targets: <2s first view on mobile, Lighthouse ~95+, Core Web Vitals green; verify before handoff.
+- Seagull shadow: occasional, as separate random overlay (~45-120 s), sunny daytime scenes only.
+- Casey: "don't care how it works as long as it's most effective and memory-economical way possible."
+- Mobile-first (Casey): most traffic on phones; mobile must be as impressive as desktop. Separate vertical framing per scene (name on top, waterline below), scroll-driven parallax on phones, strong still poster for Low Power Mode / data saver.
+- Livery (Casey Dec 14): white/off-white hull; RENEGADE name same size and position as current DAIWA PACIFIC lettering (not oversized like renderings). Camera: low near-waterline 3/4 bow, locked-off, no people (crop below rail, rod tips from top), name safe zone, UI over water/sky.
+- Build packet (Casey Dec 14): final step = audit all resources so nothing is missing; packet must be complete and ready for Claude Code. Assign the right model per part: Fable only for high-end UI (hero/scene system, motion), Opus for most build, Haiku for simple/mechanical tasks.
+- Copy rule (Casey Dec 14): LESS IS MORE. Minimal words on every page (wordiness = AI tell). Site is a beautiful, peaceful scenic view + ship info + everything needed to book; main purpose right now is booking trips. No text-heavy home page.
+- Mockup (Casey Dec 14): after packet is complete, publish a rendering/mockup page (phone + desktop home) showing what we expect Claude Code to build, for Casey to confirm alignment before build.
+- Maintenance (Casey Dec 14): site must be low/no maintenance. Only regular edits = trips/prices/bookings, all done in booking service (FareHarbor) which feeds the site; no site edits needed. Packet must include a plain-language how-to guide (with screenshots) for a non-technical person to add trips, change prices, manage bookings. Avoid anything needing upkeep (no CMS, no server, no plugins); auto-updating footer year etc.
+
+## Hero video spec (Dec 14)
+Full spec in video-spec.md. Tool pick: Runway account, HappyWan first (top of Artificial Analysis image-to-video board, first+last frame loops), Kling 4.0 backup; ~$20-40 bake-off first. Livery fixed: white hull, green stripes, RENEGADE at the size/spot of the current DAIWA PACIFIC lettering. No people visible; low telephoto 3/4 bow shot; name safe zones defined; portrait version per variant; seagull shadow as random CSS overlay in sunny daytime only.
+- Next (Casey Dec 14): full deep research ("more than you think you need"), award-winning quality; packet to be saved on GitHub later for Claude Code (Casey will do/approve that step). Packet thread task ud075295293d3f6e92954d115d611b821.
+- Build packet written Dec 14: renegade-site/packet/ (README, research, sitemap, design system + copy, booking + owner guide, tech spec, model table, content inventory, open questions). Changes vs above: Workers static assets + video on R2 (Safari range requests); weather via NWS/NOAA through one small cached Worker (Open-Meteo free = non-commercial); hero pause button (WCAG 2.2.2); no hard-coded prices unless live from FareHarbor API; shown prices must include mandatory fees (CA all-in pricing). Mockup: https://claude.ai/artifact/H8PLLUC32U4dFJH7Qyx7nP
+- Casey Dec 14 9:53: OK on all of report (palette navy+gold approved). Mockup v2: hero must show boat as it will look (white hull, RENEGADE at bow, low waterline view); make overall look more premium.
+- Slogans (Casey/Jimmy Dec 14): MUST include "Founded on Old Testament Values" (primary line, as on rate sheet) and "Built on Good Times" in other places on the site.
+- Copy rule reinforced (Casey Dec 14 9:55): biggest concern = too much text (AI tell). Every word must be useful AND aesthetically pleasing; word budget per section as hard rule.
+- 2026-12-14: Casey approved the packet and the navy/gold/cream palette. Slogans confirmed: "Founded on Old Testament Values" primary (footer with logo), "Built on Good Times" secondary (The Boat). Premium pass: Instrument Serif display + Archivo labels, hard word budget (home ≤160 words). Premium stills in mockup/ (home and Trips, phone and desktop, plus hero); they supersede the earlier canvas.
+- Hero view change (Casey Dec 14 10:17): full-ship view works; show moving water / ship underway; background = San Diego (Point Loma/skyline/port) faint outline ~7-8 mi offshore. OPEN: casting conflicts with underway (asked Casey: drop casting vs cruise-then-fish).
+- Hero FINAL concept (Casey Dec 14 10:18): full ship underway/cruising, NO casting, no people (everyone inside). Boat fixed in frame (tracking shot), water + background move. Faint San Diego (Point Loma/skyline) outline ~7-8 mi offshore. Replaces casting/drifting concept.
+- Naming (Casey Dec 14 10:19): "The Boat" section label not right; research industry term (likely "The Vessel") and rename consistently.
+- Copy audit (Casey Dec 14 10:19): all on-screen wording must match (1) SoCal sportfishing industry terms and (2) ideal premium web copy; add approved-terms glossary to design system.
+- Interactivity (Casey Dec 14 10:20): live site very interactive section-to-section on scroll (mobile + desktop), never laggy; stills stay static. Packet gets per-section interaction spec + perf rules.
+- Nav (Casey Dec 14 10:22): standardized menu that jumps to sections and scales to future pages; plus full completeness pass vs web best practice + sportfishing industry. "Take your time, make sure we dont miss anything."
+
+- Dec 14, v2: video-spec.md rewritten for the full ship cruising at 11 kn, boat fixed in frame (tracking shot), no people, camera ~7 nmi SSW of Point Loma looking NNE with Point Loma and downtown as a faint horizon band. HappyWan first; Seedance 2.5 and Kling 4.0 in the bake-off. Gull shadows cross water and hull, sunny daytime only. Old drifting/casting spec kept as video-spec-v1.md.
+
+## Dec 14 2026, evening round (Casey, by voice)
+- Hero: the vessel cruising, whole boat in view and fixed in frame (tracking shot), moving water, bow wave and wake, no people or casting; faint Point Loma and downtown outline as if 7–8 mi offshore. Matches video-spec v2. Stills re-rendered underway.
+- Wording: "The Boat" → **The Renegade** (section, page /renegade/, menu); "Info" → **Trip Info**; Open Party / Private Charter / Charter Rates / Max anglers / 3/4 Day / Limited load / Full Schedule / Join Wait List / Book Online. Glossary with sources in packet 02 §9.
+- Navigation: header always visible with Book; phone header logo · Book · Menu with a full-screen menu; menu links open pages; no phone sticky book bar. Spec in packet 08.
+- Motion: scroll-driven, CSS-first, ≤ 4 KB script, hard performance rules (packet 08); Fable owns the motion system (05 task 4b).
+- Completeness pass added: /accessibility/ page, CalOPPA privacy details, favicon/OG set, parking line, no review-star markup; new open questions 37–46.
+- Palette change (Casey Dec 14 10:53): replace flat yellow with softer brass gold matched to logo, used sparingly (lines/labels/outline buttons).
+- Slogan placement (Casey Dec 14 10:53): The Renegade section = "Founded on Old Testament Values"; footer = "Built on Good Times" (swapped).
+- Trip Info copy (Casey Dec 14 10:53): research all items anglers need; write plain, human, easy-to-read copy (no AI tells); policy items marked "needs Jimmy".
+- Dec 14, later (Casey by voice): yellow replaced by softer brass `#C6A15B` (light `#DCC391` for text), used as outlines and thin lines, Book buttons outlined not solid. "Founded on Old Testament Values" now on The Renegade section/page; "Built on Good Times" moved to the footer. Trip Info copy researched and written (packet 09), bracketed items wait on Jimmy.
+
+## Dec 14, evening (build plan round)
+- Casey approved the renderings.
+- **Fable has the final say on layout and the overall UI experience.** Two Fable gates: A before pages are built (writes `DESIGN-DECISIONS.md`), B before launch. Recorded in BUILD-PLAN.md and 05.
+- Added `BUILD-PLAN.md` (phases, models, done-checks, booking end to end, open questions) and `CLAUDE.md` at the top level.
+- Added `packet/10-video-plan.md` (checks before paying incl. HappyWan license, test round, launch set of 8 clips, encoding, Fable review; by API with Casey's yes, or by hand) and `packet/11-domain-email-launch.md` (GoDaddy nameservers to Cloudflare, email options, analytics, launch checklist, handoff).
+- Domain stays registered at GoDaddy with auto-renew; only nameservers move to Cloudflare.
+- Booking fallback if FareHarbor declines: FishingReservations.com; interim Book link to H&M Landing's page plus phone.
+- Everything saved to a private GitHub repo `renegade-sportfishing-site`; source screenshots have the phone status bar and contact header blacked out.

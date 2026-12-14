@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+# build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+# raw video takes (large; final encodes live on R2)
+video/raw/
+.DS_Store

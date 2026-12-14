@@ -1,0 +1,18 @@
+# CLAUDE.md
+
+Read `BUILD-PLAN.md` before doing anything. It lists the phases in order, the model for each, and what "done" means. Detail is in `packet/` (start with `packet/README.md`).
+
+## Rules
+- **Fable has the final say on layout and UI.** Fable gates A and B in BUILD-PLAN are required. If a packet file and `DESIGN-DECISIONS.md` disagree, `DESIGN-DECISIONS.md` wins.
+- Use the model the plan names for each task (`packet/05-model-assignments.md`). If Sonnet or Haiku fails review twice, step up one level for that task only.
+- **Never** sign up, sign in, accept terms, buy, pay, start a paid video generation, or change DNS or account settings without Casey's yes in the chat for that exact step. A yes for one step is not a yes for the next.
+- No secrets in the repo: API keys, tokens and passwords go in `.env` (ignored) or Cloudflare secrets. Check `git diff --cached` before every commit.
+- Don't hard-code anything Jimmy changes in FareHarbor (dates, prices, seats). Any price shown must include mandatory fees (03).
+- Copy comes from `packet/02-design-system.md` §7 and `packet/09-trip-info-copy.md`. Don't add words. Run the banned-word check (05 task 12) before each review.
+- Motion follows `packet/08-interaction-and-navigation.md`; it wins over older files.
+- Performance budgets in `packet/04-technical-spec.md` §2 are hard gates in CI.
+- Log every decision that changes the packet at the bottom of `notes.md`, with the date.
+- Don't edit files under `mockup/`, `for-jimmy/` or `source-images/`; they are the approved reference.
+
+## Commands (once phase 3 exists)
+Add the real `npm` scripts here when the scaffold is built: dev, build, preview, test (Lighthouse CI + axe), deploy.
