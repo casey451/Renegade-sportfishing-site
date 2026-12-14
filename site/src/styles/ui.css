@@ -115,6 +115,8 @@
 }
 .round:focus-visible { border-radius: 50%; }
 .round svg { width: 0.875rem; height: 0.875rem; fill: currentColor; }
+/* Lightbox buttons (Close, previous, next): 48px, ink 60% fill so they read over any photo (DESIGN-DECISIONS §5). */
+.round--lg { width: 3rem; height: 3rem; background: rgb(7 17 28 / 0.6); }
 
 /* Outline button: cream hairline, not brass (menu Call and Directions; /accessibility/ phone and email). 56px. */
 .outline {

@@ -1,0 +1,99 @@
+---
+// /renegade/ gallery and lightbox (05 task 8; DESIGN-DECISIONS §2.5, §4.4, §5). Data-driven from src/data/gallery.ts.
+// Renders NOTHING with fewer than 6 photos (the page then ends after the amenities).
+//
+// Phone and tablet: a native sideways scroll-snap strip of 4:5 cards (84vw / 44vw), next card peeking. Desktop: a
+// 12-column grid in rows of 7 + 5, 5 + 7, 4 + 4 + 4, 30rem tall. Each photo is a link to its full-size file, so with
+// no script a tap simply opens the photo. With script, the first touch, pointer or focus inside the gallery loads
+// src/scripts/lightbox.ts, and a click opens the <dialog> below at that photo.
+// Keyboard: plain tab order through the photos (each is one link named by its alt text); in the lightbox ← → Home
+// End, Escape, and the Close / previous / next buttons. Motion is by name only (motion.css): `rise` on the cells,
+// `settle` on the images (sideways timeline in the strip), `press` on tap, `zoom` into the lightbox.
+import '../styles/ui.css';
+import '../styles/motion.css';
+import '../styles/gallery.css';
+import { GALLERY, MIN, spans, fullSet, thumbSet, thumbWidths, thumbSrc, fullSrc, largest, cellSizes, boxSizes, type Photo } from '../data/gallery';
+
+interface Props {
+  photos?: Photo[];
+}
+const { photos = GALLERY } = Astro.props;
+const show = photos.length >= MIN;
+const span = spans(photos.length);
+const STRIP = '(min-width: 48em) 44vw, 84vw';
+const thumbW = (p: Photo) => thumbWidths(p)[Math.min(1, thumbWidths(p).length - 1)];
+const pos = (p: Photo) => `--pos:${(p.crop ?? [50, 50]).map((n) => n + '%').join(' ')}`;
+---
+{show && (
+  <section class="gallery" aria-label="Gallery" data-gallery>
+    <ul class="gallery__list">
+      {photos.map((p, i) => (
+        <li class="gallery__cell" style={`--span:${span[i]}`} data-rise>
+          <a class="gallery__item" href={largest(p)} data-i={i} aria-haspopup="dialog" data-press>
+            <picture>
+              <source media="(min-width: 64em)" type="image/avif" srcset={fullSet(p, 'avif')} sizes={cellSizes(p, span[i])} />
+              <source media="(min-width: 64em)" type="image/webp" srcset={fullSet(p, 'webp')} sizes={cellSizes(p, span[i])} />
+              <source type="image/avif" srcset={thumbSet(p, 'avif')} sizes={STRIP} />
+              <img
+                src={thumbSrc(p)}
+                srcset={thumbSet(p, 'webp')}
+                sizes={STRIP}
+                alt={p.alt}
+                width={thumbW(p)}
+                height={Math.round(thumbW(p) * 1.25)}
+                loading="lazy"
+                decoding="async"
+                style={pos(p)}
+                data-settle="strip"
+              />
+            </picture>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <dialog class="lightbox" aria-label="Gallery" data-budget-ignore>
+      <ul class="lightbox__track" tabindex="0" data-track>
+        {photos.map((p) => (
+          <li class="lightbox__slide" data-slide>
+            <figure>
+              <picture>
+                <source type="image/avif" srcset={fullSet(p, 'avif')} sizes={boxSizes(p)} />
+                <img src={fullSrc(p)} srcset={fullSet(p, 'webp')} sizes={boxSizes(p)} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" style={`--ar:${(p.width / p.height).toFixed(4)}`} />
+              </picture>
+              <figcaption aria-hidden="true">{p.alt}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <button class="round round--lg lightbox__close" type="button" aria-label="Close" autofocus data-close>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+      </button>
+      <button class="round round--lg lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous photo" data-prev>
+        <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M14 5H1M5 1L1 5l4 4" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+      </button>
+      <button class="round round--lg lightbox__nav lightbox__nav--next" type="button" aria-label="Next photo" data-next>
+        <svg viewBox="0 0 14 10" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+      </button>
+      <p class="sr-only" aria-live="polite" data-live></p>
+    </dialog>
+  </section>
+)}
+
+{show && (
+  <script>
+    // Tiny loader: the lightbox module is fetched on the first sign of intent and opened on click.
+    // A modified click (new tab, download) or a browser without <dialog> keeps the plain link.
+    for (const el of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+      let mod: Promise<typeof import('../scripts/lightbox')> | undefined;
+      const load = () => (mod ??= import('../scripts/lightbox'));
+      for (const t of ['pointerover', 'touchstart', 'focusin']) el.addEventListener(t, load, { once: true, passive: true });
+      el.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest<HTMLElement>('a[data-i]');
+        if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.HTMLDialogElement) return;
+        e.preventDefault();
+        load().then((m) => m.open(el, +a.dataset.i!));
+      });
+    }
+  </script>
+)}

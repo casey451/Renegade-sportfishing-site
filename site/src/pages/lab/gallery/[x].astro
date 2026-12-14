@@ -1,0 +1,23 @@
+---
+// Gallery lab (05 task 8): the Gallery component with STAND-IN photos, on a stand-in /renegade/ tail, so the strip,
+// grid, lightbox, axe and the keyboard/swipe checks have something real to work on. Built ONLY with MOTION_LAB=1
+// (`npm run build:lab`), never in a normal build or a deploy (the stand-in files are dropped from dist/ too); noindex.
+import Base from '../../../layouts/Base.astro';
+import Gallery from '../../../components/Gallery.astro';
+import { STAND_IN } from '../../../data/gallery.stand-in';
+
+export function getStaticPaths() {
+  return process.env.MOTION_LAB ? [{ params: { x: 'renegade' } }] : [];
+}
+---
+<Base noindex title="Gallery lab" description="The gallery and lightbox with stand-in photos.">
+  <main id="main" style="padding-top: calc(var(--header-h) + 2rem)">
+    <section style="padding: 2rem var(--gutter) 60svh">
+      <h1>Gallery lab</h1>
+      <p class="label">Stand-in photos · lab only</p>
+    </section>
+    <Gallery photos={STAND_IN} />
+    <!-- Five photos: the component must render nothing here. -->
+    <div id="five"><Gallery photos={STAND_IN.slice(0, 5)} /></div>
+  </main>
+</Base>

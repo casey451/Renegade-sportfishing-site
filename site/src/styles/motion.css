@@ -36,7 +36,9 @@
                                      900 ms, in a box of fixed width. Only 60, 20 and 11 (O13): numbers
                                      under 10 are left alone by the script.               same | final number
    settle      [data-settle]         an <img> inside an `overflow: hidden` frame: scale 1.10 → 1 as the
-                                     frame enters. `data-settle="x"` inside a sideways scroll strip.
+                                     frame enters. `data-settle="x"` inside a sideways scroll strip;
+                                     `data-settle="strip"` sideways under 64em, on the page from 64em
+                                     (the gallery: a strip on phones, a grid on desktop).
                                                            on view, once: 1.06 → 1 in 900 ms | static
    drift       [data-drift]          wrapper between the frame and the image: slides −3% → +3% over the
                                      frame's whole pass. Frame needs `position: relative; overflow: hidden`;
@@ -72,9 +74,14 @@
    page-fade   (automatic)           page-to-page cross-fade, 280 ms; the header holds.   normal load | off
    nav-mark    (automatic)           desktop: the brass underline slides between nav items, or draws in /
                                      fades out when only one page has it.          simply present | present
-   zoom        view-transition-name: zoom   the gallery lightbox (05 task 8) puts this name on the tapped
-                                     thumbnail, then on the dialog image inside document.startViewTransition:
-                                     the photo grows into place in 320 ms.         150 ms fade | at once
+   zoom        view-transition-name: zoom   the gallery lightbox (src/scripts/lightbox.ts) puts this name on
+                                     the tapped thumbnail's frame, then on the dialog image inside
+                                     document.startViewTransition, with `zt` on <html> for its length: the
+                                     photo grows into place in 320 ms and shrinks back on close. Both
+                                     snapshots fill the moving box (cover), so the 4:5 crop opens out into
+                                     the whole photo. No view transitions: the dialog has `.fade` and fades
+                                     in and out over 150 ms.                       150 ms fade | at once
+               .gallery__item        thumbnail hover: the picture scales 1.02 inside its frame, 300 ms.
    gull        (hero.ts / gull.ts)
    Menu open and close: see the end of this file. */
 
@@ -211,6 +218,9 @@
     [data-drift] { inset: -3% 0; animation: drift linear both; }
     [data-settle]:not([hidden]) { animation-timeline: view(); animation-range: entry 0% cover 45%; }
     [data-settle='x']:not([hidden]) { animation-timeline: view(inline); }
+    @media (max-width: 63.99em) {
+      [data-settle='strip']:not([hidden]) { animation-timeline: view(inline); }
+    }
     [data-drift]:not([hidden]) { animation-timeline: view(); }
     @keyframes settle {
       from { transform: scale(1.1); }
@@ -285,6 +295,29 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: linear; }
   .menu-open .site-header { view-transition-name: none; }
   ::view-transition-group(nav-mark), ::view-transition-group(zoom) { animation-duration: 320ms; }
+
+  /* zoom (gallery lightbox): only the photo and the page take part; the header must not be lifted over the
+     dialog's backdrop. Both snapshots fill the moving box, so the 4:5 crop opens out into the whole photo. */
+  html.zt :is(.site-header, .site-nav__mark) { view-transition-name: none; }
+  ::view-transition-old(zoom), ::view-transition-new(zoom) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* zoom without view transitions: the dialog fades in and out over 150 ms */
+  .lightbox.fade, .lightbox.fade::backdrop {
+    transition: opacity 150ms var(--ease), display 150ms allow-discrete, overlay 150ms allow-discrete;
+  }
+  .lightbox.fade:not([open]), .lightbox.fade:not([open])::backdrop { opacity: 0; }
+  @starting-style {
+    .lightbox.fade[open], .lightbox.fade[open]::backdrop { opacity: 0; }
+  }
+
+  /* gallery thumbnails: the picture leans in a little under the pointer (the image inside keeps its settle) */
+  .gallery__item picture { transition: transform 300ms var(--ease); }
+  @media (hover: hover) {
+    .gallery__item:hover picture { transform: scale(1.02); }
+  }
   ::view-transition-new(nav-mark):only-child { animation: draw 320ms var(--ease) both; transform-origin: left; }
   ::view-transition-old(nav-mark):only-child { animation: vt-out 200ms linear both; }
   @keyframes vt-out {
