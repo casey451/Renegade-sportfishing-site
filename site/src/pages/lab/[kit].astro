@@ -1,0 +1,179 @@
+---
+// Motion lab (05 task 4b): one page that uses every effect in the kit, as the reference for the page tasks
+// and as the page the scroll trace runs on (`npm run test:trace`). It is NOT part of the site: it is built
+// only when MOTION_LAB=1 (`npm run build:lab`, or `MOTION_LAB=1 npm run dev` then /lab/motion/), so it never
+// reaches dist/ in CI or a deploy, and it is noindex besides. Words and layout here are stand-ins.
+import Base from '../../layouts/Base.astro';
+import { TRIPS } from '../../data/trips';
+
+export function getStaticPaths() {
+  return process.env.MOTION_LAB ? [{ params: { kit: 'motion' } }] : [];
+}
+
+const span: Record<string, number> = { half: 0.2, 'three-quarter': 0.3, full: 0.4, overnight: 0.55, 'one-half': 0.7, two: 0.85, 'two-half': 1 };
+const stats = [['60', 'ft', 'Length'], ['20', '', 'Bunks'], ['11', 'kn', 'Cruise'], ['3', 'well', 'Bait'], ['2', 'ton', 'Fish hold']];
+const rows = ['What to bring', 'Fishing license', 'Parking', 'Food and drink', 'Tackle', 'Weather'];
+const specs = ['Length', 'Beam', 'Bunks', 'Cruise', 'Bait', 'Fish hold', 'Galley', 'Heads', 'Electronics', 'Engines', 'Fuel'];
+const words = ['Galley', 'Bunks', 'Showers', 'Bait tanks', 'Fish hold', 'Sonar', 'Sun deck', 'Rod racks'];
+const still = (n: string) => `/hero/${n}.v1.avif`;
+---
+<Base noindex title="Motion lab" description="Every scroll effect in the kit, on one page.">
+  <main id="main" class="lab">
+    <!-- arrive + pull-back + veil: the scenic band every inner page opens with -->
+    <section class="band">
+      <div class="band__media" data-pull><img src={still('day-l1280')} alt="" width="1280" height="720" /></div>
+      <div class="band__veil" data-veil></div>
+      <div class="band__text">
+        <p class="label arrive">Motion kit · every effect</p>
+        <h1 class="arrive-line"><span>Motion Lab</span></h1>
+      </div>
+    </section>
+
+    <!-- rise; row + span (a real table); press -->
+    <section class="sec">
+      <p class="label idx" data-rise>01</p>
+      <h2 data-rise>Charter Rates</h2>
+      <a class="card" href="#main" data-rise data-press><span class="label">May · Open Party</span><span class="serif">Overnight</span></a>
+      <table class="rates">
+        <thead class="sr-only"><tr><th>Trip</th><th>Max anglers</th><th>Book</th></tr></thead>
+        <tbody>
+          {TRIPS.map((t, i) => (
+            <tr data-row={i === TRIPS.length - 1 ? 'last' : ''}>
+              <td class="serif name">{t.label}</td>
+              <td class="label">Max anglers {t.charterMaxAnglers}</td>
+              <td class="label go">Book →<i data-span style={`--span:${span[t.id]}`}></i></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <!-- hold + settle (phone: the photo holds while the text passes); line-draw; count -->
+    <section class="held">
+      <div class="held__photo" data-hold><img data-settle src={still('dusk-p720')} alt="" width="720" height="1280" loading="lazy" /></div>
+      <div class="held__text">
+        <p class="label idx" data-rise>02</p>
+        <h2 data-rise>The Renegade</h2>
+        <p class="slogan" data-rise>Built on Good Times</p>
+        <ul class="stats">
+          {stats.map(([n, unit, name]) => (
+            <li data-rise data-line><span class="serif num"><span data-count>{n}</span><sup class="label">{unit}</sup></span><span class="label">{name}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- settle + drift in a full-bleed frame -->
+    <section class="bleed">
+      <div data-drift><img data-settle src={still('dawn-l1280')} alt="" width="1280" height="720" loading="lazy" /></div>
+    </section>
+
+    <!-- hold (short strip under the header) with rows ticking past: /renegade/ specs -->
+    <section class="sec specs">
+      <div class="specs__photo" data-hold><img src={still('day-l1280')} alt="" width="1280" height="720" loading="lazy" /></div>
+      <ul>
+        {specs.map((s, i) => (
+          <li data-row={i === specs.length - 1 ? 'last' : ''}><span class="label">{s}</span><span class="serif">{i === 0 ? '60 ft' : '—'}</span></li>
+        ))}
+      </ul>
+      <p class="words">{words.map((w) => <span class="serif" data-rise>{w}</span>)}</p>
+    </section>
+
+    <!-- settle="x" in a native sideways strip -->
+    <section class="strip" aria-label="Gallery strip" tabindex="0">
+      {['dawn', 'day', 'dusk', 'night', 'dawn', 'day'].map((t) => (
+        <div class="strip__card"><img data-settle="x" src={still(`${t}-p720`)} alt="" width="720" height="1280" loading="lazy" /></div>
+      ))}
+    </section>
+
+    <!-- swap: toggle + two panels by :target -->
+    <section class="sec" data-swap>
+      <nav class="toggle" aria-label="Trip type" data-rise><a class="label" href="#open">Open Party</a><a class="label" href="#charter">Private Charter</a></nav>
+      <div data-swap-body>
+        <section id="open" data-panel aria-label="Open Party">
+          <ul>
+            {TRIPS.slice(0, 4).map((t) => <li data-row data-press="row"><span class="serif name">{t.label}</span><span class="label">Book →</span></li>)}
+          </ul>
+        </section>
+        <section id="charter" data-panel aria-label="Private Charter">
+          <h2 data-rise>Private Charter</h2>
+          <ul>
+            {TRIPS.map((t) => <li data-row><span class="serif name">{t.label}</span><span class="label">Max anglers {t.charterMaxAnglers}</span><i data-span style={`--span:${span[t.id]}`}></i></li>)}
+          </ul>
+        </section>
+      </div>
+      <ol class="steps" style="--stagger:120ms">
+        {['Pick a trip', 'Book online', 'Show up'].map((s, i) => <li data-rise data-line><span class="label idx">0{i + 1}</span><span class="serif">{s}</span></li>)}
+      </ol>
+    </section>
+
+    <!-- open: Trip Info rows -->
+    <section class="sec">
+      <p class="label idx" data-rise>03</p>
+      <h2 data-rise>Trip Info</h2>
+      <div class="info">
+        {rows.map((r, i) => (
+          <details data-open data-row={i === rows.length - 1 ? 'last' : ''} name="lab-info">
+            <summary><span>{r}</span><span class="plus" aria-hidden="true"></span></summary>
+            <p>Stand-in answer for the lab: one line, sometimes two, so the row has a real height to open to.</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p class="slogan" data-rise>Built on Good Times</p>
+      <div class="foot__rule" data-line></div>
+      <p class="label" data-rise><a href="/">Home</a> · <a href="/lab/motion/#charter">Charter panel</a></p>
+    </footer>
+  </main>
+</Base>
+
+<style is:inline>
+  .lab { overflow-x: clip; }
+  .band { position: relative; height: clamp(340px, 52svh, 460px); overflow: clip; --pull-range: 52svh; }
+  .band__media, .band__veil { position: absolute; inset: 0; }
+  .band__media img, .held__photo img, .bleed img, .specs__photo img, .strip img { width: 100%; height: 100%; object-fit: cover; }
+  .band__veil { background: var(--ink); opacity: 0; }
+  .band__text { position: absolute; inset: auto var(--gutter) 2rem; display: grid; gap: 1rem; }
+  .band h1 { font-size: var(--fs-page-title); line-height: var(--lh-title); }
+  .arrive-line { overflow: hidden; }
+  .arrive-line > span { display: block; }
+  .sec { padding: var(--section-pad) var(--gutter); display: grid; gap: var(--space-5); }
+  .sec h2, .held h2 { font-size: var(--fs-section); }
+  .idx { color: var(--accent-soft); }
+  .card { display: grid; gap: 0.5rem; padding: 1.75rem; border: var(--hairline); border-radius: var(--radius); background: var(--navy-2); text-decoration: none; font-size: var(--fs-trip); }
+  .rates { width: 100%; border-collapse: collapse; }
+  .rates td { height: 5.5rem; padding: 0; }
+  .rates .go { position: static; text-align: right; }
+  .name { font-size: var(--fs-trip); }
+  .sec ul, .info { display: grid; }
+  .sec li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--row-h); }
+  .held { position: relative; min-height: 170svh; }
+  .held__photo { height: 100svh; overflow: hidden; }
+  .held__text { position: relative; margin-top: -55svh; padding: 0 var(--gutter) var(--space-8); display: grid; gap: var(--space-5); }
+  .slogan { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-slogan); line-height: 1.05; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin-top: 40svh; background: linear-gradient(transparent, var(--navy) 30%); }
+  .stats li { display: grid; gap: 0.5rem; padding: 1.25rem 0 2rem; }
+  .num { font-size: var(--fs-stat); }
+  .num sup { margin-left: 0.4em; vertical-align: 1.2em; }
+  .bleed { position: relative; aspect-ratio: 4 / 5; overflow: hidden; }
+  .specs { --hold-top: var(--header-h); }
+  .specs__photo { z-index: 1; aspect-ratio: 16 / 10; overflow: hidden; margin: 0 calc(-1 * var(--gutter)); }
+  .words { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: var(--fs-trip); }
+  .strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter); scrollbar-width: none; }
+  .strip__card { flex: none; width: 84vw; aspect-ratio: 4 / 5; overflow: hidden; scroll-snap-align: center; }
+  .steps { display: grid; gap: 0; margin-top: var(--space-8); }
+  .steps li { padding: 1.5rem 0; justify-content: flex-start; gap: 1.5rem; font-size: var(--fs-trip); }
+  summary { display: flex; align-items: center; justify-content: space-between; min-height: 4.5rem; font-size: var(--fs-row); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details p { max-width: 34em; padding: 0.5rem 0 1.75rem; color: var(--cream-2); }
+  .foot { display: grid; gap: var(--space-6); justify-items: center; padding: 4.5rem var(--gutter) 2.5rem; background: var(--ink); text-align: center; }
+  .foot__rule { width: 100%; height: 1px; }
+  .foot a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  @media (min-width: 48em) {
+    .stats { grid-template-columns: repeat(5, 1fr); }
+    .strip__card { width: 44vw; }
+    .steps { grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+  }
+</style>

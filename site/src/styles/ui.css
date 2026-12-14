@@ -135,6 +135,50 @@
   .outline:hover { border-color: rgb(243 235 221 / 0.6); }
 }
 
+/* Plus sign for Trip Info rows: 16px, in a 44px target the summary provides. Open: the upright stroke
+   scales to nothing (motion.css `open` gives it the 280 ms). */
+.plus { position: relative; width: 1rem; height: 1rem; flex: none; }
+.plus::before, .plus::after { content: ''; position: absolute; background: currentColor; }
+.plus::before { inset: calc(50% - 0.5px) 0 auto; height: 1px; }
+.plus::after { inset: 0 auto 0 calc(50% - 0.5px); width: 1px; }
+[open] > summary .plus::after { transform: scaleY(0); }
+
+/* Toggle (/trips/ only, DESIGN-DECISIONS §5): a 56px pill with two links and a cream thumb under the active
+   one. State comes from `:target` on the panels (motion.css `swap`), so it is right with or without script. */
+.toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 3.5rem;
+  padding: 3px; /* 4px with the border */
+  border: 1px solid var(--line);
+  border-radius: 3.5rem;
+}
+.toggle::before { /* the thumb */
+  content: '';
+  position: absolute;
+  inset: 3px 50% 3px 3px;
+  border-radius: inherit;
+  background: var(--cream);
+}
+.toggle a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  padding: 0 var(--space-2);
+  border-radius: 3rem;
+  letter-spacing: 0.16em; /* as the Book button: "Private Charter" must fit half of a 342px pill */
+  color: var(--cream);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.toggle a:active { opacity: 0.85; }
+[data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle::before { transform: translateX(100%); }
+[data-swap]:not(:has([data-panel]:last-child:is(:target, :has(:target)))) .toggle a:first-child,
+[data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle a:last-child { color: var(--ink); }
+
 /* press: every button, row and card answers the tap at once (08 §3). Kept under reduced motion without the scale. */
 .book:active, .quiet:active, .chip:active, .round:active, .outline:active { opacity: 0.85; }
 @media (prefers-reduced-motion: no-preference) {

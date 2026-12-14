@@ -177,7 +177,7 @@
   display: none;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: rgb(7 17 28 / 0.98);
+  background: var(--ink); /* solid: nothing of the page shows through (05 task 4b) */
   color: var(--cream);
 }
 .menu.is-open, .menu:target { display: block; }
@@ -231,6 +231,7 @@
   width: 2rem;
   height: 2px;
   background: var(--brass);
+  transform-origin: left; /* it draws in with the menu (motion.css) */
 }
 
 .menu__actions { display: grid; gap: var(--space-3); margin-top: 2.5rem; }
@@ -257,6 +258,7 @@
 /* Tablet: 72px items, content column 30rem, left-aligned in the gutter */
 @media (min-width: 48em) {
   .menu__inner { max-width: calc(30rem + 2 * var(--gutter)); }
+  .menu__foot { text-align: left; } /* the column sits at the left, so its foot does too (05 task 4b) */
   .menu__name { font-size: 4.5rem; }
   .menu__slogan { font-size: 1.625rem; }
 }

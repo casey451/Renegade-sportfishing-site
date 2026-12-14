@@ -11,8 +11,10 @@ interface Props {
   description: string;
   /** The page opens with the home hero: boot.js then also preloads the hero still for the current scene. */
   hero?: boolean;
+  /** Keep the page out of search results (test pages). */
+  noindex?: boolean;
 }
-const { title, description, hero = false } = Astro.props;
+const { title, description, hero = false, noindex = false } = Astro.props;
 
 // boot.js runs inline before first paint (04 §3). Its CSP hash is added to dist/_headers by integrations/csp-hash.mjs.
 const preload = hero ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes] : 0;
@@ -26,15 +28,19 @@ const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload
     <script is:inline set:html={boot}></script>
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#0C1D2E" />
     <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- No script: the Menu button gives way to a link that opens the menu as a :target, and the header stays solid (no sentinel). -->
-    <noscript><style>[data-menu-btn]{display:none!important}.site-header::before{opacity:1}</style></noscript>
+    <!-- No script: the Menu button gives way to a link that opens the menu as a :target. With no sentinel the
+         header is solid from the top; where the browser has scroll timelines, CSS alone clears it at the top
+         of the page and fills it over the first 80px. -->
+    <noscript><style>[data-menu-btn]{display:none!important}.site-header::before{opacity:1}@supports (animation-timeline:scroll()){.site-header::before{animation:hs linear both;animation-timeline:scroll(root);animation-range:0 80px}@keyframes hs{from{opacity:0}}}</style></noscript>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
+    <div class="depth" aria-hidden="true"></div>
     <Header />
     <slot />
   </body>

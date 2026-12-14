@@ -1,7 +1,7 @@
 // motion.ts (DESIGN-DECISIONS §4.1): one small module on every page. Budget ≤ 4 KB gzipped (O15).
-// Holds so far (05 task 4): the header sentinel and the phone/tablet menu (08 §1).
-// The scroll-motion task (05 task 4b) adds the rest here: the html.m gate, the reveal observer, count,
-// the /trips/ swap and the empty touchstart listener.
+// Holds: the header sentinel and the phone/tablet menu (08 §1, 05 task 4), and the on-view half of the
+// motion kit (05 task 4b): the reveal observer (`w` → `in`), count, the /trips/ swap and the empty
+// touchstart listener. What each hook looks like is in src/styles/motion.css; this file only says when.
 // No scroll listeners (O18): the solid header is an IntersectionObserver on a sentinel 80px down the page.
 
 const root = document.documentElement;
@@ -37,10 +37,14 @@ if (header) {
     };
 
     button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
-    // Choosing anything in the header or the menu (an item, Book, Directions) closes it.
+    // Choosing anything in the header or the menu closes it, except a link to another page of the site:
+    // there the menu stays up until the page leaves, so the new page fades in through it (page-fade) and
+    // the old page never flashes back. `pagehide` then closes it, so Back finds it closed.
     header.addEventListener('click', (e) => {
-      if ((e.target as Element).closest('a')) set(false);
+      const a = (e.target as Element).closest('a');
+      if (a && (a.origin !== location.origin || a.pathname === location.pathname)) set(false);
     });
+    addEventListener('pagehide', () => set(false, false));
     document.addEventListener('keydown', (e) => {
       if (!menu.classList.contains('is-open')) return;
       if (e.key === 'Escape') {
@@ -61,4 +65,80 @@ if (header) {
     // The menu does not exist on desktop: if the window grows past 1024px while it is open, close it.
     desktop.addEventListener('change', () => desktop.matches && set(false, false));
   }
+}
+
+// iOS Safari only shows :active (`press`) if the document has a touch listener (08 §3).
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// swap (/trips/): the panels switch by `:target`, so the page works without this. Here: no scroll jump,
+// no history entry per tap, `aria-current` on the active link, and a cross-fade of the panels alone.
+const tabs = [...document.querySelectorAll<HTMLAnchorElement>('[data-swap] .toggle a')];
+if (tabs[0] && CSS.supports('selector(:has(a))')) {
+  const sync = () => {
+    const on = tabs.findIndex((a) => document.querySelector(a.hash)?.matches(':target,:has(:target)'));
+    tabs.forEach((a, i) => (i === Math.max(on, 0) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  sync();
+  addEventListener('hashchange', sync);
+  for (const a of tabs)
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (a.hasAttribute('aria-current')) return;
+      const y = scrollY;
+      const go = () => {
+        location.replace(a.hash);
+        scrollTo(0, y);
+        sync();
+      };
+      if (still || !document.startViewTransition) return go();
+      root.classList.add('swap');
+      document.startViewTransition(go).finished.finally(() => root.classList.remove('swap'));
+    });
+}
+
+if (!still) {
+  // count: 0 to the number in the HTML, 900 ms, eased; the box keeps its final width so nothing shifts.
+  const count = (el: HTMLElement) => {
+    const n = +el.textContent!;
+    if (!(n >= 10)) return; // 3 and 2 don't count (O13)
+    el.style.minWidth = el.offsetWidth + 'px';
+    let t0 = 0;
+    const tick = (t: number) => {
+      const p = Math.min((t - (t0 ||= t)) / 900, 1);
+      const v = '' + Math.round(n * (1 - (1 - p) ** 4));
+      if (el.textContent !== v) el.textContent = v;
+      if (p < 1) requestAnimationFrame(tick);
+      else el.style.minWidth = '';
+    };
+    tick(0);
+  };
+
+  // One observer for every on-view effect. Its first report sorts the page without forcing a layout:
+  // anything on or above the screen is left as it is; anything below it (or in a hidden panel) waits (`w`).
+  // After that, whatever crosses the line 10% up the screen arrives (`in`), numbered in batch order so
+  // rows that come in together step in one after another.
+  const io = new IntersectionObserver(
+    (entries) => {
+      let i = 0;
+      for (const e of entries) {
+        const el = e.target as HTMLElement;
+        const r = e.boundingClientRect;
+        if (el.classList.contains('w')) {
+          if (!e.isIntersecting) continue;
+          el.style.setProperty('--i', '' + Math.min(i++, 7));
+          el.classList.replace('w', 'in');
+          if (el.hasAttribute('data-count')) count(el);
+        } else if (!e.isIntersecting && (r.top >= innerHeight || !(r.width || r.height))) {
+          el.classList.add('w');
+          continue;
+        }
+        io.unobserve(el);
+      }
+    },
+    { rootMargin: '0px 0px -10%' },
+  );
+  for (const el of document.querySelectorAll('[data-rise],[data-row],[data-line],[data-count],[data-settle]')) io.observe(el);
+  root.classList.add('m');
 }

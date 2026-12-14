@@ -9,12 +9,14 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:lab": "MOTION_LAB=1 astro build",
     "preview": "astro preview",
     "test": "npm run test:scene && npm run test:words && npm run test:axe && npm run test:lhci",
     "test:scene": "node scripts/test-scene.mjs",
     "test:words": "node scripts/word-budget.mjs",
     "test:axe": "node scripts/axe.mjs",
     "test:lhci": "lhci autorun --config=lighthouserc.json",
+    "test:trace": "node scripts/trace.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

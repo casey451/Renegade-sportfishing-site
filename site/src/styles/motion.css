@@ -1,14 +1,137 @@
-/* Motion (DESIGN-DECISIONS §4.1). Everything that moves is declared here, inside
-   `prefers-reduced-motion: no-preference`; scroll-driven effects also sit inside `@supports`.
-   Only transform and opacity animate (08 §6). The scroll-motion task (05 task 4b) adds the rest of the kit
-   (rise, line-draw, span, settle, drift, depth, tide-line, ...) to this file.
+/* Motion kit (DESIGN-DECISIONS §4.1; 05 task 4b). Everything on the site that moves is declared here.
+   Page tasks apply these effects BY NAME with the hooks below; they do not write new animations.
 
-   Hooks already here, for the hero and for every scenic band:
-     [data-pull]     media wrapper: `pull-back`. Set --pull-origin (the name zone) and, for a band, --pull-range (its height).
-     [data-veil]     ink layer over the media and under the text: `veil`, same range.
-     .arrive-line    a clipped line box whose inner <span> rises on load; --i staggers lines by 90 ms.
-     .arrive         fades up on load, after the lines; --i staggers by 90 ms.
-   Header and menu (05 task 4): the tide-line, and the menu's open and close (DESIGN-DECISIONS §5 Menu). */
+   HOW IT WORKS
+   - All motion sits inside `prefers-reduced-motion: no-preference`. With motion off, every hook below is
+     inert and the content is simply there, finished.
+   - Scroll-driven effects also sit inside `@supports (animation-timeline: ...)`. Older browsers get the
+     fallback in the last column.
+   - "On view" effects are started by motion.ts: one IntersectionObserver watches every hooked element. An
+     element that is below the screen at load gets the class `w` (waiting: its start state); when its top
+     edge is 10% up the screen it swaps `w` for `in` and plays once. Elements already on screen at load are
+     never hidden. With no script, nothing gets `w`, so nothing can be stuck invisible.
+   - Elements that arrive together stagger by themselves: motion.ts numbers each batch `--i: 0..7`.
+     Delay = --i × --stagger (50 ms). Set `--stagger: 120ms` on a parent for a slower step (/trips/ steps).
+   - Only transform and opacity animate. The two exceptions are user-started and small: `open` (row height)
+     and the toggle's two label colours.
+   - Every scroll timeline is set in its OWN rule on a DIFFERENT selector from its `animation`. The CSS
+     minifier folds `animation-timeline` into the shorthand when they share a rule and browsers then drop it.
+
+   THE EFFECTS                                                              No scroll timelines | Motion off
+   arrive      .arrive-line > span   a clipped line box; the inner span rises on load     same | static
+               .arrive               fades up on load after the lines. --i staggers both by 90 ms.
+   rise        [data-rise]           a block: 16 px up and fade, once, on view            same | static
+   row         [data-row]            a list row "steps in": its top hairline draws from the left while its
+                                     children rise. `data-row="last"` also draws a closing line underneath.
+                                     Put it on each <li>, <tr>, <details> or row <div>.   same | lines drawn
+   line-draw   [data-line]           a bare hairline (stat cell, step, footer rule): top edge by default,
+                                     `data-line="end"` bottom edge, `data-line="both"`.   same | drawn
+                                     The lines are ::before / ::after of the element: never put data-row or
+                                     data-line on something that already uses those (e.g. .book, .chip).
+                                     Colour: --rule (default --line).
+   span        <i data-span style="--span:.2">  inside a [data-row]: the brass trip-length line over the
+                                     row's hairline, --span = share of the row's width (0.2 … 1). Grows
+                                     200 ms after the row's line.                         same | drawn
+   count       [data-count]          on the element whose only text is the number: counts up from 0 in
+                                     900 ms, in a box of fixed width. Only 60, 20 and 11 (O13): numbers
+                                     under 10 are left alone by the script.               same | final number
+   settle      [data-settle]         an <img> inside an `overflow: hidden` frame: scale 1.10 → 1 as the
+                                     frame enters. `data-settle="x"` inside a sideways scroll strip.
+                                                           on view, once: 1.06 → 1 in 900 ms | static
+   drift       [data-drift]          wrapper between the frame and the image: slides −3% → +3% over the
+                                     frame's whole pass. Frame needs `position: relative; overflow: hidden`;
+                                     the image fills the wrapper (100% × 100%, object-fit: cover).
+                                                                                        static | static
+   hold        [data-hold]           `position: sticky` under --hold-top (default 0). Layout only; the
+                                     parent's height sets how long it holds (never over one screen).
+   pull-back   [data-pull]           hero or scenic-band media wrapper: 1.04 → 1 and 10svh down as it
+                                     leaves. --pull-origin = the name zone; --pull-range = the band's
+                                     height (default 100svh).                           static | static
+   veil        [data-veil]           ink layer over that media, under the text: 0 → 45%, same range.
+   depth       .depth                (Base.astro, every page) the background sinks from navy to ink over
+                                     the whole page.                               static navy | static navy
+   tide-line   .site-header__tide    (Header.astro) brass reading line.              not shown | not shown
+   open        details[data-open]    a Trip Info row opens over 280 ms, its text fading in 120 ms later;
+                                     `.plus` (ui.css) inside the summary turns from plus to minus.
+                                                          opens at once, text still fades | at once
+   swap        [data-swap]           /trips/ panels. Markup:
+                                       <div data-swap>
+                                         <nav class="toggle"><a href="#open">…</a><a href="#charter">…</a></nav>
+                                         <div data-swap-body>
+                                           <section id="open" data-panel>…</section>
+                                           <section id="charter" data-panel>…</section>
+                                         </div>
+                                       </div>
+                                     Works by `:target` alone (no script: the first panel shows unless the
+                                     second is the target). motion.ts stops the jump, keeps `aria-current`
+                                     on the active link and cross-fades the panels.
+                                                    instant swap, thumb still slides | instant
+   press       [data-press]          any row or card: opacity .85 and scale .97 on :active.
+                                     `data-press="row"` for wide rows (scale .99). Buttons and links in
+                                     ui.css already have it.              same | opacity only (it is feedback)
+   page-fade   (automatic)           page-to-page cross-fade, 280 ms; the header holds.   normal load | off
+   nav-mark    (automatic)           desktop: the brass underline slides between nav items, or draws in /
+                                     fades out when only one page has it.          simply present | present
+   zoom        view-transition-name: zoom   the gallery lightbox (05 task 8) puts this name on the tapped
+                                     thumbnail, then on the dialog image inside document.startViewTransition:
+                                     the photo grows into place in 320 ms.         150 ms fade | at once
+   gull        (hero.ts / gull.ts)
+   Menu open and close: see the end of this file. */
+
+/* ---------- Always on: structure the effects need, whether or not anything moves ---------- */
+
+[data-row], [data-line] { position: relative; }
+:is([data-row], [data-line])::before,
+:is([data-row='last'], [data-line='both'])::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--rule, var(--line));
+  transform-origin: left;
+  pointer-events: none;
+}
+[data-line='end']::before,
+:is([data-row='last'], [data-line='both'])::after { inset: auto 0 0; }
+
+[data-span] { /* over the row's hairline; the 3px tick marks the return to the dock */
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--span, 1) * 100%);
+  height: 1px;
+  background: rgb(198 161 91 / 0.6);
+  transform-origin: left;
+  pointer-events: none;
+}
+[data-span]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -1px;
+  width: 1px;
+  height: 3px;
+  background: var(--brass);
+}
+
+[data-count] { display: inline-block; font-variant-numeric: tabular-nums; }
+[data-hold] { position: sticky; top: var(--hold-top, 0px); }
+[data-drift] { position: absolute; inset: 0; }
+.depth { display: none; }
+
+/* swap: one panel at a time, by :target (a panel also shows when something inside it is the target).
+   A browser without :has() shows both panels, one after the other, and the toggle links jump to them. */
+@supports selector(:has(a)) {
+  [data-panel] { display: none; }
+  [data-panel]:is(:target, :has(:target)),
+  [data-swap-body]:not(:has(:target)) > [data-panel]:first-child { display: block; }
+}
+
+/* press: opacity always; the scale only with motion allowed */
+[data-press] { -webkit-tap-highlight-color: transparent; }
+[data-press]:active { opacity: 0.85; }
+
+/* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   /* arrive: above-the-fold text, once, on load. Pure CSS, so it needs no script and is done by 1.3 s.
@@ -26,6 +149,78 @@
     from { opacity: 0; transform: translateY(0.75rem); }
   }
 
+  /* rise, row, line-draw, span: `w` is the start state, `in` plays once (both set by motion.ts).
+     Keyframes, not transitions, so an element's own hover and press transitions are left alone. */
+  .w[data-rise], .w[data-row] > * { opacity: 0; transform: translateY(1rem); }
+  .w:is([data-row], [data-line])::before, .w:is([data-row], [data-line])::after,
+  .w[data-row] > [data-span] { transform: scaleX(0); }
+
+  .in[data-rise], .in[data-row] > * {
+    animation: rise var(--dur-reveal) var(--ease) calc(var(--i, 0) * var(--stagger)) backwards;
+  }
+  .in:is([data-row], [data-line])::before, .in:is([data-row], [data-line])::after {
+    animation: draw var(--dur-line) var(--ease) calc(var(--i, 0) * var(--stagger)) backwards;
+  }
+  .in[data-row] > [data-span] {
+    animation: draw 900ms var(--ease) calc(var(--i, 0) * var(--stagger) + 200ms) backwards;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(1rem); }
+  }
+  @keyframes draw {
+    from { transform: scaleX(0); }
+  }
+
+  [data-press] { transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  [data-press]:active { transform: scale(0.97); }
+  [data-press='row']:active { transform: scale(0.99); }
+
+  /* open: the row's height (the one layout animation on the site: user-started, one row at a time). */
+  @supports (interpolate-size: allow-keywords) {
+    details[data-open] { interpolate-size: allow-keywords; }
+    details[data-open]::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size var(--dur-open) var(--ease), content-visibility var(--dur-open) allow-discrete;
+    }
+    details[data-open][open]::details-content { block-size: auto; }
+  }
+  details[data-open][open] > :not(summary) { animation: open-text 300ms var(--ease) 120ms backwards; }
+  .plus::after { transition: transform var(--dur-open) var(--ease); }
+  @keyframes open-text {
+    from { opacity: 0; }
+  }
+
+  /* swap: the thumb slides; the labels trade colour (small text only, as --accent-soft does) */
+  .toggle::before { transition: transform 260ms var(--ease); }
+  .toggle a { transition: color 260ms var(--ease), transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  .toggle a:active { transform: scale(0.97); }
+
+  /* settle without scroll timelines: once, on view */
+  @supports not (animation-timeline: view()) {
+    .w[data-settle] { transform: scale(1.06); }
+    .in[data-settle] { animation: settle-in var(--dur-mask) var(--ease) backwards; }
+    @keyframes settle-in {
+      from { transform: scale(1.06); }
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    /* settle and drift: the picture, never the text, is tied to the scroll */
+    [data-settle] { animation: settle linear both; }
+    [data-drift] { inset: -3% 0; animation: drift linear both; }
+    [data-settle]:not([hidden]) { animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    [data-settle='x']:not([hidden]) { animation-timeline: view(inline); }
+    [data-drift]:not([hidden]) { animation-timeline: view(); }
+    @keyframes settle {
+      from { transform: scale(1.1); }
+    }
+    @keyframes drift {
+      from { transform: translateY(-2.83%); }
+      to { transform: translateY(2.83%); }
+    }
+  }
+
   @supports (animation-timeline: scroll()) {
     /* pull-back: as the hero leaves, the camera eases back from the name and the picture lags the page by a tenth.
        The text is not touched (O7). */
@@ -35,9 +230,6 @@
       animation: pull-back linear both;
     }
     [data-veil] { animation: veil linear both; }
-    /* The timeline is set in its own rule, on a different selector, on purpose: the CSS minifier folds
-       `animation-timeline` into the `animation` shorthand when they share a rule, and browsers then drop the
-       whole declaration. Keep every scroll timeline in a rule like this one. */
     :is([data-pull], [data-veil]):not([hidden]) {
       animation-timeline: scroll(root);
       animation-range: 0 var(--pull-range, 100svh);
@@ -49,11 +241,71 @@
     @keyframes veil {
       to { opacity: 0.45; }
     }
+
+    /* depth: one fixed layer two screens tall, navy at the top and ink at the bottom, grain baked in.
+       It slides up by one screen over the whole page, so the page gets darker the deeper you go. */
+    .depth {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: var(--z-depth);
+      height: 200lvh;
+      background: url('/brand/grain.v1.png') 0 0 / 128px, linear-gradient(var(--navy), var(--ink));
+      pointer-events: none;
+      will-change: transform;
+      animation: depth linear both;
+    }
+    body > .depth { animation-timeline: scroll(root); }
+    @keyframes depth {
+      to { transform: translateY(-50%); }
+    }
+
+    /* tide-line: the header's brass reading line fills with the page. */
+    .site-header__tide {
+      display: block;
+      will-change: transform;
+      animation: tide linear both;
+    }
+    .site-header > .site-header__tide { animation-timeline: scroll(root); }
+    @keyframes tide {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  }
+
+  /* page-fade and nav-mark: native cross-document view transitions (no client router, 08 §3).
+     The header is its own group (header.css names it), so it holds still while the page changes under it.
+     With the menu open the header is not named: the open menu is then part of the old page and the new
+     page fades in through it. */
+  @view-transition { navigation: auto; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease);
+  }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-timing-function: linear; }
+  .menu-open .site-header { view-transition-name: none; }
+  ::view-transition-group(nav-mark), ::view-transition-group(zoom) { animation-duration: 320ms; }
+  ::view-transition-new(nav-mark):only-child { animation: draw 320ms var(--ease) both; transform-origin: left; }
+  ::view-transition-old(nav-mark):only-child { animation: vt-out 200ms linear both; }
+  @keyframes vt-out {
+    to { opacity: 0; }
+  }
+
+  /* swap: only the panels take part; the rest of the page stays live, so the thumb can slide.
+     motion.ts sets `swap` on <html> for the length of the transition. */
+  html.swap { view-transition-name: none; }
+  .swap [data-swap-body] { view-transition-name: swap; }
+  ::view-transition-group(swap) { animation-duration: 220ms; }
+  ::view-transition-old(swap), ::view-transition-new(swap) {
+    height: auto; /* panels differ in length: keep each at its own size, pinned to the top, never stretched */
+    animation-duration: 220ms;
+    animation-timing-function: linear;
   }
 
   /* Menu: fades in over 200 ms and out over 150 ms. `display` is kept through the fade-out with
      allow-discrete; browsers without it simply close at once. Items rise 12 px, 40 ms apart, each hairline
-     drawing from the left; then the Book row and the foot. Re-runs on every open (display: none restarts them). */
+     drawing from the left; then the Book row and the foot; the current page's brass bar draws last.
+     Re-runs on every open (display: none restarts them). */
   .menu {
     transition: opacity 150ms var(--ease), display 150ms allow-discrete;
   }
@@ -67,27 +319,13 @@
   }
   .menu.is-open .menu__list::before,
   .menu.is-open .menu__item::after {
-    animation: menu-line var(--dur-line) var(--ease) calc(40ms + var(--i, 0) * 40ms) backwards;
+    animation: draw var(--dur-line) var(--ease) calc(40ms + var(--i, 0) * 40ms) backwards;
+  }
+  .menu.is-open .menu__link[aria-current] .menu__name::after {
+    animation: draw 500ms var(--ease) 360ms backwards;
   }
   .menu-btn__icon i { transition: transform var(--dur-menu) var(--ease); }
   @keyframes menu-rise {
     from { opacity: 0; transform: translateY(12px); }
-  }
-  @keyframes menu-line {
-    from { transform: scaleX(0); }
-  }
-
-  /* tide-line: the header's brass reading line fills with the page (§4.1). Not shown without support. */
-  @supports (animation-timeline: scroll()) {
-    .site-header__tide {
-      display: block;
-      will-change: transform;
-      animation: tide linear both;
-    }
-    .site-header > .site-header__tide { animation-timeline: scroll(root); } /* own rule: see the note above */
-    @keyframes tide {
-      from { transform: scaleX(0); }
-      to { transform: scaleX(1); }
-    }
   }
 }
