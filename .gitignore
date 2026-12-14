@@ -11,3 +11,4 @@ dist/
 # raw video takes (large; final encodes live on R2)
 video/raw/
 .DS_Store
+.lighthouseci/

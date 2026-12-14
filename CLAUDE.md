@@ -18,5 +18,11 @@ This is a **showcase site**: it should show the best these models can do. Use th
 - Keep `JIMMY-SETUP-GUIDE.md` current: when the build needs a new account or answer from Jimmy, add it in plain words (numbered steps, no jargon, invites instead of passwords) and re-export `for-jimmy/Jimmy-setup-guide.pdf` (`pandoc` to .docx, then LibreOffice to PDF). Tell Casey when a new version is ready to send.
 - Don't edit files under `mockup/` or `source-images/`, or the renderings PDF; they are the approved reference.
 
-## Commands (once phase 3 exists)
-Add the real `npm` scripts here when the scaffold is built: dev, build, preview, test (Lighthouse CI + axe), deploy.
+## Commands
+All run from `site/` (Astro 7.5.1, Node 22.23.4 or newer). Install once with `npm ci`.
+- `npm run dev`: local dev server.
+- `npm run build`: static build into `site/dist/`.
+- `npm run preview`: serve the built site.
+- `npm test`: word budget, then axe, then Lighthouse CI against `dist/` (build first). Needs Chrome; set `CHROME_PATH` if it is not at the default location. Run singly with `npm run test:words`, `npm run test:axe`, `npm run test:lhci`.
+- `npm run deploy`: builds, then `wrangler deploy` to Cloudflare. **Do not run without Casey's yes for that step** (Cloudflare account).
+CI (`.github/workflows/ci.yml`) runs install, build and all three tests on every push and PR. Mark sections for the word budget with `data-budget`, `data-fold` and `data-budget-ignore` (see the header of `site/scripts/word-budget.mjs`).

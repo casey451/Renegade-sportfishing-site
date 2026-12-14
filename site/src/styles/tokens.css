@@ -1,0 +1,129 @@
+/* Design tokens. Source: packet/02-design-system.md §2–§6, packet/08 (motion). DESIGN-DECISIONS.md wins on conflict. */
+
+/* Fonts: self-hosted Latin subsets (OFL). Instrument Serif 400 + italic; Archivo variable with wght 400–600 and wdth 100–125.
+   Fallback faces carry metric overrides so the swap does not shift layout (values measured against Liberation = Arial/Times metrics). */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 600;
+  font-stretch: 100% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-latin-var.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman'), local('Liberation Serif'), local('Times');
+  size-adjust: 84.3%;
+  ascent-override: 117.5%;
+  descent-override: 36.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica');
+  size-adjust: 101.8%;
+  ascent-override: 86.3%;
+  descent-override: 20.6%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Palette (02 §2) */
+  --ink: #07111c;
+  --navy: #0c1d2e;
+  --navy-2: #132a40;
+  --line: rgba(243, 235, 221, 0.14);
+  --cream: #f3ebdd;
+  --cream-2: #bfb6a6;
+  --brass: #c6a15b;
+  --brass-light: #dcc391;
+  --teal: #2e8c8a;
+
+  /* Scene theme (02 §3). Default = day; [data-scene] on <html> overrides. */
+  --tint: rgba(12, 29, 46, 0.25);
+  --accent-soft: #c6a15b;
+  --scene-fade: 600ms;
+
+  /* Type families (02 §4) */
+  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
+  --font-sans: 'Archivo', 'Archivo Fallback', ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale: phone value at 390px, desktop value at 1280px, fluid between (02 §4) */
+  --fs-page-title: clamp(92px, 4.66rem + 4.49vw, 132px);
+  --fs-hero: clamp(54px, 2.33rem + 4.27vw, 92px);
+  --fs-section: clamp(52px, 2.7rem + 2.25vw, 72px);
+  --fs-trip: clamp(30px, 1.74rem + 0.56vw, 35px);
+  --fs-stat: clamp(44px, 2.48rem + 1.12vw, 54px);
+  --fs-body: clamp(1rem, 0.94rem + 0.23vw, 1.125rem);
+  --fs-label: clamp(0.6875rem, 0.64rem + 0.12vw, 0.8125rem);
+  --lh-display: 1.02;
+  --lh-body: 1.55;
+  --tracking-label: 0.2em;
+
+  /* Space: 8px grid, section padding, gutters, max width (02 §5) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-pad: 4rem;
+  --gutter: 1.5rem;
+  --max-width: 75rem;
+  --header-h: 4rem;
+  --row-h: 4.5rem;
+  --tap: 2.75rem; /* 44px minimum hit area */
+
+  /* Shape */
+  --radius: 2px;
+  --hairline: 1px solid var(--line);
+
+  /* Motion (02 §6, 08) */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-tap: 120ms;
+  --dur-hover: 180ms;
+  --dur-menu: 200ms;
+  --dur-reveal: 600ms;
+  --dur-video: 900ms;
+  --dur-theme: 600ms;
+
+  /* Layers */
+  --z-header: 50;
+  --z-menu: 60;
+  --z-dialog: 70;
+}
+
+@media (min-width: 48em) {
+  :root {
+    --section-pad: 6rem;
+    --gutter: 3rem;
+    --header-h: 4.5rem;
+    --row-h: 4.625rem;
+  }
+}
+
+/* Scene themes: tint and accent only; layout never moves (02 §3) */
+[data-scene='dawn']     { --tint: rgba(42, 30, 46, 0.35);   --accent-soft: #e9b98a; }
+[data-scene='day']      { --tint: rgba(12, 29, 46, 0.25);   --accent-soft: #c6a15b; }
+[data-scene='dusk']     { --tint: rgba(43, 22, 12, 0.35);   --accent-soft: #e8a54b; }
+[data-scene='night']    { --tint: rgba(5, 11, 20, 0.45);    --accent-soft: #afc3d9; }
+[data-scene='overcast'] { --tint: rgba(27, 38, 48, 0.35);   --accent-soft: #c9c2b5; }
+[data-scene='fog']      { --tint: rgba(217, 221, 224, 0.1); --accent-soft: #c9cccf; }
+[data-scene='storm']    { --tint: rgba(10, 15, 20, 0.45);   --accent-soft: #9fb0bf; }
