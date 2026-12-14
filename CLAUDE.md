@@ -12,7 +12,8 @@ Read `BUILD-PLAN.md` before doing anything. It lists the phases in order, the mo
 - Motion follows `packet/08-interaction-and-navigation.md`; it wins over older files.
 - Performance budgets in `packet/04-technical-spec.md` §2 are hard gates in CI.
 - Log every decision that changes the packet at the bottom of `notes.md`, with the date.
-- Don't edit files under `mockup/`, `for-jimmy/` or `source-images/`; they are the approved reference.
+- Keep `JIMMY-SETUP-GUIDE.md` current: when the build needs a new account or answer from Jimmy, add it in plain words (numbered steps, no jargon, invites instead of passwords) and re-export `for-jimmy/Jimmy-setup-guide.pdf` (`pandoc` to .docx, then LibreOffice to PDF). Tell Casey when a new version is ready to send.
+- Don't edit files under `mockup/` or `source-images/`, or the renderings PDF; they are the approved reference.
 
 ## Commands (once phase 3 exists)
 Add the real `npm` scripts here when the scaffold is built: dev, build, preview, test (Lighthouse CI + axe), deploy.

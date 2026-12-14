@@ -81,3 +81,5 @@ Full spec in video-spec.md. Tool pick: Runway account, HappyWan first (top of Ar
 - Domain stays registered at GoDaddy with auto-renew; only nameservers move to Cloudflare.
 - Booking fallback if FareHarbor declines: FishingReservations.com; interim Book link to H&M Landing's page plus phone.
 - Everything saved to a private GitHub repo `renegade-sportfishing-site`; source screenshots have the phone status bar and contact header blacked out.
+
+- Dec 14, 20:05Z: added JIMMY-SETUP-GUIDE.md (+ PDF in for-jimmy/) as phase 0a: accounts in Jimmy's name with Casey invited, never passwords by text, and the checklist of what Jimmy sends back.

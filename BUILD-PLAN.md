@@ -16,7 +16,8 @@ Written Dec 14, 2026, after Casey approved the renderings in `mockup/` (PDF for 
 
 | # | Phase | Who / model | Read | Done when |
 |---|---|---|---|---|
-| 0 | **Answers and assets from Jimmy** | Casey + Jimmy | `packet/07-open-questions.md` (Jimmy Q6–22, Q42–47), `packet/06-content-inventory.md` | The **blocks build** items are answered: phone and email (Q7), trip prices (Q9), full-res photos and vector logo (Q20). Trip Info [brackets] answered or rows dropped (Q47) |
+| 0a | **Jimmy's setup guide** (first phase, before anything that needs Jimmy) | Opus writes, Haiku exports the PDF | `JIMMY-SETUP-GUIDE.md`, 07, 09, 11 | The guide covers every account (who owns it, numbered steps, how Casey gets invited without a password) and a checklist of everything Jimmy sends back. Exported to `for-jimmy/Jimmy-setup-guide.pdf`. Casey has sent it to Jimmy. Updated and re-exported whenever an account or question changes |
+| 0b | **Answers and assets from Jimmy** | Casey + Jimmy | `packet/07-open-questions.md` (Jimmy Q6–22, Q42–47), `packet/06-content-inventory.md` | The **blocks build** items are answered: phone and email (Q7), trip prices (Q9), full-res photos and vector logo (Q20). Trip Info [brackets] answered or rows dropped (Q47) |
 | 1 | **Accounts and domain** | Casey, with Claude Code reading the help pages and checking | `packet/11-domain-email-launch.md` §1–2 | Cloudflare account exists, domain Active on Cloudflare, existing email still works, business email chosen and tested |
 | 2 | **Booking setup** (runs alongside 3–8) | Jimmy + FareHarbor; Claude Code prepares the call sheet | `packet/03-booking-and-owner-guide.md` Part A, 07 Q23–33, "Booking" below | FareHarbor account live, items built, shortname and item IDs handed to Claude Code |
 | 3 | **Repo scaffold, tokens, base CSS** | Sonnet (05 tasks 1–2) | 04 §1, §11; 02 §2–§5 | Astro builds, deploys a blank page to a `*.workers.dev` preview, Lighthouse CI and axe run on push |
@@ -30,7 +31,7 @@ Written Dec 14, 2026, after Casey approved the renderings in `mockup/` (PDF for 
 | 11 | **Launch** | Claude Code + Casey | 11 §3–§4 | Checklist in 11 §4 complete, site live on the domain |
 | 12 | **Handoff** | Haiku (17, 18), Casey with Jimmy | 03 Part B, 11 §5 | Jimmy adds a date and changes a price alone; `MAINTENANCE.md` written |
 
-Phases 2 and 8 run in parallel with the build. Phase 6 can use the interim Book link if FareHarbor isn't ready.
+Phase 0a comes first: Jimmy's accounts and answers are the slowest part, so the guide goes to him on day one. Phases 2 and 8 run in parallel with the build. Phase 6 can use the interim Book link if FareHarbor isn't ready.
 
 ## Booking, end to end
 
@@ -57,7 +58,8 @@ Still open for Jimmy: 07 Q6–22 and Q42–47. For Casey: Q2–5, Q37–41. For 
 | `packet/` | 01–11 build docs, README, research |
 | `video-spec.md` | Hero video creative brief (v1 kept for reference) |
 | `mockup/` | Approved renderings and the scripts that made them |
-| `for-jimmy/` | Renderings PDF sent to Jimmy |
+| `JIMMY-SETUP-GUIDE.md` | Plain guide for Jimmy: accounts to set up and what to send back (PDF in `for-jimmy/`) |
+| `for-jimmy/` | Renderings PDF and setup guide PDF for Jimmy |
 | `source-images/` | Jimmy's original screenshots (phone status bars and contact header blacked out) |
 
 The site's code goes in `site/` when phase 3 starts, following 04 §11.

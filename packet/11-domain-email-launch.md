@@ -20,7 +20,7 @@ The domain **renegadesportfishingsd.com** stays registered (and renewed) at GoDa
 4. Make sure **Auto-renew is ON** for the domain at GoDaddy, and note the renewal date (it goes in `MAINTENANCE.md`).
 
 ### Move the nameservers (10 minutes plus waiting)
-1. Create a free Cloudflare account at cloudflare.com (Casey's or Jimmy's email, a strong password, and turn on two-step sign-in). This is the account the site will live in, so use an email that won't go away.
+1. Jimmy creates the free Cloudflare account and invites Casey as Administrator (`JIMMY-SETUP-GUIDE.md` account 2). The business owns the account; Casey works in it through his own login.
 2. In Cloudflare, click **Add a domain** (sometimes "Add a site"), type `renegadesportfishingsd.com`, and choose the **Free** plan.
 3. Cloudflare scans and copies the existing DNS records. Compare its list with your screenshot from GoDaddy. Add anything missing by hand, especially MX and TXT records.
 4. Cloudflare shows **two nameservers** (names like `xxx.ns.cloudflare.com`). Keep that page open.

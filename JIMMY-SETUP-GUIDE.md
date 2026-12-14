@@ -1,0 +1,143 @@
+# Renegade website: setup guide for Jimmy
+
+**First draft, Dec 14, 2026.** Claude Code updates this guide during the build as each account comes up.
+
+This guide covers the accounts the new website needs and what to send Casey so he can finish the site. Most steps take 5 to 15 minutes. You can do them on a computer or a phone, but a computer is easier.
+
+## Three rules
+
+1. **Everything is in your name.** The business accounts belong to Renegade, so you own them. You add Casey as a helper on each one, so he can set things up without your password.
+2. **Never send a password by text or email.** Where Casey needs access, you invite him from inside the account (the steps below show how). If something only works with a password, give it to him in person or on a call.
+3. **Turn on two-step sign-in** (a code to your phone) on every account when the site offers it. It stops people getting into your accounts.
+
+Use one email for all of these, one you'll keep for years. The new business email (account 4) is a good choice once it works.
+
+---
+
+## Account 1: GoDaddy (the website address)
+
+You already have **renegadesportfishingsd.com** at GoDaddy. It stays there. You only need to make sure it doesn't expire, and let Casey point it at the new site.
+
+1. Sign in at godaddy.com.
+2. Open **My Products** and find **renegadesportfishingsd.com**.
+3. Make sure **Auto-renew** is **On**, and check the card on file is current. If the address expires, the website and email stop working.
+4. Give Casey access: open **Account Settings**, then **Delegate Access**, then **Invite to Access**. Enter Casey's email and pick the access level that lets him manage **products and domains** (not the one that lets him buy things).
+5. If you can't find Delegate Access, tell Casey. He can walk you through changing one setting (the "nameservers") on a call instead.
+
+- ☐ Send Casey: "Done, you're invited" (or tell him the domain is in someone else's GoDaddy account, and whose).
+
+## Account 2: Cloudflare (where the website lives)
+
+Cloudflare runs the website and makes it fast. The plan Casey uses is **free**.
+
+1. Go to cloudflare.com and choose **Sign up**.
+2. Use your business email and a strong password. Pick the **Free** plan if it asks.
+3. Turn on two-step sign-in (under your profile, then **Authentication**).
+4. Invite Casey: open **Manage Account**, then **Members**, then **Invite**. Enter Casey's email and give him **Administrator** access.
+5. You don't need to add the website yourself. Casey does that part.
+
+- ☐ Send Casey: "Cloudflare done, you're invited."
+
+## Account 3: FareHarbor (bookings and payments)
+
+FareHarbor is where customers book and pay, and where you add trip dates and change prices. It's free to sign up. There's a booking fee on each online booking; Casey's question list covers who pays it.
+
+1. Go to fareharbor.com and choose **Get started** (or **Request a demo**).
+2. Fill in the business details: **Renegade Sportfishing**, H&M Landing, San Diego, your phone and email.
+3. FareHarbor will call you. Casey has a list of questions to ask on that call (fees, deposits, private charters, using the phone app). Do the call with Casey if you can.
+4. Once your account is set up, ask FareHarbor support to **add Casey as a user with full access**. That's often easier than finding the setting yourself.
+5. Ask FareHarbor for your **"shortname"**. It's a single word they use for your company, like *renegadesportfishing*.
+
+- ☐ Send Casey: your FareHarbor **shortname**, and "you're added as a user."
+
+## Account 4: Business email
+
+The website's Email button and booking emails need an address like **info@renegadesportfishingsd.com**. Pick one option and tell Casey.
+
+- **Option A (free, simplest):** mail sent to info@… is forwarded to an inbox you already use, like your Gmail. Casey sets this up in Cloudflare. You just tell him which inbox it should go to.
+- **Option B (paid monthly):** a real Gmail inbox for the business through **Google Workspace**. You can send and reply as info@…. You sign up and pay; Casey adds the settings.
+- **Option C (paid monthly):** the same idea with **Microsoft 365** (Outlook).
+
+Casey's suggestion is Option A to start. You can move to B later.
+
+- ☐ Send Casey: which option, and for Option A, the inbox the mail should go to.
+
+## Account 5: Google Business Profile (shows you on Google Maps and search)
+
+This is what shows your hours, phone and reviews when someone searches "San Diego fishing charter". It's free.
+
+1. Go to business.google.com and sign in with a Google account (the business one if you have it).
+2. Search for **Renegade Sportfishing**. If it isn't there, choose **Add your business**. If a "Daiwa Pacific" listing exists that you control, rename it instead.
+3. Use the **same** name, address (H&M Landing, 2803 Emerson St, San Diego, CA 92106) and phone number as the website. Google checks they match.
+4. Google will ask you to verify. Usually that's a short video of the boat and the landing, or a postcard. Follow its steps.
+5. Add Casey: in the profile, open **Settings** (or the three-dot menu), then **People and access**, then **Add**. Enter Casey's email as a **Manager**.
+
+- ☐ Send Casey: "Google profile done, you're added."
+
+## Account 6: Video tool (only if you're paying for the videos)
+
+The moving video at the top of the website is made with an AI video tool. Costs run about $20 to $40 for a test, and roughly $60 to $80 for the first set of videos. **Casey decides first whether he pays or you do.** If it's you:
+
+1. Casey sends you the tool's name and link (most likely Runway).
+2. Sign up, choose the plan or credits Casey tells you, and pay.
+3. Invite Casey to your team or workspace, so he can make the videos without your login.
+
+- ☐ Send Casey: "Video tool done, you're invited" (only if you're paying).
+
+---
+
+## What to send Casey
+
+Text or email is fine for everything here. Photos and files are easiest as a shared Google Drive or Dropbox folder, or as email attachments. Texts shrink photos.
+
+### Contact details for the site
+- ☐ Business phone number customers should call
+- ☐ Business email (from account 4)
+- ☐ Instagram name, and whether it changes to Renegade
+
+### Pictures and logo
+- ☐ The **original** full-size boat photos (from your camera or phone's original files, not screenshots)
+- ☐ The **logo file** from whoever designed it. Ask for the **vector** version: a file ending in **.ai, .eps, .svg or .pdf**
+- ☐ The date the boat will have its new Renegade paint and lettering, so we can take new photos
+- ☐ Captain and crew names, if you'd like them on the site
+
+### Trips and prices
+- ☐ Open-party ticket price for each trip length (half day, 3/4 day, full day, overnight, 1.5 day, 2 day, 2.5 day)
+- ☐ Leaving and return times for each trip length
+- ☐ Is the private charter price sheet you sent the final price? Same price all year?
+- ☐ Charter deposit (for example half up front) and when the rest is due
+- ☐ Which year the May $199 overnight special runs, and whether it's every overnight in May
+- ☐ Meal plans: what's included and the price
+- ☐ Rod rental price; Mexican fishing permit and tourist card (FMM) sold by you or by H&M, and included in the ticket or extra
+- ☐ Will you keep the 3.5% card fee? (California law says the price customers see must include required fees, so this changes how prices show.)
+
+### Trip Info answers (short answers are fine)
+- ☐ Cancellations: how far ahead people can cancel for a refund, for day trips and for longer trips
+- ☐ Weather: if a trip is cut short or called off, is it a rain check, a refund, or a new date?
+- ☐ Wait list: when a spot opens, how does the next person hear (call, text, email)?
+- ☐ Check-in: how early before leaving, for day trips and for longer trips, and where
+- ☐ Overnights: is bedding on board, or should anglers bring a sleeping bag and pillow?
+- ☐ Coolers, glass and outside alcohol: allowed or not?
+- ☐ Beer and wine: sold on board?
+- ☐ Galley: what's served, and cash or card?
+- ☐ Live bait: included?
+- ☐ Kids: youngest age allowed (with an adult)
+- ☐ Jackpot: do you run one, and how does it work?
+- ☐ Fish cleaning: filleting on board, and the price
+- ☐ Gift cards: sell them at launch, or later?
+- ☐ Suggested tip for the crew, if you want one mentioned
+- ☐ Seasickness: any tip you want on the site
+- ☐ Fish reports: where catch updates should go (Instagram, H&M's page, somewhere else)
+
+### H&M Landing
+- ☐ Will H&M keep selling Renegade seats? Who at H&M should get the "booked on our website" update?
+
+### Accounts (from the sections above)
+- ☐ GoDaddy: Casey invited
+- ☐ Cloudflare: Casey invited
+- ☐ FareHarbor: Casey added, plus your shortname
+- ☐ Email: option picked
+- ☐ Google Business Profile: Casey added
+- ☐ Video tool: Casey invited (only if you're paying)
+
+**Don't have an answer yet?** Send what you have. The site can launch with a few rows left out and add them later.
