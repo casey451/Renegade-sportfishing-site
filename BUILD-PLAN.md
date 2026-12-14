@@ -2,11 +2,21 @@
 
 **Read this first.** It is the order of work for building **renegadesportfishingsd.com**, the booking site for the Renegade (now Daiwa Pacific) out of H&M Landing, San Diego. Brand: "Renegade Sportfishing – Coast to Coast". Every phase says who or which model does it, what to read, and how to know it's done. The detail lives in `packet/`; this file only points to it.
 
+**To start the build, paste `KICKOFF-PROMPT.md` into Claude Code.**
+
 Written Dec 14, 2026, after Casey approved the renderings in `mockup/` (PDF for Jimmy in `for-jimmy/`).
+
+## The standard: a showcase site
+This is an **exhibition site** (Casey, Dec 14). It exists to show the best these models can do. Every page a visitor sees should look and feel exceptional, good enough for Awwwards Site of the Day.
+
+- Use the right model for each task, but **never undersell the result.** Wherever Fable can make the layout, UI, motion or visual experience better than another model could, **Fable does that work itself**, not just the review.
+- **Quality wins over saving tokens** on anything the visitor sees or feels. Save tokens only on work nobody sees (config, scripts, encoding, metadata, docs).
+- **The whole site is interactive as you scroll**: every section of every page, not just home. Fable designs that scroll experience across the site (`packet/08-interaction-and-navigation.md` §3b) and it must stay smooth on phones, with no lag.
+- The performance and accessibility budgets in `packet/04-technical-spec.md` §2 and §7 still hold. A showcase that lags or locks people out isn't one.
 
 ## Ground rules
 1. **Fable has the final say on layout and the overall UI experience** (Casey, Dec 14). Where Fable's call differs from the packet, Fable wins and the change is logged in `notes.md`. Two Fable gates below; nothing ships without the second.
-2. Opus builds most of the code. Sonnet takes routine components, Haiku the mechanical jobs. Lowest model that does the job well (`packet/05-model-assignments.md`).
+2. Fable builds the visitor-facing design work (hero, motion, page composition, polish). Opus builds most of the rest of the code, Sonnet routine pieces, Haiku the mechanical jobs (`packet/05-model-assignments.md`). For anything the visitor sees, "lowest model" means the lowest model that gets the **best** result, not an acceptable one; step up to Fable when in doubt.
 3. Claude Code never signs up, signs in, accepts terms, pays, generates paid video or changes DNS without Casey's yes for that step. No passwords, API keys or tokens in the repo, ever (`.env` is ignored).
 4. Few words. Approved terms and banned words in `packet/02-design-system.md` §9. Copy is final in 02 §7 and `packet/09-trip-info-copy.md`.
 5. On motion, `packet/08-interaction-and-navigation.md` wins over anything older (including the parallax line in `video-spec.md` §10).
@@ -23,7 +33,7 @@ Written Dec 14, 2026, after Casey approved the renderings in `mockup/` (PDF for 
 | 3 | **Repo scaffold, tokens, base CSS** | Sonnet (05 tasks 1–2) | 04 §1, §11; 02 §2–§5 | Astro builds, deploys a blank page to a `*.workers.dev` preview, Lighthouse CI and axe run on push |
 | 4 | **Fable gate A: layout and UI lock** | **Fable** | `mockup/`, 01, 02, 08, research.md §1 | Fable writes `DESIGN-DECISIONS.md`: final layout per page and breakpoint, spacing rhythm, motion feel, anything in the packet it overrides. Casey sees a one-paragraph summary |
 | 5 | **Hero, header, motion** | Fable (05 task 3, 4b), Opus (4) | 04 §3–§4, 08, video-spec §5–§6 | Hero still paints first, scene picks the right time and weather, header and menu pass keyboard and VoiceOver checks, scroll motion holds 60 fps on a mid-range Android |
-| 6 | **Booking, weather Worker, components, pages** | Opus (5, 6, 8), Sonnet (7, 9) | 03 Part A Levels 1–2, 04 §5, 01, 09 | Every page matches the wireframes and Fable's decisions; Book opens FareHarbor (or the interim link, see Booking); weather fails safe |
+| 6 | **Booking, weather Worker, components, pages** | Opus (5, 6, 8), Sonnet (7), Fable (9: page composition) | 03 Part A Levels 1–2, 04 §5, 01, 09 | Every page matches the wireframes and Fable's decisions; Book opens FareHarbor (or the interim link, see Booking); weather fails safe |
 | 7 | **SEO, images, copy check** | Haiku (10–12) | 04 §6, 02 §9 | JSON-LD validates, images within budget, banned-word grep clean, word counts within limits |
 | 8 | **Hero video** (runs alongside 3–7, needs Casey's yes to spend) | Claude Code via API, or Casey by hand | `packet/10-video-plan.md`, `video-spec.md` | Launch set of 8 clips passes the realism check and file-size targets, on R2 |
 | 9 | **Polish, performance, accessibility** | Fable (13), Opus (14, 15, 16 if API) | 04 §2, §7, 08 §6 | All budgets pass in CI and on real phones |
@@ -54,6 +64,7 @@ Still open for Jimmy: 07 Q6–22 and Q42–47. For Casey: Q2–5, Q37–41. For 
 |---|---|
 | `BUILD-PLAN.md` | This file |
 | `CLAUDE.md` | Standing rules for Claude Code |
+| `KICKOFF-PROMPT.md` | The prompt Casey pastes into Claude Code to start the build |
 | `notes.md` | Decision log, newest at the bottom |
 | `packet/` | 01–11 build docs, README, research |
 | `video-spec.md` | Hero video creative brief (v1 kept for reference) |

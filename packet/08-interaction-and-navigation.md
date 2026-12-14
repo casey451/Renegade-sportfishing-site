@@ -1,6 +1,6 @@
 # Interaction and navigation spec
 
-Added Dec 14 2026 at Casey's request: the site should feel alive as you scroll from section to section (phones first), never lag, and have one standard menu that works now and as pages are added. Reference stills: `../mockup/06-menu-phone.png` (scrolled header and open menu), `01`–`04` for the closed header.
+Added Dec 14 2026 at Casey's request: the **whole site, every page and section,** should feel alive and interactive as you scroll (phones first; see §3b), never lag, and have one standard menu that works now and as pages are added. Reference stills: `../mockup/06-menu-phone.png` (scrolled header and open menu), `01`–`04` for the closed header.
 
 Build split (see 05-model-assignments): **Fable** designs and writes the motion system (§3–§5); **Opus** builds the header and menu (§1–§2) and runs the performance pass (§6).
 
@@ -71,6 +71,22 @@ Do not use Astro's `<ClientRouter />`: it turns the site into a single-page app 
 
 ---
 
+## 3b. The whole site, every page (Casey, Dec 14 evening)
+
+Casey wants **the whole experience interactive as you scroll**: every section of every page, not only the home page. The table in §3 is the home page and a starting point. **Fable designs the scroll experience across the whole site** (in Gate A, written into `DESIGN-DECISIONS.md`) and builds it (05 tasks 4b, 9, 13).
+
+- **Every page has its own scroll story**, built from the same system so the site feels like one piece. Starting ideas for Fable to keep, change or replace:
+  - **/trips/:** each trip length reveals as you reach it; the Open Party / Private Charter switch slides the list; dated rows step in one after another; the length of each trip shown as a line that draws from dock to return.
+  - **/renegade/:** the vessel photo stays in place while facts, amenities and the gallery move past it; gallery images ease up from a slight scale as they enter; numbers count up once.
+  - **/info/:** each group heading settles in as you reach it; rows open smoothly; the scene tone deepens gently from group to group.
+  - **Privacy, Accessibility, 404:** quiet, but not dead: the same reveal and progress line, nothing more.
+- **Something answers on every screen of scroll**, so no stretch of any page feels static. But the rules in §2 still hold: text appears once and is never scrubbed, scrolling stays native, no scroll-jacking or long pinned sections.
+- **No lag, on phones first.** Every effect follows §6. Test each page on the real iPhone (including Low Power Mode) and the mid-range Android. If an effect can't hold 60 fps there, simplify it; smooth beats busy.
+- **Reduced motion:** every page still works and reads well with motion off.
+- Code budget: the motion module may grow from 4 KB to **≤ 8 KB gzipped** if Fable needs it for the extra pages; the 30 KB total JS budget in 04 §2 does not change.
+
+---
+
 ## 4. Browser support (checked Dec 14 2026)
 - Scroll-driven animations: Chrome/Edge 115+, Safari and iOS 26+, Firefox 159+; iOS 18 and older need the fallback (https://caniuse.com/wf-scroll-driven-animations). Always wrap in `@supports (animation-timeline: scroll())`.
 - Scroll-*triggered* animations (`animation-trigger`): Chrome only. Don't use.
@@ -80,7 +96,7 @@ Do not use Astro's `<ClientRouter />`: it turns the site into a single-page app 
 ---
 
 ## 5. Code budget
-- All motion is CSS plus one hand-written module (IntersectionObserver reveals, count-up, menu, toggle): **≤ 4 KB gzipped**, loaded `type="module"`, deferred. Counts toward the 30 KB JS budget in 04 §2.
+- All motion is CSS plus one hand-written module (IntersectionObserver reveals, count-up, menu, toggle): **≤ 4 KB gzipped** (up to 8 KB if §3b needs it), loaded `type="module"`, deferred. Counts toward the 30 KB JS budget in 04 §2.
 - If a JS animation library is ever justified: Motion's mini `animate` (3.1 KB) or mini `scroll()` (6.4 KB). **Never GSAP + ScrollTrigger** (44 KB, over budget) (https://motion.dev/docs/feature-comparison).
 
 ---

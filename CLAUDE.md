@@ -2,6 +2,9 @@
 
 Read `BUILD-PLAN.md` before doing anything. It lists the phases in order, the model for each, and what "done" means. Detail is in `packet/` (start with `packet/README.md`).
 
+## The standard
+This is a **showcase site**: it should show the best these models can do. Use the right model for each task, but never undersell anything a visitor sees. Where Fable would make the layout, UI, motion or visuals better, Fable does the work. The whole site is interactive as you scroll, every page and section, designed by Fable (08 §3b) and smooth on phones. Quality beats token savings on visitor-facing work; budgets in `packet/04-technical-spec.md` §2 and §7 still hold.
+
 ## Rules
 - **Fable has the final say on layout and UI.** Fable gates A and B in BUILD-PLAN are required. If a packet file and `DESIGN-DECISIONS.md` disagree, `DESIGN-DECISIONS.md` wins.
 - Use the model the plan names for each task (`packet/05-model-assignments.md`). If Sonnet or Haiku fails review twice, step up one level for that task only.

@@ -83,3 +83,4 @@ Full spec in video-spec.md. Tool pick: Runway account, HappyWan first (top of Ar
 - Everything saved to a private GitHub repo `renegade-sportfishing-site`; source screenshots have the phone status bar and contact header blacked out.
 
 - Dec 14, 20:05Z: added JIMMY-SETUP-GUIDE.md (+ PDF in for-jimmy/) as phase 0a: accounts in Jimmy's name with Casey invited, never passwords by text, and the checklist of what Jimmy sends back.
+- Dec 14, 20:10Z: showcase standard added (Casey): right model per task but never undersell; Fable does visitor-facing work itself (page composition now Fable); quality over token savings on what visitors see. Whole site interactive on scroll, every page and section (08 §3b), smooth on phones. KICKOFF-PROMPT.md added.
