@@ -183,7 +183,7 @@ The full ship in portrait needs a more bow-on angle (bow about 30 degrees off th
 |---|---|---|---|
 | Nav bar | 0 to 100% | 0 to 8% | |
 | Sky, coast band at the horizon | 0 to 100% | 8 to 34% (coast band about 29 to 34%, mostly beside the cabin) | Keep text off the coast band |
-| Boat (whole ship) | 4 to 96% | 26 to 64% | Keep clear |
+| Boat (whole ship) | 10 to 90% | 26 to 64% | Keep clear. Fable Dec 14: tall phones (19.5:9) crop about 9% off each side of a 9:16 clip, so 4 to 96% would cut the bow and stern |
 | **Name safe zone** | **18 to 82%** | **44 to 54%** | Nothing ever overlaps |
 | **Headline + Book Now** | **6 to 94%** | **68 to 92%** | Over water, bottom gradient scrim |
 | Home indicator margin | 0 to 100% | 92 to 100% | |
