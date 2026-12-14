@@ -3,6 +3,7 @@
     "collect": {
       "staticDistDir": "./dist",
       "numberOfRuns": 3,
+      "maxAutodiscoverUrls": 0,
       "settings": {
         "formFactor": "mobile",
         "chromeFlags": "--no-sandbox --headless=new"

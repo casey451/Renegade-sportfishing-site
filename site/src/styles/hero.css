@@ -90,8 +90,26 @@
 .hero__readout b { font-weight: inherit; }
 .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; }
 .hero__readout .hero__wide { display: none; }
+/* Phone number (only once PHONE is set): upright, at the right of the last row; on its side, after Full Schedule
+   until the header takes it over at 1280 px. A 44 px target either way. */
+.hero__phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-left: auto;
+  color: var(--cream);
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.hero__phone--row { display: none; }
 .hero__pause svg + svg, .hero__pause[data-state='paused'] svg { display: none; }
 .hero__pause[data-state='paused'] svg + svg { display: block; }
+
+/* The narrowest phones (320 px): the chip closes up to stay inside the gutters */
+@media (max-width: 22.49em) {
+  .hero__chip--stack { gap: 0.5rem; padding: 0 0.875rem 0 0.75rem; letter-spacing: 0.14em; }
+}
 
 /* Tablet upright: same stack, narrower, button at its own width */
 @media (min-width: 48em) {
@@ -142,6 +160,8 @@
   .hero__actions .quiet { display: inline-flex; }
   .hero__chip--stack { display: none; }
   .hero__chip--band { display: inline-flex; margin-left: auto; }
+  .hero__phone--band { display: none; }
+  .hero__phone--row { display: inline-flex; margin-left: 0; }
   .hero__band {
     position: absolute;
     inset: 86% var(--gutter) 0;
@@ -153,6 +173,9 @@
   .hero__readout { display: block; letter-spacing: 0.18em; }
   .hero__readout .hero__wide { display: inline; }
   .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { margin: 0 1.1em; }
+}
+@media (orientation: landscape) and (min-width: 80em) {
+  .hero__phone--row { display: none; } /* the header shows it from here */
 }
 /* Near 4:3 (a tablet on its side) the bow comes closer: the eyebrow loses its dash to stay clear of it */
 @media (orientation: landscape) and (max-aspect-ratio: 3/2) {

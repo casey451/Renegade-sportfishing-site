@@ -1,0 +1,75 @@
+---
+// /renegade/ (05 task 9; DESIGN-DECISIONS §2.5, §4.4): scenic band → slogan → full-bleed photo → specs beside a
+// held photo → amenities → gallery → footer. Copy is 02 §7 and 01.
+// Photos: every picture here is a stand-in crop of the approved rendering and says so (src/data/photos.ts).
+// The gallery renders only with six or more REAL photos (src/data/gallery.ts): there are none yet, so the page
+// ends after the amenities, as §2.5 says. No stand-in gallery ships.
+// Galley and A/C have no figure, so they are set with the amenity words instead of as empty spec rows.
+// `Built [year] · Refit [year]` waits on Jimmy (07 Q21) and is left out.
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import Stats from '../components/Stats.astro';
+import Shot from '../components/Shot.astro';
+import Gallery from '../components/Gallery.astro';
+
+const AMENITIES = ['Galley', 'A/C', 'Bedding', 'Pillows', 'Towels', 'Hygiene kit', 'Raffles every trip'];
+---
+<Base band title="The Renegade | 60 ft Sportfishing Boat, San Diego" description="The Renegade: 60 ft, 20 bunks, 11 knot cruise, 3-well bait tank and a 2-ton refrigerated fish hold. Out of H&M Landing, San Diego.">
+  <main id="main">
+    <ScenicBand eyebrow="60 ft · Sleeps 20" title={['The', 'Renegade']} x={0.12} y={45} />
+
+    <div class="wrap about">
+      <p class="slogan about__slogan" data-rise>Founded on Old Testament Values</p>
+    </div>
+
+    <figure class="bleed frame"><Shot shot="rig" drift /></figure>
+
+    <section class="sec" aria-label="Specifications">
+      <div class="wrap specs">
+        <div class="specs__photo frame" data-hold><Shot shot="quarter" settle={false} /></div>
+        <div class="specs__list"><Stats variant="rows" /></div>
+        <ul class="amenities">
+          {AMENITIES.map((word) => <li class="serif" data-rise>{word}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <Gallery />
+  </main>
+</Base>
+
+<style>
+  .about__slogan { padding-block: var(--space-8); max-width: 9.5em; }
+  .bleed { margin: 0; aspect-ratio: 4 / 5; }
+
+  /* Specs: on phones the photo strip holds under the header while the rows pass beneath it (`hold`). */
+  .specs { display: grid; grid-template-columns: minmax(0, 1fr); --hold-top: var(--header-h); }
+  .specs__photo { z-index: 1; aspect-ratio: 16 / 10; margin-inline: calc(-1 * var(--gutter)); }
+  .specs__list { padding-top: var(--space-5); }
+  .amenities { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) 0; margin-top: var(--space-8); font-size: var(--fs-trip); line-height: 1.25; }
+  /* A centred dot before every word; the list is pulled left by the dot's width and clipped there, so a dot
+     that would start a line is never seen. */
+  .amenities { --dot: 1.1em; margin-left: calc(-1 * var(--dot)); clip-path: inset(-1.5rem 0 -1.5rem var(--dot)); }
+  .amenities li { position: relative; padding-left: var(--dot); white-space: nowrap; }
+  .amenities li::before { content: '·'; position: absolute; left: 0; width: var(--dot); text-align: center; color: var(--accent-soft); }
+
+  @media (min-width: 48em) {
+    .about__slogan { max-width: none; }
+    .bleed { aspect-ratio: 3 / 2; }
+    .specs { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; --hold-top: calc(var(--header-h) + var(--space-7)); }
+    .specs__photo { grid-column: 1 / span 4; aspect-ratio: 4 / 5; margin-inline: 0; }
+    .specs__list { grid-column: 5 / -1; padding-top: 0; }
+    .amenities { grid-column: 1 / -1; }
+  }
+  @media (min-width: 64em) {
+    .about { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .about__slogan { grid-column: 6 / -1; padding-block: var(--space-9); }
+    .bleed { aspect-ratio: 21 / 9; max-height: 80svh; width: 100%; }
+    .specs { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    .specs__photo { grid-column: 1 / span 5; }
+    .specs__list { grid-column: 7 / -1; }
+    .amenities { grid-column: 6 / -1; margin-top: var(--space-9); }
+  }
+</style>

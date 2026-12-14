@@ -12,7 +12,7 @@ import stillSource from '../scripts/still.js?raw';
 import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
 import { PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
-import { bookLink, scheduleHref } from '../scripts/booking';
+import { bookLink, bookingPhone, scheduleHref } from '../scripts/booking';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
 const { p, l } = STILLS;
@@ -29,6 +29,11 @@ const ph = Object.entries(placeholders as Record<string, Record<'p' | 'l', [numb
   .join('');
 
 const promoLive = Date.now() < Date.parse(PROMO.ends); // build-time check; still.js checks again on every visit
+// The chip is a link to the trip it names (DESIGN-DECISIONS §5): the same Book link as the May card on home 01.
+const promoLink = bookLink({ trip: PROMO.trip, kind: 'open-party' });
+// The phone number sits with Book while booking goes elsewhere (BUILD-PLAN interim; task 9): only once PHONE is set,
+// and only where the header does not already show it (the header carries it from 1280 px).
+const phone = bookingPhone;
 const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_SAMPLE_PRICES ? [{ text: PROMO.price, sample: true }] : [])];
 ---
 <style is:inline set:html={ph}></style>
@@ -54,7 +59,7 @@ const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_
 
   <div class="hero__ui">
     {promoLive && (
-      <a class="chip label hero__chip--stack arrive" href={PROMO.href} data-ends={PROMO.ends} data-fold hidden>
+      <a class="chip label hero__chip--stack arrive" {...promoLink} data-ends={PROMO.ends} data-fold hidden>
         {chip.map((part, i) => <>{i > 0 && <span class="chip__dot" aria-hidden="true">·</span>}<span data-sample={part.sample || undefined}>{part.text}</span></>)}
       </a>
     )}
@@ -67,6 +72,7 @@ const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_
       <div class="hero__actions">
         <a class="book book--lg" {...bookLink()} data-fold>Book a Trip</a>
         <a class="quiet" href={scheduleHref}>Full Schedule <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
+        {phone && <a class="hero__phone hero__phone--row label" href={`tel:${phone.tel}`} data-budget-ignore>{phone.display}</a>}
       </div>
     </div>
     <div class="hero__band">
@@ -79,8 +85,9 @@ const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_
         <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>
         <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
       </p>
+      {phone && <a class="hero__phone hero__phone--band label" href={`tel:${phone.tel}`} data-budget-ignore>{phone.display}</a>}
       {promoLive && (
-        <a class="chip label hero__chip--band arrive" style="--i:1" href={PROMO.href} data-ends={PROMO.ends} hidden>
+        <a class="chip label hero__chip--band arrive" style="--i:1" {...promoLink} data-ends={PROMO.ends} hidden>
           {chip.map((part, i) => <>{i > 0 && <span class="chip__dot" aria-hidden="true">·</span>}<span data-sample={part.sample || undefined}>{part.text}</span></>)}
         </a>
       )}

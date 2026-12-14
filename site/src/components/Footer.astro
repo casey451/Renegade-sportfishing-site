@@ -4,18 +4,19 @@
 // Book Online · Instagram · Privacy · Accessibility · © {year} Renegade Sportfishing (25 words allowed, about 18 used).
 // Instagram appears once INSTAGRAM is set in site.ts (the handle is not confirmed). The year is the build year
 // in the HTML and the visitor's current year once motion.ts runs (04 §10), so Jan 1 needs no rebuild.
-// The logo is the stand-in compact mark (site.ts LOGO) until the vector logo with COAST TO COAST arrives (07 Q20).
-// Effects by name: rise (slogan), line-draw (the hairline above the meta).
+// The logo is a stand-in lifted from Jimmy's logo card, with its COAST TO COAST line, at the card's own 644 px
+// (site.ts LOGO_FULL; task 9): shown 220 / 320 px wide it is never upscaled. The vector logo replaces it (07 Q20).
+// Effects by name: rise (logo, then slogan), line-draw (the hairline above the meta).
 import '../styles/ui.css';
 import '../styles/motion.css';
-import { ADDRESS, DIRECTIONS_HREF, INSTAGRAM, LOGO } from '../data/site';
+import { ADDRESS, DIRECTIONS_HREF, INSTAGRAM, LOGO_FULL as LOGO } from '../data/site';
 import { bookLink } from '../scripts/booking';
 
 const year = new Date().getFullYear();
 ---
 <footer class="footer" data-budget="footer">
   <div class="footer__inner">
-    <a class="footer__logo" href="/" data-budget-ignore>
+    <a class="footer__logo" href="/" data-budget-ignore data-rise>
       <picture>
         <source type="image/avif" srcset={LOGO.avif} />
         <img src={LOGO.webp} width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing" loading="lazy" decoding="async" />
@@ -23,7 +24,7 @@ const year = new Date().getFullYear();
     </a>
     <p class="footer__slogan" data-rise>Built on Good Times</p>
     <div class="footer__meta label" data-line>
-      <p class="footer__addr">{ADDRESS.join(' · ')} · <a href={DIRECTIONS_HREF}>Directions</a></p>
+      <p class="footer__addr"><span>{ADDRESS.join(' · ')}</span><span class="footer__sep" aria-hidden="true">·</span><a href={DIRECTIONS_HREF}>Directions</a></p>
       <nav aria-label="Footer">
         <ul class="footer__links">
           <li><a {...bookLink()}>Book Online</a></li>
@@ -46,9 +47,14 @@ const year = new Date().getFullYear();
   .footer__meta { --rule: var(--line); display: grid; justify-items: center; gap: var(--space-1); width: 100%; margin-top: var(--space-5); padding-top: var(--space-5); color: var(--cream-2); }
   .footer__meta p { margin: 0; }
   .footer__meta a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; text-decoration: none; }
-  .footer__addr { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.5em; }
+  .footer__addr { display: flex; flex-direction: column; align-items: center; column-gap: 0.5em; padding-top: var(--space-3); }
+  .footer__sep { display: none; }
+  @media (min-width: 30em) {
+    .footer__addr { flex-direction: row; justify-content: center; padding-top: 0; }
+    .footer__sep { display: inline; }
+  }
   .footer__links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.5rem; }
-  .footer__copy { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); }
+  .footer__copy { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); flex-wrap: wrap; justify-content: center; text-align: center; }
   @media (hover: hover) {
     .footer__meta a:hover { color: var(--cream); text-decoration: underline 1px var(--cream); text-underline-offset: 0.5rem; }
   }
@@ -56,9 +62,10 @@ const year = new Date().getFullYear();
     .footer { padding: 6rem var(--gutter) 3rem; }
     .footer__logo { width: 20rem; } /* 320 */
     .footer__slogan { font-size: 2.75rem; }
-    .footer__meta { grid-template-columns: auto auto auto; justify-content: space-between; align-items: center; justify-items: stretch; gap: var(--space-5); }
-    .footer__addr { flex-wrap: nowrap; white-space: nowrap; }
-    .footer__addr { justify-content: flex-start; }
-    .footer__copy { justify-content: flex-end; }
+  }
+  @media (min-width: 64em) { /* address left, links right, the © line centred under them (one row of all three runs out of room at 1440) */
+    .footer__meta { grid-template-columns: 1fr auto; column-gap: var(--space-5); row-gap: var(--space-3); align-items: center; justify-items: start; }
+    .footer__addr, .footer__links { flex-wrap: nowrap; white-space: nowrap; }
+    .footer__copy { grid-column: 1 / -1; justify-self: center; white-space: nowrap; }
   }
 </style>

@@ -59,20 +59,24 @@ export const fullSrc = (p: Photo) => {
 
 /**
  * Desktop grid (≥ 64em): 12 columns in a repeating pattern of rows 7 + 5, 5 + 7, 4 + 4 + 4 (DESIGN-DECISIONS §2.5).
- * A last row that comes up short is re-split so it still fills the width: one photo takes all 12 columns, two
- * take 7 + 5 (or 5 + 7 after a 7 + 5 row).
+ * No photo is ever left alone on a row (task 9): a 12-column cell 30rem tall is a 2.7:1 letterbox that crops any
+ * photo badly. The end of the list is re-split instead: three left before a pair row become 4 + 4 + 4, four left
+ * before a triple row become two pair rows, two left become a pair. So 8 photos are four rows of two
+ * (7 + 5, 5 + 7, 7 + 5, 5 + 7) and 10 are 7 + 5, 5 + 7, 4 + 4 + 4, 4 + 4 + 4.
  */
 export function spans(n: number): number[] {
-  const rows = [[7, 5], [5, 7], [4, 4, 4]];
   const out: number[] = [];
+  let flip = false; // the next pair row is 5 + 7
+  const pair = () => {
+    out.push(...(flip ? [5, 7] : [7, 5]));
+    flip = !flip;
+  };
   for (let r = 0; out.length < n; r++) {
-    let row = rows[r % 3];
     const left = n - out.length;
-    if (left < row.length) {
-      const prev = out.length >= 2 ? out.slice(-2).join() : '';
-      row = left === 1 ? [12] : prev === '7,5' ? [5, 7] : [7, 5];
-    }
-    out.push(...row);
+    if (left === 1) out.push(12); // only a gallery of one photo, which is never rendered (MIN)
+    else if (r % 3 === 2 ? left === 3 || left > 4 : left === 3) out.push(4, 4, 4);
+    else if (r % 3 === 2 && left === 4) (pair(), pair());
+    else pair();
   }
   return out;
 }

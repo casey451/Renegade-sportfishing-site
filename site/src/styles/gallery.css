@@ -18,6 +18,13 @@
   scrollbar-width: none;
 }
 .gallery__list::-webkit-scrollbar { display: none; }
+/* A mouse or trackpad on a narrow window has no finger to swipe with: give it a thin, quiet scrollbar to see
+   and drag (task 9). Touch screens keep the bare strip. */
+@media (hover: hover) and (pointer: fine) and (max-width: 63.99em) {
+  .gallery__list { scrollbar-width: thin; scrollbar-color: rgb(243 235 221 / 0.3) transparent; padding-bottom: 1rem; }
+  .gallery__list::-webkit-scrollbar { display: block; height: 6px; }
+  .gallery__list::-webkit-scrollbar-thumb { background: rgb(243 235 221 / 0.3); border-radius: 3px; }
+}
 .gallery__cell {
   flex: 0 0 84vw;
   aspect-ratio: 4 / 5;
@@ -60,7 +67,8 @@
   .gallery__item img { object-position: var(--pos, 50% 50%); }
 }
 
-/* Lightbox: native <dialog> over the whole screen, ink 96% behind. The photos sit side by side in a scroll-snap
+/* Lightbox: native <dialog> over the whole screen, solid ink behind (task 9: at 96% a ghost of the grid showed
+   through, as the menu's did at 98%, O40). The photos sit side by side in a scroll-snap
    track, one screen each; each photo fits inside its slide (contain) with its caption under it. */
 /* Scroll lock while open; the classic-scrollbar gutter turns ink to match the backdrop (as the menu does). */
 html:has(.lightbox[open]) { overflow: hidden; background: var(--ink); }
@@ -78,7 +86,7 @@ html:has(.lightbox[open]) { overflow: hidden; background: var(--ink); }
   color: var(--cream);
   overflow: hidden;
 }
-.lightbox::backdrop { background: rgb(7 17 28 / 0.96); }
+.lightbox::backdrop { background: var(--ink); }
 .lightbox__track {
   display: flex;
   height: 100%;

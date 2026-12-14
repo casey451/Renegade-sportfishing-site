@@ -43,6 +43,7 @@
    drift       [data-drift]          wrapper between the frame and the image: slides −3% → +3% over the
                                      frame's whole pass. Frame needs `position: relative; overflow: hidden`;
                                      the image fills the wrapper (100% × 100%, object-fit: cover).
+                                     `data-drift="wide"` drifts only from 64em (home 02 is held on phones).
                                                                                         static | static
    hold        [data-hold]           `position: sticky` under --hold-top (default 0). Layout only; the
                                      parent's height sets how long it holds (never over one screen).
@@ -178,6 +179,12 @@
     from { transform: scaleX(0); }
   }
 
+  /* The gallery strip (under 64em): a card swiped in does not also fade and rise; its picture settles, and
+     that is enough (task 9). The grid's cells still rise. */
+  @media (max-width: 63.99em) {
+    .gallery__cell:is(.w, .in) { opacity: 1; transform: none; animation: none; }
+  }
+
   [data-press] { transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
   [data-press]:active { transform: scale(0.97); }
   [data-press='row']:active { transform: scale(0.99); }
@@ -222,6 +229,9 @@
       [data-settle='strip']:not([hidden]) { animation-timeline: view(inline); }
     }
     [data-drift]:not([hidden]) { animation-timeline: view(); }
+    @media (max-width: 63.99em) {
+      [data-drift='wide'] { inset: 0; animation: none; }
+    }
     @keyframes settle {
       from { transform: scale(1.1); }
     }

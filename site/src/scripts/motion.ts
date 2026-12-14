@@ -93,6 +93,9 @@ if (tabs[0] && CSS.supports('selector(:has(a))')) {
       const y = scrollY;
       const go = () => {
         location.replace(a.hash);
+        // The browser's own jump to the panel is still pending here and only a real scroll cancels it: at the very
+        // top of the page `scrollTo(0, 0)` is not one, so nudge first (found on /trips/, task 9).
+        scrollTo(0, y + 1);
         scrollTo(0, y);
         sync();
       };

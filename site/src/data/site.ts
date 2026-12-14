@@ -33,7 +33,6 @@ export const PROMO = {
   trip: 'overnight' as const,
   price: '$199',
   ends: '2027-06-01T07:00:00Z',
-  href: '/trips/#open',
 };
 
 /** Header and menu (08 §1, DESIGN-DECISIONS §5). Menu links open pages; the order is the menu's order. */
@@ -70,3 +69,5 @@ export const DIRECTIONS_HREF = 'https://www.google.com/maps/search/?api=1&query=
 
 /** Header logo. A stand-in lifted from Jimmy's logo card (scripts/stand-in/make_logo.py) until the vector logo arrives (07 Q20). */
 export const LOGO = { avif: '/brand/logo-compact.v1.avif', webp: '/brand/logo-compact.v1.webp', w: 228, h: 108 };
+/** Footer logo, with the COAST TO COAST line (02 §7). Also a stand-in from the same card, at the card's own size (no upscaling). */
+export const LOGO_FULL = { avif: '/brand/logo-full.v1.avif', webp: '/brand/logo-full.v1.webp', w: 644, h: 336 };

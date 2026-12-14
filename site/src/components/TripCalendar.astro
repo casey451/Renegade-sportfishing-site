@@ -1,14 +1,16 @@
 ---
 // Trip calendar (05 task 7; notes.md Dec 14: the calendar is OUR design, never the booking service's embed).
 // Not live (`CALENDAR_LIVE` false in trips.ts, i.e. no provider feed yet): renders the designed empty state only,
-// "Dates coming soon" and a Book a Trip button (DESIGN-DECISIONS §2.4: with no live dates the month and arrows
-// are not rendered). Live: src/scripts/calendar.ts fills it from `loadAvailability()` (booking.ts), the same
+// "Dates coming soon" and one way on (DESIGN-DECISIONS §2.4: with no live dates the month and arrows are not
+// rendered). While booking is interim that way on is `Full Schedule →` to the landing's own schedule, where the
+// dates really are (task 9); once a service is live it is the Book a Trip button. Live: src/scripts/calendar.ts fills it from `loadAvailability()` (booking.ts), the same
 // `Availability` shape whatever the service, and swaps the empty state for a month bar (name, two arrow buttons)
 // and the dates. If the feed answers with nothing, or fails, the empty state stays. A date's Book link carries the
 // availability id, so it opens the service's checkout on that exact departure.
 // Props:
-//   view  'auto' (default): month grid from 768 px up, list on phones. 'month' or 'list' force one.
-//         ('list' is the dated-rows layout of §2.4: day, trip, spots, price, Book.)
+//   view  'list' (default, task 9): the dated rows of §2.4 at every size: day, trip, spots, price, Book. A boat
+//         with a handful of departures a month fills a list and leaves a month grid mostly empty cells.
+//         'month' forces the grid (a real table); 'auto' is the grid from 768 px up and the list on phones.
 //   label the section's accessible name (default "Open Party dates"; make it unique if a page has two).
 //   live  default CALENDAR_LIVE; a page can force it for a test.
 // A11y: the grid is a real <table> (weekday column heads, `abbr` with the full name, one row per week); each
@@ -19,14 +21,17 @@
 import '../styles/ui.css';
 import '../styles/motion.css';
 import { CALENDAR_LIVE } from '../data/trips';
-import { bookLink } from '../scripts/booking';
+import Arrow from './Arrow.astro';
+import { BOOKING } from '../data/site';
+import { bookLink, scheduleHref } from '../scripts/booking';
 
 interface Props {
   view?: 'auto' | 'month' | 'list';
   live?: boolean;
   label?: string;
 }
-const { view = 'auto', live = CALENDAR_LIVE, label = 'Open Party dates' } = Astro.props;
+const { view = 'list', live = CALENDAR_LIVE, label = 'Open Party dates' } = Astro.props;
+const interim = BOOKING.provider === 'interim';
 ---
 <section class="cal" data-calendar data-view={view} aria-label={label}>
   {live && (
@@ -47,7 +52,9 @@ const { view = 'auto', live = CALENDAR_LIVE, label = 'Open Party dates' } = Astr
   )}
   <div class="cal__empty" data-cal-empty data-line="both" data-rise>
     <p class="cal__empty-text serif">Dates coming soon</p>
-    <a class="book book--lg" {...bookLink()}>Book a Trip</a>
+    {interim
+      ? <a class="quiet" href={scheduleHref}>Full Schedule <Arrow /></a>
+      : <a class="book book--lg" {...bookLink()}>Book a Trip</a>}
   </div>
 </section>
 {live && <script>
@@ -60,7 +67,7 @@ const { view = 'auto', live = CALENDAR_LIVE, label = 'Open Party dates' } = Astr
   .cal__empty {
     display: grid;
     justify-items: start;
-    gap: var(--space-5);
+    gap: var(--space-4);
     padding-block: var(--space-8);
   }
   .cal__empty[hidden], .cal [hidden] { display: none; }

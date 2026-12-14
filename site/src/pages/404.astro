@@ -1,18 +1,26 @@
 ---
 // 404 (DESIGN-DECISIONS §2.8, O19). One screen, no scroll, an open night sea with no boat (the boat isn't here).
-// STAND-IN scene: a night sky-to-sea gradient with the horizon drawn as a hairline. Fable's task 9 swaps in the
-// real boat-free night plate (§2.9: 9:16 phone, 16:9 desktop). Copy is 02 §7: "Wrong spot." and Book a Trip, plus
+// The scene is the boat-free night sea plate the scenic bands use at night (src/data/photos.ts; task 9), always
+// night whatever the hour, written straight into the HTML (no script picks it). Copy is 02 §7: "Wrong spot." and Book a Trip, plus
 // the one label line at the bottom in place of the footer. Effects by name: arrive only.
 import '../styles/ui.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
+import { SEA, seaSet } from '../data/photos';
+import { PORTRAIT } from '../data/scenes';
 import { bookLink } from '../scripts/booking';
 
 const year = new Date().getFullYear();
 ---
 <Base footer={false} title="Page not found | Renegade Sportfishing" description="That page is not here. Book a trip with Renegade Sportfishing.">
   <div class="nf" data-scene="night">
-    <div class="nf__sea" aria-hidden="true"></div>
+    <picture class="nf__sea">
+      <source type="image/avif" media={PORTRAIT} srcset={seaSet('p', 'avif', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
+      <source type="image/webp" media={PORTRAIT} srcset={seaSet('p', 'webp', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
+      <source type="image/avif" srcset={seaSet('l', 'avif', 'night')} sizes="max(100vw, 234vh)" />
+      <img srcset={seaSet('l', 'webp', 'night')} sizes="max(100vw, 234vh)" width={SEA.l.w} height={SEA.l.h} alt="" fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="nf__scrim" aria-hidden="true"></div>
     <main id="main" class="nf__copy" data-budget="title-band">
       <h1 class="nf__h1 arrive-line"><span>Wrong spot.</span></h1>
       <a class="book book--lg arrive" style="--i:1" {...bookLink()}>Book a Trip</a>
@@ -23,13 +31,12 @@ const year = new Date().getFullYear();
 
 <style>
   .nf { position: relative; display: grid; grid-template-rows: 1fr auto; height: 100svh; min-height: 30rem; overflow: hidden; }
-  .nf__sea {
-    position: absolute;
-    inset: 0;
-    /* sky to horizon at 56%, then the sea; a stand-in for the night plate */
+  .nf__sea, .nf__scrim { position: absolute; inset: 0; }
+  .nf__sea img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+  .nf__scrim {
     background:
-      linear-gradient(transparent 55.8%, rgb(243 235 221 / 0.22) 56%, transparent 56.4%),
-      linear-gradient(#050b14 0%, #0b1a2c 38%, #1a2b3f 56%, #0b1829 56.2%, #07111c 100%);
+      linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
+      linear-gradient(rgb(7 17 28 / 0) 50%, rgb(7 17 28 / 0.6));
   }
   .nf__copy {
     position: relative;
@@ -43,5 +50,9 @@ const year = new Date().getFullYear();
   .nf__h1 > span { display: block; }
   .nf .book { width: 100%; }
   .nf__foot { position: relative; padding: var(--space-4) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom)); color: var(--cream-2); }
-  @media (min-width: 40em) { .nf .book { width: 20rem; } }
+  @media (min-width: 40em) { .nf .book { width: auto; min-width: 14rem; } }
+  /* On its side or on a desktop the copy sits where the hero's does (§2.8). */
+  @media (orientation: landscape) and (min-width: 48em) {
+    .nf__copy { align-self: end; padding-bottom: 12svh; }
+  }
 </style>

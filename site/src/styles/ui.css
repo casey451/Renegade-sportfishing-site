@@ -177,6 +177,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .toggle a:active { opacity: 0.85; }
+@media (max-width: 23.99em) {
+  .toggle a { padding: 0; letter-spacing: 0.06em; } /* 320 px phones: "Private Charter" in half of a 272px pill */
+}
 [data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle::before { transform: translateX(100%); }
 [data-swap]:not(:has([data-panel]:last-child:is(:target, :has(:target)))) .toggle a:first-child,
 [data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle a:last-child { color: var(--ink); }

@@ -1,0 +1,100 @@
+---
+// /info/ (05 task 9; DESIGN-DECISIONS §2.6, §4.5; O22): scenic band → five groups of rows → footer. Copy is 09;
+// rows and sentences that wait on Jimmy are left out by src/data/info.ts and the layout does not change.
+// Phones and tablets: each group's label sticks under the header while its group is on screen (CSS only).
+// Desktop: a rail lists the five groups and a brass dash marks the one being read (the small script below:
+// one IntersectionObserver, a class change; the dash itself is a transform).
+// The Getting Here group opens with the drawn map.
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import InfoRows from '../components/InfoRows.astro';
+import InfoMap from '../components/InfoMap.astro';
+import { INFO_GROUPS, shipped } from '../data/info';
+
+const groups = INFO_GROUPS.filter((g) => g.rows.some((r) => shipped(r)));
+---
+<Base band title="Trip Info | Renegade Sportfishing" description="What to bring, licenses, passports and permits, check-in, parking and weather calls for trips on the Renegade from H&M Landing, San Diego.">
+  <main id="main" class="info-page">
+    <ScenicBand eyebrow="Before you go" title="Trip Info" x={0.5} y={78} />
+
+    <div class="wrap guide">
+      <nav class="guide__nav" aria-label="Trip Info sections" data-hold>
+        <ol>
+          {groups.map((g, i) => (
+            <li><a class="label" href={`#${g.id}`} aria-current={i === 0 ? 'true' : undefined}>{g.label}</a></li>
+          ))}
+        </ol>
+      </nav>
+      <div class="guide__groups">
+        {groups.map((g) => (
+          <section class="group" id={g.id} aria-labelledby={`g-${g.id}`}>
+            <h2 class="group__label label" id={`g-${g.id}`}><span data-rise>{g.label}</span></h2>
+            {g.id === 'getting-here' && <div class="group__map"><InfoMap /></div>}
+            <InfoRows variant="page" rows={g.rows} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  // Rail marker: the group crossing a line a third of the way down the screen is the current one.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.guide__nav a')];
+  if (links.length) {
+    const groups = [...document.querySelectorAll<HTMLElement>('.group')];
+    // Whenever a group crosses the line, the current one is the last group that starts above it (the first, at the top).
+    const io = new IntersectionObserver(
+      () => {
+        const line = innerHeight / 3;
+        const on = groups.filter((g) => g.getBoundingClientRect().top <= line).pop() ?? groups[0];
+        links.forEach((a) => (a.hash === '#' + on.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      },
+      { rootMargin: '-33% 0px -66%' },
+    );
+    groups.forEach((g) => io.observe(g));
+  }
+</script>
+
+<style>
+  .guide { padding-block: var(--space-5) var(--section-pad); }
+  .guide__nav { display: none; }
+  .group { scroll-margin-top: var(--header-h); }
+  .group + .group { margin-top: var(--space-8); } /* with the label strip: 72 between groups */
+  /* The group label: a 40px strip that takes its place under the header and gives way to the next one. */
+  .group__label {
+    position: sticky;
+    top: var(--header-h);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    background: rgb(7 17 28 / 0.92);
+    color: var(--accent-soft);
+  }
+  .group__map { margin-block: var(--space-5) var(--space-6); }
+  @media (max-width: 63.99em) {
+    :global(html:has(.info-page)) { scroll-padding-top: calc(var(--header-h) + 2.5rem); } /* nothing lands under the label strip */
+    .guide :global(.info details) { scroll-margin-top: calc(var(--header-h) + 2.5rem + var(--space-2)); }
+  }
+  @media (min-width: 48em) {
+    .group + .group { margin-top: var(--space-9); }
+  }
+  @media (min-width: 64em) {
+    .guide { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; padding-top: var(--space-8); }
+    .guide .guide__nav { display: block; grid-column: 1 / span 3; --hold-top: calc(var(--header-h) + var(--space-7)); }
+    .guide__nav a { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); color: var(--cream-2); text-decoration: none; transition: color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease); }
+    .guide__nav a::before { content: ''; position: absolute; left: 0; top: 50%; width: 1rem; height: 1px; background: var(--brass); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-hover) var(--ease); }
+    .guide__nav a[aria-current] { color: var(--cream); transform: translateX(1.75rem); }
+    .guide__nav a[aria-current]::before { left: -1.75rem; transform: none; }
+    .guide__nav a:hover { color: var(--cream); }
+    .guide__groups { grid-column: 5 / span 7; }
+    .group + .group { margin-top: var(--space-10); }
+    .group__label { position: static; min-height: 0; margin: 0 0 var(--space-4); padding: 0; background: none; }
+  }
+</style>

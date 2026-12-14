@@ -3,8 +3,8 @@
 // variant 'strip' (home 02): five stat cells, number + raised unit, name below, hairline above each (`line-draw`),
 //   cells `rise`. 2 columns on phones (the sixth cell is left free for `See inside →`), 5 across from tablet up.
 //   Copy is 02 §7: 60 ft Length · 20 Bunks · 11 kn Cruise · 3 well Bait tank · 2 ton Fish hold.
-// variant 'rows' (/renegade/): the spec list as hairline rows (`row`), name left, value right. Copy is 01's list;
-//   Galley and A/C have no value (the copy gives none, and "Yes" would be a new word).
+// variant 'rows' (/renegade/): the spec list as hairline rows (`row`), name left, value right. Copy is 01's list.
+//   Galley and A/C have no figure, so they are not rows: /renegade/ sets them with the amenity words (task 9).
 // Count-up only on 60, 20 and 11 (O13): `data-count` is on those and nowhere else. The final numbers are in the
 // HTML, so no script means no change; motion.ts counts them once when they come into view.
 // Prop: variant = 'strip' | 'rows' (default 'strip').
@@ -32,10 +32,8 @@ const ROWS: { name: string; n?: string; rest?: string; count?: boolean }[] = [
   { name: 'Cruise', n: '11', rest: ' kn', count: true },
   { name: 'Fish hold', n: '2', rest: '-ton refrigerated' },
   { name: 'Bait tank', n: '3', rest: ' wells' },
-  { name: 'Galley' },
   { name: 'Heads', n: '2' },
   { name: 'Shower', n: '1' },
-  { name: 'A/C' },
 ];
 ---
 {variant === 'strip' ? (

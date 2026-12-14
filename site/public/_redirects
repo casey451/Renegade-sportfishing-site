@@ -1,0 +1,3 @@
+# Cloudflare Workers static assets read this file from dist/ (01 sitemap: the vessel page's old name).
+/boat /renegade/ 301
+/boat/ /renegade/ 301

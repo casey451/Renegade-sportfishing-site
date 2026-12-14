@@ -36,7 +36,9 @@ try {
     const rel = '/' + relative(dist, file).split(sep).join('/');
     const url = base + rel.replace(/index\.html$/, '');
     for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['desktop', { width: 1280, height: 800 }]]) {
-      const ctx = await browser.newContext({ viewport });
+      // Reduced motion: every reveal is at its final state, so axe judges the contrast of ALL the text (not only what is
+      // above the fold) and never catches an element half-way through its fade (an intermittent failure otherwise).
+      const ctx = await browser.newContext({ viewport, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       await page.goto(url, { waitUntil: 'load' });
       const { violations: v } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();

@@ -4,6 +4,7 @@ import '../styles/base.css';
 import { transform } from 'esbuild';
 import bootSource from '../scripts/boot.js?raw';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
+import { BAND_PORTRAIT, SEA, seaSet } from '../data/photos';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -12,15 +13,21 @@ interface Props {
   description: string;
   /** The page opens with the home hero: boot.js then also preloads the hero still for the current scene. */
   hero?: boolean;
+  /** The page opens with the scenic band (every inner page): boot.js preloads the sea plate for the current scene. */
+  band?: boolean;
   /** Keep the page out of search results (test pages). */
   noindex?: boolean;
   /** The shared footer (every page). Only the 404 turns it off: it ends on one label line instead (O19). */
   footer?: boolean;
 }
-const { title, description, hero = false, noindex = false, footer = true } = Astro.props;
+const { title, description, hero = false, band = false, noindex = false, footer = true } = Astro.props;
 
 // boot.js runs inline before first paint (04 §3). Its CSP hash is added to dist/_headers by integrations/csp-hash.mjs.
-const preload = hero ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes] : 0;
+const preload = hero
+  ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes]
+  : band
+    ? [BAND_PORTRAIT, seaSet('p', 'avif'), SEA.p.sizes, seaSet('l', 'avif'), SEA.l.sizes]
+    : 0;
 const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload)), { minify: true })).code.trim();
 ---
 <!doctype html>
