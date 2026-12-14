@@ -105,6 +105,7 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 - ☐ The **logo file** from whoever designed it. Ask for the **vector** version: a file ending in **.ai, .eps, .svg or .pdf**
 - ☐ The date the name officially changes to Renegade
 - ☐ The date the boat will have its new Renegade paint and lettering, so we can take new photos (at the dock from behind, side-on, bow up close, underway, deck, rail, wheelhouse, galley, bunks, heads, bait tank, fish hold, a good catch)
+- ☐ **The main website picture** (after the new paint, most important photo of all). Taken from another boat or the dock, low down near the water, from the front corner of the boat (bow toward the left, about halfway between straight-on and side-on), the whole boat in the frame from bow to stern, nobody on deck. Best on a bright overcast day with calm water. Take one wide (landscape) and one more from the front (portrait, for phones). Original files, not screenshots.
 - ☐ Captain and crew names, and a photo of each, if you'd like them on the site
 - ☐ Year the boat was built, and the year of its last big refit (optional)
 
