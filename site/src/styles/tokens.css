@@ -142,11 +142,23 @@ html { font-size: clamp(100%, 1.1111vw, 133.34%); }
     --cols: 12;
     --header-h: 4.5rem;
     --row-h: 4.75rem;
-    --fs-hero: min(clamp(4.5rem, 1.42rem + 4.81vw, 5.75rem), 9.6svh); /* 72 at 1024 → 92 at 1440 */
+    --fs-hero: min(clamp(4.5rem, 1.42rem + 4.81vw, 5.75rem), 9.6svh, 6.6vw); /* 68 at 1024 → 92 at 1440; 6.6vw keeps the line clear of the bow near 4:3 */
   }
 }
 
-/* Scene themes: tint and accent only; layout never moves (02 §3) */
+/* Scene themes: tint and accent only; layout never moves (02 §3).
+   `data-scene` is set on <html> before first paint (src/scripts/boot.js) and kept current by scene.ts.
+   Any element may also carry its own `data-scene` (the hero's weather tint does) to hold one scene's colours.
+   When the scene changes after paint, the accent cross-fades over 600 ms: --accent-soft is registered as a
+   colour so it can transition, and it only colours small text. Large surfaces never transition a colour;
+   they cross-fade a layer's opacity instead (08 §6 rule 1). */
+@property --accent-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c6a15b;
+}
+html { transition: --accent-soft var(--dur-theme) linear; }
+
 [data-scene='dawn']     { --tint: rgba(42, 30, 46, 0.35);   --accent-soft: #e9b98a; }
 [data-scene='day']      { --tint: rgba(12, 29, 46, 0.25);   --accent-soft: #c6a15b; }
 [data-scene='dusk']     { --tint: rgba(43, 22, 12, 0.35);   --accent-soft: #e8a54b; }

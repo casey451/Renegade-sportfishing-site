@@ -1,0 +1,93 @@
+---
+// Home hero (05 task 3). Markup and first paint only; behaviour is in src/scripts/hero.ts and scene.ts.
+// Load order (04 §3): 1. boot.js in <head> picks the time of day and preloads that still. 2. This markup
+// paints: scene-coloured gradient, then the still (the LCP element, never faded in). 3. hero.ts adds
+// weather, readout, video and gulls after first paint, each only where allowed.
+// Copy is 02 §7, word for word. The pages pass nothing in: there is one hero.
+import '../styles/ui.css';
+import '../styles/hero.css';
+import '../styles/motion.css';
+import { transform } from 'esbuild';
+import stillSource from '../scripts/still.js?raw';
+import placeholders from '../data/hero-placeholders.json';
+import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
+import { BOOK_HREF, PROMO, SCHEDULE_HREF, SHOW_SAMPLE_PRICES } from '../data/site';
+
+const still = (await transform(stillSource, { minify: true })).code.trim();
+const { p, l } = STILLS;
+const day = (set: string) => set.replaceAll('{t}', 'day');
+
+// Gradient stand-ins for the "blur placeholder": six stops sampled from each still, about 1 KB for all eight.
+const ph = Object.entries(placeholders as Record<string, Record<'p' | 'l', [number, string][]>>)
+  .map(([time, plates]) => {
+    const g = (stops: [number, string][]) => `linear-gradient(${stops.map(([at, c]) => `${c} ${at}%`).join(',')})`;
+    const sel = time === 'day' ? ':root' : `[data-time=${time}]`;
+    return `${sel}{--hero-ph-p:${g(plates.p)};--hero-ph-l:${g(plates.l)}}`;
+  })
+  .sort((a) => (a.startsWith(':root') ? -1 : 1))
+  .join('');
+
+const promoLive = Date.now() < Date.parse(PROMO.ends); // build-time check; still.js checks again on every visit
+const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_SAMPLE_PRICES ? [{ text: PROMO.price, sample: true }] : [])];
+---
+<style is:inline set:html={ph}></style>
+<section class="hero" data-hero data-budget="hero">
+  <div class="hero__media" data-hero-media data-pull>
+    <picture>
+      <source type="image/avif" media={PORTRAIT} data-srcset={stillSet('p', 'avif')} sizes={p.sizes} width={p.w} height={p.h} />
+      <source type="image/webp" media={PORTRAIT} data-srcset={stillSet('p', 'webp')} sizes={p.sizes} width={p.w} height={p.h} />
+      <source type="image/avif" data-srcset={stillSet('l', 'avif')} sizes={l.sizes} />
+      <img class="hero__fill" data-srcset={stillSet('l', 'webp')} sizes={l.sizes} width={l.w} height={l.h} alt="" fetchpriority="high" decoding="async" />
+    </picture>
+    <noscript>
+      <picture>
+        <source type="image/avif" media={PORTRAIT} srcset={day(stillSet('p', 'avif'))} sizes={p.sizes} />
+        <source type="image/avif" srcset={day(stillSet('l', 'avif'))} sizes={l.sizes} />
+        <img class="hero__fill" srcset={day(stillSet('l', 'webp'))} sizes={l.sizes} width={l.w} height={l.h} alt="" />
+      </picture>
+    </noscript>
+  </div>
+  <div class="hero__tint" data-hero-tint></div>
+  <div class="hero__veil" data-veil></div>
+  <div class="hero__scrim"></div>
+
+  <div class="hero__ui">
+    {promoLive && (
+      <a class="chip label hero__chip--stack arrive" href={PROMO.href} data-ends={PROMO.ends} data-fold hidden>
+        {chip.map((part, i) => <>{i > 0 && <span class="chip__dot" aria-hidden="true">·</span>}<span data-sample={part.sample || undefined}>{part.text}</span></>)}
+      </a>
+    )}
+    <div class="hero__copy">
+      <p class="hero__eyebrow label arrive">Sportfishing · H&amp;M Landing</p>
+      <h1 class="hero__h1" data-fold>
+        <span class="hero__line arrive-line"><span>Offshore from</span></span>
+        <span class="hero__line arrive-line" style="--i:1"><span>San Diego.</span></span>
+      </h1>
+      <div class="hero__actions">
+        <a class="book book--lg" href={BOOK_HREF} data-book data-fold>Book a Trip</a>
+        <a class="quiet" href={SCHEDULE_HREF}>Full Schedule <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
+      </div>
+    </div>
+    <div class="hero__band">
+      <button class="round hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause video" hidden>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" /></svg>
+        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
+      </button>
+      <p class="hero__readout label arrive" data-hero-readout data-budget-ignore hidden>
+        <span data-r="sunrise">Sunrise <b></b></span>
+        <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>
+        <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
+      </p>
+      {promoLive && (
+        <a class="chip label hero__chip--band arrive" style="--i:1" href={PROMO.href} data-ends={PROMO.ends} hidden>
+          {chip.map((part, i) => <>{i > 0 && <span class="chip__dot" aria-hidden="true">·</span>}<span data-sample={part.sample || undefined}>{part.text}</span></>)}
+        </a>
+      )}
+    </div>
+  </div>
+  <script is:inline set:html={still}></script>
+</section>
+
+<script>
+  import '../scripts/hero.ts';
+</script>

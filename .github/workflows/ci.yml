@@ -24,6 +24,8 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Scene maths (04 §4)
+        run: npm run test:scene
       - name: Word budget (02 §8)
         run: npm run test:words
       - name: axe (WCAG 2.2 AA + best practices)

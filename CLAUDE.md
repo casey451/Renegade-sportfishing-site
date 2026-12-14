@@ -23,6 +23,7 @@ All run from `site/` (Astro 7.5.1, Node 22.23.4 or newer). Install once with `np
 - `npm run dev`: local dev server.
 - `npm run build`: static build into `site/dist/`.
 - `npm run preview`: serve the built site.
-- `npm test`: word budget, then axe, then Lighthouse CI against `dist/` (build first). Needs Chrome; set `CHROME_PATH` if it is not at the default location. Run singly with `npm run test:words`, `npm run test:axe`, `npm run test:lhci`.
+- `npm test`: scene maths, word budget, then axe, then Lighthouse CI against `dist/` (build first). Needs Chrome; set `CHROME_PATH` if it is not at the default location. Run singly with `npm run test:scene`, `npm run test:words`, `npm run test:axe`, `npm run test:lhci`.
 - `npm run deploy`: builds, then `wrangler deploy` to Cloudflare. **Do not run without Casey's yes for that step** (Cloudflare account).
-CI (`.github/workflows/ci.yml`) runs install, build and all three tests on every push and PR. Mark sections for the word budget with `data-budget`, `data-fold` and `data-budget-ignore` (see the header of `site/scripts/word-budget.mjs`).
+- `python3 scripts/stand-in/make_hero_stills.py`: rebuilds the stand-in hero stills in `public/hero/` from the approved rendering (needs numpy, opencv-python, Pillow). Not part of the build; real stills replace these files.
+CI (`.github/workflows/ci.yml`) runs install, build and all four tests on every push and PR. Mark sections for the word budget with `data-budget`, `data-fold` and `data-budget-ignore` (see the header of `site/scripts/word-budget.mjs`).

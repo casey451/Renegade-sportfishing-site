@@ -1,0 +1,172 @@
+/* Home hero (DESIGN-DECISIONS §2.3). Two compositions, chosen by orientation and nothing else:
+   portrait  = 9:16 plate, bottom-anchored stack (phones, tablets held upright)
+   landscape = 16:9 plate, copy at the left, band along the bottom (desktop, tablets and phones on their side)
+   The same query picks the plate in Hero.astro and the clip in hero.ts (PORTRAIT in src/data/scenes.ts).
+   Layout is against the viewport and the gutter, never the centred page column, so text cannot drift onto the boat. */
+
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 35rem;
+  overflow: clip;
+  isolation: isolate;
+  color: var(--cream);
+  background: var(--hero-ph-p, var(--navy)); /* scene-coloured gradient behind the still while it loads */
+  --hero-pos: 50% 80%; /* phones fit by height, so only tablets feel the 80%: it lifts the boat clear of the stack */
+  --pull-origin: 50% 46%;
+}
+
+/* Media: still, then video, then gull, all in one wrapper so `pull-back` moves them as one layer. */
+.hero__media { position: absolute; inset: 0; }
+.hero__fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-pos);
+}
+.hero__video {
+  opacity: 0;
+  transition: opacity var(--dur-video) linear;
+}
+.hero__video.is-on { opacity: 1; }
+.hero__gull {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero__gull svg { width: 100%; height: auto; overflow: visible; }
+
+/* Over the media, under the text: weather tint, scroll veil, scrim. Each is one flat layer. */
+.hero__tint, .hero__veil, .hero__scrim { position: absolute; inset: 0; pointer-events: none; }
+.hero__tint {
+  background: var(--tint); /* carries its own data-scene, so it cross-fades by opacity alone */
+  opacity: 0;
+  transition: opacity var(--dur-theme) linear;
+}
+.hero__tint.is-on { opacity: 1; }
+.hero__veil { background: var(--ink); opacity: 0; }
+.hero__scrim {
+  background:
+    linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
+    linear-gradient(rgb(7 17 28 / 0) 45%, rgb(7 17 28 / 0.36) 66%, rgb(7 17 28 / 0.7));
+}
+
+/* UI */
+.hero__ui {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--hero-gap);
+  padding: var(--header-h) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom));
+  --hero-gap: var(--space-5);
+}
+.hero__copy { display: flex; flex-direction: column; gap: var(--hero-gap); }
+.hero__h1 { font-size: var(--fs-hero); line-height: 0.98; }
+.hero__line {
+  display: block;
+  overflow: hidden; /* the line box `arrive` rises out of; padded so no ascender or descender is cut */
+  padding: 0.14em 0.06em 0.2em;
+  margin: -0.14em -0.06em -0.2em;
+}
+.hero__line > span { display: block; }
+.hero__actions { display: flex; align-items: center; gap: var(--space-6); }
+.hero__actions .book { flex: 1; }
+.hero__eyebrow, .hero__actions .quiet, .hero__chip--band { display: none; }
+.hero__chip--stack { align-self: flex-start; }
+.hero__band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap); /* reserved even when empty, so a late readout never moves the stack */
+  margin-top: calc(var(--space-4) - var(--hero-gap));
+}
+.hero__readout { color: rgb(243 235 221 / 0.86); letter-spacing: 0.12em; white-space: nowrap; }
+.hero__readout b { font-weight: inherit; }
+.hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; }
+.hero__readout .hero__wide { display: none; }
+.hero__pause svg + svg, .hero__pause[data-state='paused'] svg { display: none; }
+.hero__pause[data-state='paused'] svg + svg { display: block; }
+
+/* Tablet upright: same stack, narrower, button at its own width */
+@media (min-width: 48em) {
+  .hero__copy { max-width: 30rem; }
+  .hero__actions .book { flex: none; width: 20rem; }
+  .hero { --pull-origin: 50% 39%; }
+}
+
+/* Short phones (375×667 and the like): tighter gaps, readout text gives way, the pause button stays */
+@media (orientation: portrait) and (max-height: 43.74em) {
+  .hero__ui { --hero-gap: var(--space-3); }
+  .hero__readout { display: none; }
+  /* near 9:16 the plate has no slack and the boat would sit in the stack: draw it a tenth larger, anchored lower-centre, which lifts it clear */
+  .hero__fill { top: -10%; height: 110%; }
+}
+
+/* Landscape composition */
+@media (orientation: landscape) {
+  .hero {
+    background: var(--hero-ph-l, var(--navy));
+    --hero-pos: 63% 40%;
+    --pull-origin: 63% 40%;
+  }
+  .hero__scrim {
+    background:
+      linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
+      radial-gradient(75% 85% at 0% 100%, rgb(7 17 28 / 0.55), rgb(7 17 28 / 0.3) 50%, rgb(7 17 28 / 0) 100%),
+      linear-gradient(rgb(7 17 28 / 0) 68%, rgb(7 17 28 / 0.5));
+  }
+  .hero__ui { display: block; padding: 0; }
+  .hero__copy {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 18%;
+    max-width: none;
+    gap: 0;
+  }
+  .hero__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin-bottom: var(--space-5);
+    color: var(--accent-soft);
+  }
+  .hero__eyebrow::before { content: ''; width: 2.75rem; height: 1px; background: currentColor; opacity: 0.8; }
+  .hero__actions { margin-top: 2.5rem; }
+  .hero__actions .book { flex: none; width: auto; }
+  .hero__actions .quiet { display: inline-flex; }
+  .hero__chip--stack { display: none; }
+  .hero__chip--band { display: inline-flex; margin-left: auto; }
+  .hero__band {
+    position: absolute;
+    inset: 86% var(--gutter) 0;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    gap: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+  .hero__readout { display: block; letter-spacing: 0.18em; }
+  .hero__readout .hero__wide { display: inline; }
+  .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { margin: 0 1.1em; }
+}
+/* Near 4:3 (a tablet on its side) the bow comes closer: the eyebrow loses its dash to stay clear of it */
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  .hero__eyebrow::before { display: none; }
+}
+/* Landscape and short (laptops at 1366×768 are fine; this is under 700px): the eyebrow gives way */
+@media (orientation: landscape) and (max-height: 43.74em) {
+  .hero__eyebrow { display: none; }
+}
+/* A phone on its side: phone-sized button row, smaller gaps, band kept clear of the home indicator */
+@media (orientation: landscape) and (max-height: 31.24em) {
+  .hero { min-height: 20rem; }
+  .hero__copy { bottom: 21%; }
+  .hero__actions { margin-top: var(--space-4); }
+  .hero__band { inset-block-start: 82%; }
+  .hero__readout { display: none; }
+}

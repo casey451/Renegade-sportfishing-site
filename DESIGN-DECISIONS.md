@@ -422,6 +422,28 @@ In §2.3. Links: label style, `--cream-2`, hover cream with a drawn underline.
 | O21 | Italic serif is also used for *Your group. Your date.* | "Reserved for the two slogans and prices" (02 §4) | The approved rendering sets it in italic and it is right there |
 | O22 | /info/ index on desktop has no visible "On this page" heading; on phones the group label itself sticks | A small sticky "On this page" list (08 §1) | The heading would add words; the sticky label does the job with none |
 
+### Hero build decisions (Dec 14, 05 task 3; Fable)
+
+Made while building `Hero.astro`, `hero.ts` and `scene.ts`. They amend §2.3, §4.1 and 04 §3–§4 where they differ.
+
+| # | Decision | Was | Why |
+|---|---|---|---|
+| O23 | The hero's two compositions switch on **orientation**, nothing else: portrait = 9:16 plate and the bottom stack; landscape = 16:9 plate, copy left, band below. One query (`PORTRAIT` in `src/data/scenes.ts`) drives the CSS, the `<picture>` and the clip variant. All portrait screens use `object-position: 50% 80%` (phones fit by height, so only tablets feel it) | Phone / tablet / desktop columns by width (§2.3) | §2.3 already sends a phone on its side to the desktop composition; width alone can't say which plate fits. One rule, no mismatched plate and layout |
+| O24 | Desktop `--fs-hero` is also capped at `6.6vw`: 68 px at 1024, unchanged from about 1280 up | 72 px at 1024 | At 1024×768 the 16:9 plate is cropped hard and "Offshore from" at 72 px touched the bow |
+| O25 | Near 4:3 landscape the eyebrow drops its dash; on portrait screens under 700 px tall the plate is drawn 10% larger and lifted, so the boat clears the stack | Not covered | Measured at 1024×768 and 375×667 |
+| O26 | The still for the current time of day is **chosen before paint, not swapped**: an inline script in `<head>` works out the scene and preloads that one still; a second inline script at the end of the hero points the `<img>` at it. The `<img>` has no `src` in the HTML; a `<noscript>` copy shows the day still. Both scripts are allowed by CSP hash (`integrations/csp-hash.mjs`), never `unsafe-inline` | Build a neutral day still into the HTML and swap `src` before paint (04 §3 step 1); "scripts are never inlined" (phase 3) | A day still in the HTML is downloaded by the browser's preload scanner whatever the script then does, so every dawn, dusk and night visit would pay for two stills. This way every scene costs one download, started at the same moment as the fonts |
+| O27 | The placeholder behind the still is a six-stop CSS gradient per scene, sampled from that still | Inline base64 blur (04 §3 step 2) | Sea and sky are a gradient already; eight of them cost about 1 KB and need no decode |
+| O28 | Sun position is computed in-house (`src/lib/sun.ts`, about 30 lines); no SunCalc. `scripts/test-scene.mjs` checks it against almanac times and checks the inline copy against it | SunCalc 2.x "or in-house, Fable to decide" (04 §4) | No dependency or licence to track; about 0.5 KB |
+| O29 | Theme key: clear sky → the time of day; overcast, fog, storm → that weather's theme, except an overcast night stays `night`. `<html>` carries `data-scene` (theme), `data-time`, `data-sky`; a `scene` event fires on `document` when they change | `data-scene="dusk-clear"` (04 §4) against seven single-word themes (02 §3) | The two packet files disagreed; tokens.css already switches on the single words |
+| O30 | Weather the picture doesn't show (say, overcast over a clear still) is told by a flat `--tint` layer over the media, cross-faded by opacity. Only `--accent-soft` transitions as a colour (registered with `@property`; it only colours small text) | "Theme cross-fade via custom properties" for everything | Keeps 08 §6 rule 1: no large surface ever animates a colour |
+| O31 | Gull shadows fly only while a clip is playing (sunny daytime, no reduced motion), and the pause button stops them with the video. The pause/play button exists only when the scene has a clip | Gulls in sunny daytime scenes (§4.1); pause button always | A shadow gliding over a frozen wake breaks the picture; a pause button with nothing to pause is a control that does nothing |
+| O32 | The readout shows Sunrise (San Diego time), Water and Swell, and only when the conditions feed returned water or swell. No sunset | "Sunrise or sunset" (04 §4) | "Sunset" is not in the copy (02 §7) |
+| O33 | Stand-in plate framing, to be matched by the real stills and clips: landscape, boat at x 45–90%, name at 54–65% x and 42% y; portrait, boat at x 11.5–88.5%, name at 46% y | video-spec §6 zones | Same zones, tightened to what was measured: the rendering's boat size at 1440×900, and room for the 1.04 `pull-back` scale on phones |
+
+Two findings for later tasks:
+- **Chrome does not count a full-viewport image as the LCP element.** It reports the headline instead (about 0.8 s in Lighthouse). §7's "the hero still is the LCP element" can't be met as written on any site with a full-bleed hero, so the still is timed separately: on throttled 4G with a 4× slower CPU it has fully arrived at about 1.1 s, in every scene.
+- **Keep `animation-timeline` in its own rule, on a different selector from `animation`.** The CSS minifier otherwise folds it into the shorthand and browsers drop the whole declaration (`motion.css` has the pattern).
+
 ### Flags: packet rules I think are wrong or stale
 
 | # | Rule | Problem | What I did |

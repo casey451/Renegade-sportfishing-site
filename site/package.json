@@ -3,12 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.23.4" },
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "npm run test:words && npm run test:axe && npm run test:lhci",
+    "test": "npm run test:scene && npm run test:words && npm run test:axe && npm run test:lhci",
+    "test:scene": "node scripts/test-scene.mjs",
     "test:words": "node scripts/word-budget.mjs",
     "test:axe": "node scripts/axe.mjs",
     "test:lhci": "lhci autorun --config=lighthouserc.json",
@@ -20,6 +23,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@lhci/cli": "0.17.0",
+    "esbuild": "0.28.2",
     "playwright-core": "1.66.0",
     "wrangler": "4.173.1"
   }

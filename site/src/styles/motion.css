@@ -1,0 +1,52 @@
+/* Motion (DESIGN-DECISIONS §4.1). Everything that moves is declared here, inside
+   `prefers-reduced-motion: no-preference`; scroll-driven effects also sit inside `@supports`.
+   Only transform and opacity animate (08 §6). The scroll-motion task (05 task 4b) adds the rest of the kit
+   (rise, line-draw, span, settle, drift, depth, tide-line, ...) to this file.
+
+   Hooks already here, for the hero and for every scenic band:
+     [data-pull]     media wrapper: `pull-back`. Set --pull-origin (the name zone) and, for a band, --pull-range (its height).
+     [data-veil]     ink layer over the media and under the text: `veil`, same range.
+     .arrive-line    a clipped line box whose inner <span> rises on load; --i staggers lines by 90 ms.
+     .arrive         fades up on load, after the lines; --i staggers by 90 ms. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* arrive: above-the-fold text, once, on load. Pure CSS, so it needs no script and is done by 1.3 s.
+     The still, the header and the Book button never use it: they are simply there at first paint. */
+  .arrive-line > span {
+    animation: arrive-line var(--dur-mask) var(--ease) calc(80ms + var(--i, 0) * 90ms) backwards;
+  }
+  .arrive {
+    animation: arrive 600ms var(--ease) calc(350ms + var(--i, 0) * 90ms) backwards;
+  }
+  @keyframes arrive-line {
+    from { transform: translateY(115%); }
+  }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(0.75rem); }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    /* pull-back: as the hero leaves, the camera eases back from the name and the picture lags the page by a tenth.
+       The text is not touched (O7). */
+    [data-pull] {
+      transform-origin: var(--pull-origin, 50% 40%);
+      will-change: transform;
+      animation: pull-back linear both;
+    }
+    [data-veil] { animation: veil linear both; }
+    /* The timeline is set in its own rule, on a different selector, on purpose: the CSS minifier folds
+       `animation-timeline` into the `animation` shorthand when they share a rule, and browsers then drop the
+       whole declaration. Keep every scroll timeline in a rule like this one. */
+    :is([data-pull], [data-veil]):not([hidden]) {
+      animation-timeline: scroll(root);
+      animation-range: 0 var(--pull-range, 100svh);
+    }
+    @keyframes pull-back {
+      from { transform: scale(1.04); }
+      to { transform: translateY(10svh) scale(1); }
+    }
+    @keyframes veil {
+      to { opacity: 0.45; }
+    }
+  }
+}

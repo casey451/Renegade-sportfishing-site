@@ -1,18 +1,28 @@
 ---
 import '../styles/tokens.css';
 import '../styles/base.css';
+import { transform } from 'esbuild';
+import bootSource from '../scripts/boot.js?raw';
+import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
 
 interface Props {
   title: string;
   description: string;
+  /** The page opens with the home hero: boot.js then also preloads the hero still for the current scene. */
+  hero?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description, hero = false } = Astro.props;
+
+// boot.js runs inline before first paint (04 §3). Its CSP hash is added to dist/_headers by integrations/csp-hash.mjs.
+const preload = hero ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes] : 0;
+const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload)), { minify: true })).code.trim();
 ---
 <!doctype html>
-<html lang="en" data-scene="day">
+<html lang="en" data-scene="day" data-time="day">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline set:html={boot}></script>
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
