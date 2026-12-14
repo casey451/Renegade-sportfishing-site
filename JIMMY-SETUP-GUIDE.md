@@ -1,8 +1,10 @@
 # Renegade website: setup guide for Jimmy
 
-**First draft, Dec 14, 2026.** Claude Code updates this guide during the build as each account comes up.
+**Version 2, Dec 14, 2026.** Claude Code updates this guide during the build as each account comes up.
 
 This guide covers the accounts the new website needs and what to send Casey so he can finish the site. Most steps take 5 to 15 minutes. You can do them on a computer or a phone, but a computer is easier.
+
+It comes with **Renegade-website-renderings.pdf**, pictures of how the site will look. Have a look and tell Casey if anything feels wrong for the boat.
 
 ## Three rules
 
@@ -25,6 +27,8 @@ You already have **renegadesportfishingsd.com** at GoDaddy. It stays there. You 
 5. If you can't find Delegate Access, tell Casey. He can walk you through changing one setting (the "nameservers") on a call instead.
 
 - ☐ Send Casey: "Done, you're invited" (or tell him the domain is in someone else's GoDaddy account, and whose).
+- ☐ Send Casey: the date the address renews (shown in **My Products**).
+- ☐ Tell Casey if anyone already gets email at an **@renegadesportfishingsd.com** address. If so, it keeps working; he just needs to know.
 
 ## Account 2: Cloudflare (where the website lives)
 
@@ -47,6 +51,7 @@ FareHarbor is where customers book and pay, and where you add trip dates and cha
 3. FareHarbor will call you. Casey has a list of questions to ask on that call (fees, deposits, private charters, using the phone app). Do the call with Casey if you can.
 4. Once your account is set up, ask FareHarbor support to **add Casey as a user with full access**. That's often easier than finding the setting yourself.
 5. Ask FareHarbor for your **"shortname"**. It's a single word they use for your company, like *renegadesportfishing*.
+6. FareHarbor pays your bookings into your bank account. **Enter the bank details yourself** inside FareHarbor. Never send them to Casey.
 
 - ☐ Send Casey: your FareHarbor **shortname**, and "you're added as a user."
 
@@ -58,7 +63,7 @@ The website's Email button and booking emails need an address like **info@renega
 - **Option B (paid monthly):** a real Gmail inbox for the business through **Google Workspace**. You can send and reply as info@…. You sign up and pay; Casey adds the settings.
 - **Option C (paid monthly):** the same idea with **Microsoft 365** (Outlook).
 
-Casey's suggestion is Option A to start. You can move to B later.
+Casey's suggestion is Option A to start. You can move to B later. If you already have email on this address (see Account 1), keep it and skip this.
 
 - ☐ Send Casey: which option, and for Option A, the inbox the mail should go to.
 
@@ -94,36 +99,45 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 - ☐ Business phone number customers should call
 - ☐ Business email (from account 4)
 - ☐ Instagram name, and whether it changes to Renegade
+- ☐ Should the site name you as owner (for example "Jimmy Wilkie, owner"), or leave names off?
 
 ### Pictures and logo
 - ☐ The **original** full-size boat photos (from your camera or phone's original files, not screenshots)
 - ☐ The **logo file** from whoever designed it. Ask for the **vector** version: a file ending in **.ai, .eps, .svg or .pdf**
-- ☐ The date the boat will have its new Renegade paint and lettering, so we can take new photos
-- ☐ Captain and crew names, if you'd like them on the site
+- ☐ The date the name officially changes to Renegade
+- ☐ The date the boat will have its new Renegade paint and lettering, so we can take new photos (dock, underway, deck, galley, bunks, heads, bait tank, a good catch)
+- ☐ Captain and crew names, and a photo of each, if you'd like them on the site
+- ☐ Year the boat was built, and the year of its last big refit (optional)
 
 ### Trips and prices
 - ☐ Open-party ticket price for each trip length (half day, 3/4 day, full day, overnight, 1.5 day, 2 day, 2.5 day)
 - ☐ Leaving and return times for each trip length
+- ☐ Most anglers you'll take on each open-party trip length (we've guessed 30 for half and 3/4 day, 25 for full day, 20 for overnight and longer)
+- ☐ A lower kids' price on any trip? If yes, which trips, which ages and how much
 - ☐ Is the private charter price sheet you sent the final price? Same price all year?
 - ☐ Charter deposit (for example half up front) and when the rest is due
+- ☐ Charter cancellation rules, and any galley minimum on charters
 - ☐ Which year the May $199 overnight special runs, and whether it's every overnight in May
-- ☐ Meal plans: what's included and the price
+- ☐ Meal plans: what's included, the price, and which trip lengths require one
 - ☐ Rod rental price; Mexican fishing permit and tourist card (FMM) sold by you or by H&M, and included in the ticket or extra
-- ☐ Will you keep the 3.5% card fee? (California law says the price customers see must include required fees, so this changes how prices show.)
+- ☐ Will you keep the 3.5% card fee? Any fuel surcharge? (California law says the price customers see must include required fees, so this changes how prices show.)
 
 ### Trip Info answers (short answers are fine)
 - ☐ Cancellations: how far ahead people can cancel for a refund, for day trips and for longer trips
-- ☐ Weather: if a trip is cut short or called off, is it a rain check, a refund, or a new date?
+- ☐ Weather or a boat problem: if a trip is cut short or called off, is it a rain check, a refund, or a new date?
+- ☐ Slow fishing: OK to say "no refunds for slow fishing"?
 - ☐ Wait list: when a spot opens, how does the next person hear (call, text, email)?
 - ☐ Check-in: how early before leaving, for day trips and for longer trips, and where
-- ☐ Overnights: is bedding on board, or should anglers bring a sleeping bag and pillow?
+- ☐ Overnights: your amenities sheet says bedding, pillows and towels are on board for every trip. Still right?
+- ☐ Mexico trips: does everyone aboard need a Mexican fishing permit, or only people fishing? (Worth checking with H&M.) Is it in the ticket price?
 - ☐ Coolers, glass and outside alcohol: allowed or not?
 - ☐ Beer and wine: sold on board?
-- ☐ Galley: what's served, and cash or card?
+- ☐ Galley: what's served, cash or card, and what meals look like on overnights and longer
+- ☐ Tackle: anything sold on board?
 - ☐ Live bait: included?
 - ☐ Kids: youngest age allowed (with an adult)
 - ☐ Jackpot: do you run one, and how does it work?
-- ☐ Fish cleaning: filleting on board, and the price
+- ☐ Fish cleaning: filleting on board, and the price; which processor at the landing you send people to
 - ☐ Gift cards: sell them at launch, or later?
 - ☐ Suggested tip for the crew, if you want one mentioned
 - ☐ Seasickness: any tip you want on the site
@@ -131,6 +145,7 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 
 ### H&M Landing
 - ☐ Will H&M keep selling Renegade seats? Who at H&M should get the "booked on our website" update?
+- ☐ After the rename, ask H&M to change "Daiwa Pacific" to Renegade on their site and link to renegadesportfishingsd.com.
 
 ### Accounts (from the sections above)
 - ☐ GoDaddy: Casey invited
@@ -139,5 +154,10 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 - ☐ Email: option picked
 - ☐ Google Business Profile: Casey added
 - ☐ Video tool: Casey invited (only if you're paying)
+
+### Later (Casey will ask when it's time)
+- ☐ Watch the test videos for the top of the site and say if anything looks wrong for the boat or the water
+- ☐ A short call where Casey shows you how to add a trip date and change a price in FareHarbor
+- ☐ One test booking before launch
 
 **Don't have an answer yet?** Send what you have. The site can launch with a few rows left out and add them later.
