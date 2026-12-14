@@ -1,0 +1,41 @@
+---
+// Full-screen phone and tablet menu (08 §1; DESIGN-DECISIONS §5 Menu; rendering mockup/06-menu-phone.png).
+// Lives inside the header so the header row (logo · Book · Close) stays above it and stays usable.
+// Closed it is display:none, so nothing in it can be tabbed to. Opened by motion.ts (class `is-open`),
+// or with no script by its own :target. Copy is 02 §7, word for word: the menu is a closed overlay, so its
+// words are not counted on the page (data-budget-ignore), the same way a closed <details> body is not.
+// Call appears only once the site has a phone number (07 Q7); until then Directions takes the whole row.
+import { ADDRESS, BOOK_HREF, DIRECTIONS_HREF, NAV, PHONE } from '../data/site';
+
+interface Props {
+  current: (href: string) => boolean;
+}
+const { current } = Astro.props;
+---
+<div class="menu" id="menu" data-menu data-budget-ignore>
+  <div class="menu__inner">
+    <nav aria-label="Main">
+      <ol class="menu__list">
+        {NAV.map(({ href, label }, i) => (
+          <li class="menu__item" style={`--i:${i}`}>
+            <a class="menu__link" href={href} aria-current={current(href) ? 'page' : undefined}>
+              <span class="menu__num label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="menu__name">{label}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="menu__actions" style={`--i:${NAV.length}`}>
+      <a class="book book--xl" href={BOOK_HREF} data-book>Book a Trip</a>
+      <div class="menu__pair">
+        {PHONE && <a class="outline label" href={`tel:${PHONE.tel}`}>Call</a>}
+        <a class="outline label" href={DIRECTIONS_HREF}>Directions</a>
+      </div>
+    </div>
+    <div class="menu__foot" style={`--i:${NAV.length + 1}`}>
+      <p class="menu__addr label">{ADDRESS.join(' · ')}</p>
+      <p class="menu__slogan">Founded on Old Testament Values</p>
+    </div>
+  </div>
+</div>

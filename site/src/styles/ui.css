@@ -116,8 +116,27 @@
 .round:focus-visible { border-radius: 50%; }
 .round svg { width: 0.875rem; height: 0.875rem; fill: currentColor; }
 
+/* Outline button: cream hairline, not brass (menu Call and Directions; /accessibility/ phone and email). 56px. */
+.outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0 var(--space-5);
+  border: 1px solid rgb(243 235 221 / 0.3);
+  border-radius: var(--radius);
+  color: var(--cream);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease), border-color var(--dur-hover) var(--ease);
+}
+@media (hover: hover) {
+  .outline:hover { border-color: rgb(243 235 221 / 0.6); }
+}
+
 /* press: every button, row and card answers the tap at once (08 §3). Kept under reduced motion without the scale. */
-.book:active, .quiet:active, .chip:active, .round:active { opacity: 0.85; }
+.book:active, .quiet:active, .chip:active, .round:active, .outline:active { opacity: 0.85; }
 @media (prefers-reduced-motion: no-preference) {
-  .book:active, .quiet:active, .chip:active, .round:active { transform: scale(0.97); }
+  .book:active, .quiet:active, .chip:active, .round:active, .outline:active { transform: scale(0.97); }
 }

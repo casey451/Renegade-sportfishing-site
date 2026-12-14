@@ -19,3 +19,23 @@ export const PROMO = {
   ends: '2027-06-01T07:00:00Z',
   href: '/trips/#open',
 };
+
+/** Header and menu (08 §1, DESIGN-DECISIONS §5). Menu links open pages; the order is the menu's order. */
+export const NAV = [
+  { href: '/trips/', label: 'Trips' },
+  { href: '/renegade/', label: 'The Renegade' },
+  { href: '/info/', label: 'Trip Info' },
+] as const;
+
+/**
+ * Phone number: waits on Jimmy (07 Q7). While undefined, the desktop header has no phone slot (from 1280 px)
+ * and the menu shows Directions alone, full width, in place of Call · Directions.
+ */
+export const PHONE: { display: string; tel: string } | undefined = undefined;
+
+/** The landing, as the copy writes it (02 §7), and a maps link that opens Apple or Google Maps on phones. */
+export const ADDRESS = ['H&M Landing', '2803 Emerson St'] as const;
+export const DIRECTIONS_HREF = 'https://www.google.com/maps/search/?api=1&query=H%26M+Landing%2C+2803+Emerson+St%2C+San+Diego%2C+CA+92106';
+
+/** Header logo. A stand-in lifted from Jimmy's logo card (scripts/stand-in/make_logo.py) until the vector logo arrives (07 Q20). */
+export const LOGO = { avif: '/brand/logo-compact.v1.avif', webp: '/brand/logo-compact.v1.webp', w: 228, h: 108 };

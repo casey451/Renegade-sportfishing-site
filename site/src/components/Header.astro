@@ -1,0 +1,56 @@
+---
+// Site header (05 task 4; 08 §1; DESIGN-DECISIONS §5 Header and Menu, O8, O11, O18).
+// Fixed, constant height, never hidden. Phone and tablet (under 1024 px): logo · Book · Menu, with the
+// full-screen menu (MenuOverlay) inside the header, so the header row (logo · Book · Close) stays live
+// while everything else on the page is made inert. Desktop (1024 px up): logo · nav · Book Online.
+// Behaviour is in src/scripts/motion.ts (header sentinel and menu; DESIGN-DECISIONS §4.1). The tide-line's
+// scroll timeline is in motion.css. Copy is 02 §7: the header counts 7 words (budget 8); the Menu control
+// and the phone number are not counted (F3).
+import '../styles/ui.css';
+import '../styles/header.css';
+import '../styles/motion.css';
+import MenuOverlay from './MenuOverlay.astro';
+import { BOOK_HREF, LOGO, NAV, PHONE } from '../data/site';
+
+const path = Astro.url.pathname;
+const current = (href: string) => path === href || path.startsWith(href);
+---
+<div class="header-sentinel" data-header-sentinel aria-hidden="true"></div>
+<header class="site-header" data-header data-budget="header">
+  <div class="site-header__bar">
+    <a class="site-header__logo" href="/" data-budget-ignore>
+      <picture>
+        <source type="image/avif" srcset={LOGO.avif} />
+        <img src={LOGO.webp} width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing" decoding="async" />
+      </picture>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        {NAV.map(({ href, label }) => (
+          <li>
+            <a class="site-nav__link label" href={href} aria-current={current(href) ? 'page' : undefined}>
+              {label}{current(href) && <span class="site-nav__mark" aria-hidden="true"></span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {PHONE && <a class="site-header__phone label" href={`tel:${PHONE.tel}`} data-budget-ignore>{PHONE.display}</a>}
+    <a class="book book--head" href={BOOK_HREF} data-book><span>Book<span class="site-header__wide"> Online</span></span></a>
+    <button class="menu-btn label" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" data-budget-ignore>
+      <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
+      <span class="menu-btn__open">Menu</span><span class="menu-btn__close">Close</span>
+    </button>
+    <noscript>
+      <!-- Without script the menu opens as a :target and closes by leaving it; Base.astro hides the button above. -->
+      <a class="menu-btn menu-btn--open label" href="#menu"><span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>Menu</a>
+      <a class="menu-btn menu-btn--close label" href="#close"><span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>Close</a>
+    </noscript>
+  </div>
+  <span class="site-header__tide" aria-hidden="true"></span>
+  <MenuOverlay current={current} />
+</header>
+
+<script>
+  import '../scripts/motion.ts';
+</script>

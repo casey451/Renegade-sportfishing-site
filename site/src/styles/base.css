@@ -7,6 +7,7 @@ html {
   scroll-padding-top: var(--header-h); /* nothing hidden under the fixed header (WCAG 2.4.11) */
   background: var(--navy);
   color-scheme: dark;
+  scrollbar-gutter: stable; /* the menu's scroll lock (overflow: hidden) then shifts nothing (08 §1) */
 }
 
 body {

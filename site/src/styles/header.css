@@ -1,0 +1,274 @@
+/* Header and phone menu (DESIGN-DECISIONS §5; 08 §1). Layout and states only; everything that moves on its
+   own (menu fade, item rise, line draw, tide-line) is in motion.css under prefers-reduced-motion. */
+
+/* The sentinel sits 80px down the page; motion.ts watches it and sets data-solid on the header (O18). */
+.header-sentinel {
+  position: absolute;
+  top: 80px;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  color: var(--cream);
+  view-transition-name: site-header; /* holds still during page-fade (§4.1) */
+}
+/* Solid state: ink 92% and a hairline, faded by opacity (no blur, O8). Transparent at the top, where the
+   hero or scenic band carries its own top scrim. */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(7 17 28 / 0.92);
+  border-bottom: var(--hairline);
+  opacity: 0;
+  transition: opacity var(--dur-menu) linear;
+}
+.site-header[data-solid]::before { opacity: 1; }
+
+.site-header__bar {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3); /* 12px between Book and Menu */
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+}
+
+.site-header__logo {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-right: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.site-header__logo img { height: 2.25rem; width: auto; } /* 36px phone */
+
+/* Book in the header: 84 × 40 visual, 44px target. Desktop reads "Book Online": the word is in the HTML once. */
+.book--head {
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+}
+.book--head::after { content: ''; position: absolute; inset: -2px 0; }
+.site-header__wide { display: none; }
+
+/* Menu / Close: two-line icon and the word, 44px tall target (08 §1: unlabeled hamburgers get missed) */
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--tap);
+  padding-left: var(--space-2);
+  color: var(--cream);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
+}
+.menu-btn__icon { position: relative; width: 1rem; height: 0.5rem; flex: none; }
+.menu-btn__icon i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.5px;
+  background: currentColor;
+}
+.menu-btn__icon i:first-child { top: 0; }
+.menu-btn__icon i:last-child { bottom: 0; }
+.menu-btn[aria-expanded='true'] .menu-btn__open,
+.menu-btn:not([aria-expanded='true']) .menu-btn__close { display: none; }
+.menu-btn[aria-expanded='true'] .menu-btn__icon i:first-child,
+.menu-btn--close .menu-btn__icon i:first-child { transform: translateY(0.1875rem) rotate(45deg); }
+.menu-btn[aria-expanded='true'] .menu-btn__icon i:last-child,
+.menu-btn--close .menu-btn__icon i:last-child { transform: translateY(-0.1875rem) rotate(-45deg); }
+/* no-script pair: Close shows only while the menu is the :target */
+.menu-btn--close, .site-header:has(#menu:target) .menu-btn--open { display: none; }
+.site-header:has(#menu:target) .menu-btn--close { display: inline-flex; }
+
+/* Desktop nav (from 1024px, O11) */
+.site-nav { display: none; }
+.site-nav ul { display: flex; gap: 2.5rem; }
+.site-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--cream);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
+}
+/* hover: a 1px cream underline draws from the left; active page: the 2px brass nav-mark, 8px under the label */
+.site-nav__link::after, .site-nav__mark {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0.2em; /* the label's trailing tracking is not part of the word */
+  top: calc(50% + 0.6em + 0.5rem);
+  pointer-events: none;
+}
+.site-nav__link::after {
+  height: 1px;
+  background: var(--cream);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-hover) var(--ease);
+}
+.site-nav__mark {
+  height: 2px;
+  margin-top: -0.5px;
+  background: var(--brass);
+  view-transition-name: nav-mark;
+}
+@media (hover: hover) {
+  .site-nav__link:not([aria-current]):hover::after { transform: scaleX(1); }
+}
+.site-header__phone {
+  display: none;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--cream-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Tide-line: 2px brass on the lower edge, over the rule. Shown only where motion.css can drive it. */
+.site-header__tide {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  height: 2px;
+  background: var(--brass);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.menu-open .site-header__tide { visibility: hidden; }
+
+@media (min-width: 64em) {
+  .site-header__bar { gap: 0; }
+  .site-header__logo img { height: 2.75rem; } /* 44px */
+  .site-nav { display: block; margin-right: 2rem; }
+  .site-header__wide { display: inline; }
+  .book--head { padding: 0 1.75rem; }
+  .menu-btn, .menu { display: none !important; }
+}
+@media (min-width: 80em) {
+  .site-header__phone { display: inline-flex; margin-right: 2rem; }
+}
+
+/* ---------- Menu (phone and tablet) ---------- */
+
+/* Scroll lock while open: overflow on <html>; base.css keeps the scrollbar gutter, so nothing shifts. */
+.menu-open { overflow: hidden; background: var(--ink); } /* the ink also fills a classic scrollbar gutter */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 0; /* under the header row, over the page */
+  display: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(7 17 28 / 0.98);
+  color: var(--cream);
+}
+.menu.is-open, .menu:target { display: block; }
+.menu:not(.is-open):not(:target) { pointer-events: none; }
+
+.menu__inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(var(--header-h) + var(--space-8)) var(--gutter) calc(var(--space-7) + env(safe-area-inset-bottom));
+}
+
+.menu__list { position: relative; }
+.menu__list::before, .menu__item::after { /* hairlines as pseudo-elements, so they can draw */
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+.menu__list::before { top: 0; }
+.menu__item { position: relative; }
+.menu__item::after { bottom: 0; }
+
+.menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 7rem; /* 112px rows */
+  color: var(--cream);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
+}
+.menu__num { width: 2.875rem; flex: none; color: var(--accent-soft); }
+.menu__name {
+  position: relative;
+  font-family: var(--font-serif);
+  /* 60px at 390; under that it shrinks so "The Renegade" (4.73 em wide) always fits on one line */
+  font-size: min(3.75rem, calc((100vw - 2 * var(--gutter) - 2.875rem) / 4.8));
+  line-height: 1;
+  white-space: nowrap;
+}
+/* current page: a 32px brass bar under the item */
+.menu__link[aria-current] .menu__name::after {
+  content: '';
+  position: absolute;
+  left: 0.04em;
+  bottom: -0.75rem;
+  width: 2rem;
+  height: 2px;
+  background: var(--brass);
+}
+
+.menu__actions { display: grid; gap: var(--space-3); margin-top: 2.5rem; }
+.book--xl { min-height: 4rem; width: 100%; }
+.menu__pair { display: flex; gap: var(--space-3); }
+.menu__pair > * { flex: 1; }
+
+.menu__foot {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: auto;
+  padding-top: var(--space-8);
+  text-align: center;
+}
+.menu__addr { color: var(--cream-2); }
+.menu__slogan {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--accent-soft);
+}
+
+/* Tablet: 72px items, content column 30rem, left-aligned in the gutter */
+@media (min-width: 48em) {
+  .menu__inner { max-width: calc(30rem + 2 * var(--gutter)); }
+  .menu__name { font-size: 4.5rem; }
+  .menu__slogan { font-size: 1.625rem; }
+}
+/* Short screens: rows drop to 88px */
+@media (max-height: 43.74em) {
+  .menu__inner { padding-top: calc(var(--header-h) + var(--space-6)); }
+  .menu__link { min-height: 5.5rem; }
+}
+
+/* press (08 §3): opacity always, scale only with motion allowed (rows are wide: .99) */
+.menu-btn:active, .site-nav__link:active, .menu__link:active { opacity: 0.85; }
+@media (prefers-reduced-motion: no-preference) {
+  .menu-btn:active, .site-nav__link:active { transform: scale(0.97); }
+  .menu__link:active { transform: scale(0.99); }
+}
