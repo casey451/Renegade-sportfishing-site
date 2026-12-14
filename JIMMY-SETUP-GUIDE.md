@@ -42,18 +42,17 @@ Cloudflare runs the website and makes it fast. The plan Casey uses is **free**.
 
 - ☐ Send Casey: "Cloudflare done, you're invited."
 
-## Account 3: FareHarbor (bookings and payments)
+## Account 3: Booking service (bookings and payments)
 
-FareHarbor is where customers book and pay, and where you add trip dates and change prices. It's free to sign up. There's a booking fee on each online booking; Casey's question list covers who pays it.
+This is where customers book and pay, and where you add trip dates and change prices. **Don't sign up yet.** Casey is comparing three services, **FareHarbor, Checkfront and Xola**, on cost and on whether the booking pages can match the new website's look. He'll tell you which one to pick.
 
-1. Go to fareharbor.com and choose **Get started** (or **Request a demo**).
-2. Fill in the business details: **Renegade Sportfishing**, H&M Landing, San Diego, your phone and email.
-3. FareHarbor will call you. Casey has a list of questions to ask on that call (fees, deposits, private charters, using the phone app). Do the call with Casey if you can.
-4. Once your account is set up, ask FareHarbor support to **add Casey as a user with full access**. That's often easier than finding the setting yourself.
-5. Ask FareHarbor for your **"shortname"**. It's a single word they use for your company, like *renegadesportfishing*.
-6. FareHarbor pays your bookings into your bank account. **Enter the bank details yourself** inside FareHarbor. Never send them to Casey.
+1. Casey sets up a short demo call with each service. Join the calls with him if you can (about 30 minutes each).
+2. Once Casey picks one, sign up for it in the business name: **Renegade Sportfishing**, H&M Landing, San Diego, your phone and email.
+3. Add Casey as a user with full access (or ask the service's support team to do it).
+4. The service pays your bookings into your bank account. **Enter the bank details yourself** inside the service. Never send them to Casey.
 
-- ☐ Send Casey: your FareHarbor **shortname**, and "you're added as a user."
+- ☐ Join the demo calls if you can
+- ☐ After Casey picks: send Casey "you're added as a user"
 
 ## Account 4: Business email
 
@@ -150,14 +149,14 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 ### Accounts (from the sections above)
 - ☐ GoDaddy: Casey invited
 - ☐ Cloudflare: Casey invited
-- ☐ FareHarbor: Casey added, plus your shortname
+- ☐ Booking service (after Casey picks): Casey added
 - ☐ Email: option picked
 - ☐ Google Business Profile: Casey added
 - ☐ Video tool: Casey invited (only if you're paying)
 
 ### Later (Casey will ask when it's time)
 - ☐ Watch the test videos for the top of the site and say if anything looks wrong for the boat or the water
-- ☐ A short call where Casey shows you how to add a trip date and change a price in FareHarbor
+- ☐ A short call where Casey shows you how to add a trip date and change a price in the booking service
 - ☐ One test booking before launch
 
 **Don't have an answer yet?** Send what you have. The site can launch with a few rows left out and add them later.

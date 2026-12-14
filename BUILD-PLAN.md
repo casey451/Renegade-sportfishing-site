@@ -45,6 +45,8 @@ Phase 0a comes first: Jimmy's accounts and answers are the slowest part, so the 
 
 ## Booking, end to end
 
+**Dec 14 update (Casey):** the provider is no longer FareHarbor by default. Compare FareHarbor, Checkfront and Xola on `packet/booking-demo-sheet.md`: cost-effective, and the calendar (ideally checkout too) shown in our own design. If none can, build our own booking on Stripe. The steps below still apply to whichever service wins.
+
 1. **Apply.** Jimmy (or Casey with Jimmy) requests a demo on fareharbor.com. FareHarbor reviews operators before approving; it's free to apply.
 2. **Sales call.** Ask 07 Q23–33 (fees, one boat with two products, add-ons, deposits, what the owner can do from the phone, API access, Lightframe under a CSP, contract terms). Claude Code can turn these into a one-page call sheet. Write the answers into `notes.md`.
 3. **Setup.** Items, shared resource, add-ons, waiver and flows per 03 Part A. FareHarbor's team builds most of it from the New Item form.
