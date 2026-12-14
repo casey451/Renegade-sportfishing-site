@@ -15,6 +15,7 @@ This is an **exhibition site** (Casey, Dec 14). It exists to show the best these
 - The performance and accessibility budgets in `packet/04-technical-spec.md` §2 and §7 still hold. A showcase that lags or locks people out isn't one.
 
 ## Ground rules
+0. **This plan is a guide, not an absolute (Casey, Dec 14).** Where Fable has a better idea for any part of the build, Fable goes with it and logs it in `notes.md`. Fixed unless Casey changes them: the safety limits in rule 3, Casey's decisions in `notes.md`, and the budgets in 04 §2 and §7.
 1. **Fable has the final say on layout and the overall UI experience** (Casey, Dec 14). Where Fable's call differs from the packet, Fable wins and the change is logged in `notes.md`. Two Fable gates below; nothing ships without the second.
 2. Fable builds the visitor-facing design work (hero, motion, page composition, polish). Opus builds most of the rest of the code, Sonnet routine pieces, Haiku the mechanical jobs (`packet/05-model-assignments.md`). For anything the visitor sees, "lowest model" means the lowest model that gets the **best** result, not an acceptable one; step up to Fable when in doubt.
 3. Claude Code never signs up, signs in, accepts terms, pays, generates paid video or changes DNS without Casey's yes for that step. No passwords, API keys or tokens in the repo, ever (`.env` is ignored).

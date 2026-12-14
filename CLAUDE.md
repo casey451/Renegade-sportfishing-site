@@ -6,6 +6,7 @@ Read `BUILD-PLAN.md` before doing anything. It lists the phases in order, the mo
 This is a **showcase site**: it should show the best these models can do. Use the right model for each task, but never undersell anything a visitor sees. Where Fable would make the layout, UI, motion or visuals better, Fable does the work. The whole site is interactive as you scroll, every page and section, designed by Fable (08 §3b) and smooth on phones. Quality beats token savings on visitor-facing work; budgets in `packet/04-technical-spec.md` §2 and §7 still hold.
 
 ## Rules
+- **The plan is a guide, not a rulebook (Casey, Dec 14).** If Fable has a better idea than anything in BUILD-PLAN.md, the packet or the mockups, Fable goes with it and logs the change and the reason in `notes.md`. Only the safety limits (accounts, money, secrets, DNS), Casey's stated decisions in `notes.md`, and the performance and accessibility budgets stay fixed unless Casey changes them.
 - **Fable has the final say on layout and UI.** Fable gates A and B in BUILD-PLAN are required. If a packet file and `DESIGN-DECISIONS.md` disagree, `DESIGN-DECISIONS.md` wins.
 - Use the model the plan names for each task (`packet/05-model-assignments.md`). If Sonnet or Haiku fails review twice, step up one level for that task only.
 - **Never** sign up, sign in, accept terms, buy, pay, start a paid video generation, or change DNS or account settings without Casey's yes in the chat for that exact step. A yes for one step is not a yes for the next.
