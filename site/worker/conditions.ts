@@ -1,42 +1,46 @@
-// /api/conditions.json (04 §5): San Diego's sky, air and sea for the live hero, in the shape scene.ts reads
-// (`Conditions` in src/scripts/scene.ts):
+// /api/conditions.json (04 §5): San Diego's sky, air and sea for the live hero, in the shape the site reads
+// (`Conditions` in src/data/weather.ts, where every threshold that turns these readings into a picture lives):
 //
-//   { "sky": "clear" | "overcast" | "fog" | "storm", "tempF": 64, "swellFt": 3.3, "periodS": 12, "waterF": 61,
-//     "updated": "2026-12-14T21:30:00.000Z" }
+//   { "sky": "overcast", "cloud": 4, "precip": "light", "visMi": 6, "windKt": 9, "gustKt": 17, "windDeg": 190,
+//     "humidity": 88, "tempF": 59, "swellFt": 3.3, "periodS": 12, "waterF": 61, "updated": "2026-12-15T21:30:00.000Z" }
+//
+//   sky       clear | overcast | fog | storm: the theme, worked out from the rest (skyOf in weather.ts)
+//   cloud     0 clear, 1 few, 2 scattered, 3 broken, 4 overcast or sky obscured
+//   precip    drizzle | light | moderate | heavy: only while it is falling at the airport NOW
+//   thunder   true while a thunderstorm is reported (at the field or in its vicinity)
+//   obsc      fog | mist | haze | smoke      visMi  visibility, statute miles
+//   windKt, gustKt, windDeg (direction the wind comes from), humidity (%), tempF
+//   swellFt (significant wave height), periodS, waterF
 //
 // Every field is optional; a field we couldn't get is left out, and `{}` means "no data" (the client then shows a
-// clear sky and no readout). Sunrise is not here: the client works it out from the clock (src/lib/sun.ts).
-// `updated` is the time of the newest observation used.
+// clear sky, a calm sea and no readout). Sunrise is not here: the client works it out from the clock
+// (src/lib/sun.ts). `updated` is the time of the newest observation used.
 //
-// Sources, each with its own timeout and try/catch, fetched in parallel:
-//   NWS latest observation at KSAN (San Diego airport): sky and air temperature.
+// Sources: two U.S. government feeds, free, no key, no account. Each has its own timeout and try/catch, fetched in
+// parallel:
+//   NWS latest observation at KSAN (San Diego airport, 3 miles from H&M Landing): everything about the air.
+//     The airport's sensor grades rain as light, moderate or heavy and files a new report when it starts or stops.
 //   NDBC buoy 46232 (Point Loma South): wave height, dominant period, water temperature.
+// Not used: Open-Meteo. Its free API is for non-commercial use only (open-meteo.com/en/terms, read Dec 15), and
+// this is a business's site; it is also a forecast model, where these two are measurements.
 //
-// Cache (Cache API, per Cloudflare location): checked again after 10 minutes (2 when a source failed); for up
+// Cache (Cache API, per Cloudflare location): checked again after 5 minutes (2 when a source failed); for up
 // to an hour after that the last result is served at once while a fresh one is fetched in the background.
+// The answer itself may be kept by the browser for 2 minutes. So rain is on screen within a few minutes of the
+// airport reporting it, and upstream sees at most one request per source per location every 5 minutes.
 // A source that fails keeps its last good reading while that reading is recent enough (MAX_AGE).
 // Nothing here throws: whatever happens, the route answers 200 with valid JSON.
 
+import { OBSCS, PRECIPS, skyOf as skyFor, type Conditions, type Obsc, type Precip } from '../src/data/weather.ts';
 import type { Sky } from '../src/data/scenes.ts';
-
-export interface Conditions {
-  sky?: Sky;
-  tempF?: number;
-  swellFt?: number;
-  periodS?: number;
-  waterF?: number;
-  updated?: string;
-}
+export type { Conditions };
 
 /** What one source gave, with the time it was observed (ms). */
 interface Reading<T> {
   at: number;
   data: T;
 }
-interface Air {
-  sky?: Sky;
-  tempF?: number;
-}
+type Air = Pick<Conditions, 'cloud' | 'precip' | 'thunder' | 'obsc' | 'visMi' | 'windKt' | 'gustKt' | 'windDeg' | 'humidity' | 'tempF'>;
 interface Sea {
   swellFt?: number;
   periodS?: number;
@@ -60,14 +64,13 @@ export const NWS_URL = 'https://api.weather.gov/stations/KSAN/observations/lates
 export const NDBC_URL = 'https://www.ndbc.noaa.gov/data/realtime2/46232.txt';
 
 const MIN = 60e3;
-export const FRESH = 10 * MIN; // serve as is
+export const FRESH = 5 * MIN; // serve as is
 export const FRESH_PARTIAL = 2 * MIN; // when a source failed, try again sooner
 export const STALE = 60 * MIN; // after FRESH, serve the old result while a new one is fetched
 export const UPSTREAM_TIMEOUT = 2500; // ms, per source
 /** Oldest reading still worth showing: KSAN reports hourly, the buoy every 30 minutes. */
 export const MAX_AGE = { air: 3 * 60 * MIN, sea: 6 * 60 * MIN };
 
-const SKIES: readonly Sky[] = ['clear', 'overcast', 'fog', 'storm'];
 const round1 = (n: number) => Math.round(n * 10) / 10;
 const cToF = (c: number) => (c * 9) / 5 + 32;
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
@@ -85,35 +88,92 @@ const qv = (q: unknown): number | undefined => {
   return qualityControl === 'X' || qualityControl === 'Q' ? undefined : num(value);
 };
 
-const PRECIP = /rain|drizzle|shower|thunder|storm|snow|sleet|hail|ice pellets|squall|funnel|tornado/i;
 const COVER: Record<string, number> = { SKC: 0, CLR: 0, FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 4 };
-const FOG_M = 1609.344; // 1 mile (04 §5)
+const MILE = 1609.344;
+const KMH_PER_KT = 1.852;
 
-/**
- * Sky from one observation, worst first: any precipitation or thunder → storm; visibility under a mile → fog;
- * broken or overcast cloud (or an obscured sky) → overcast; otherwise clear. Undefined when it tells us nothing.
- */
-export function skyOf(p: Record<string, unknown>): Sky | undefined {
-  const text = typeof p.textDescription === 'string' ? p.textDescription : '';
-  const present = Array.isArray(p.presentWeather) ? p.presentWeather : [];
-  const wx = present
-    .map((w) => (w && typeof w === 'object' ? `${(w as any).weather ?? ''} ${(w as any).rawString ?? ''}` : ''))
-    .join(' ');
-  const precip1h = qv(p.precipitationLastHour);
-  if (PRECIP.test(wx) || PRECIP.test(text) || (precip1h ?? 0) > 0) return 'storm';
+/** What is falling, how hard, and what hangs in the air, from the METAR present-weather groups (or, when a
+ *  report has none, from its words). Only what is at the field counts as falling: "in the vicinity" does not. */
+function present(p: Record<string, unknown>): Pick<Air, 'precip' | 'thunder' | 'obsc'> {
+  const out: Pick<Air, 'precip' | 'thunder' | 'obsc'> = {};
+  const rank = (v: Precip) => PRECIPS.indexOf(v);
+  const fall = (v: Precip) => (out.precip = out.precip && rank(out.precip) >= rank(v) ? out.precip : v);
+  const WORST: Obsc[] = ['fog', 'smoke', 'mist', 'haze']; // when a report names two, the one that hides more
+  const hang = (v: Obsc) => (out.obsc = out.obsc && WORST.indexOf(out.obsc) <= WORST.indexOf(v) ? out.obsc : v);
+  const groups = Array.isArray(p.presentWeather) ? p.presentWeather : [];
+  for (const g of groups) {
+    if (!g || typeof g !== 'object') continue;
+    const raw = String((g as any).rawString ?? '').toUpperCase();
+    const word = String((g as any).weather ?? '').toLowerCase();
+    const how = String((g as any).intensity ?? '').toLowerCase();
+    const near = raw.startsWith('VC') || /vicinity/i.test(String((g as any).modifier ?? '')) || !!(g as any).inVicinity;
+    if (/TS/.test(raw) || /thunder/.test(word)) out.thunder = true;
+    if (near) continue;
+    const heavy = raw.startsWith('+') || how === 'heavy';
+    const light = raw.startsWith('-') || how === 'light';
+    if (/RA|SH|SN|GR|GS|PL|IC|UP|SG/.test(raw) || /rain|shower|snow|hail|pellet|precip/.test(word)) fall(heavy ? 'heavy' : light ? 'light' : 'moderate');
+    else if (/DZ/.test(raw) || /drizzle/.test(word)) fall(heavy ? 'light' : 'drizzle');
+    if (/FG/.test(raw) || word === 'fog') hang('fog');
+    else if (/BR/.test(raw) || /mist/.test(word)) hang('mist');
+    else if (/FU/.test(raw) || /smoke/.test(word)) hang('smoke');
+    else if (/HZ|DU|SA|VA/.test(raw) || /haze|dust|sand|ash/.test(word)) hang('haze');
+  }
+  if (!groups.length) {
+    const text = typeof p.textDescription === 'string' ? p.textDescription : '';
+    if (/thunder/i.test(text)) out.thunder = true;
+    if (!/vicinity/i.test(text)) {
+      if (/rain|shower|snow|hail|sleet|ice pellets|squall/i.test(text)) fall(/heavy/i.test(text) ? 'heavy' : /light/i.test(text) ? 'light' : 'moderate');
+      else if (/drizzle/i.test(text)) fall('drizzle');
+    }
+    if (/smoke/i.test(text)) hang('smoke');
+    else if (/mist/i.test(text)) hang('mist');
+    else if (/\bfog\b/i.test(text)) hang('fog');
+    else if (/haze|dust/i.test(text)) hang('haze');
+  }
+  return out;
+}
 
-  const vis = qv(p.visibility);
-  if (vis !== undefined ? vis < FOG_M : /\bfog\b/i.test(text) && !/mist/i.test(text)) return 'fog';
-
+/** Cloud class 0–4 from the layers (the most covered one), or from the words when there are none. */
+function cloudOf(p: Record<string, unknown>): number | undefined {
   const layers = Array.isArray(p.cloudLayers) ? p.cloudLayers : [];
   let cover = -1;
   for (const l of layers) cover = Math.max(cover, COVER[(l as any)?.amount] ?? -1);
-  if (cover >= 3) return 'overcast';
-  if (cover >= 0) return 'clear';
-  // No cloud report: fall back on the words.
-  if (/overcast|mostly cloudy|^cloudy/i.test(text)) return 'overcast';
-  if (/clear|sunny|fair|partly|few clouds|scattered/i.test(text)) return 'clear';
-  return vis !== undefined ? 'clear' : undefined;
+  if (cover >= 0) return cover;
+  const text = typeof p.textDescription === 'string' ? p.textDescription : '';
+  if (/overcast/i.test(text)) return 4;
+  if (/mostly cloudy|^cloudy/i.test(text)) return 3;
+  if (/partly|scattered/i.test(text)) return 2;
+  if (/few clouds|mostly clear|mostly sunny/i.test(text)) return 1;
+  if (/clear|sunny|fair/i.test(text)) return 0;
+  return undefined;
+}
+
+/** Everything one observation says about the air. Empty when it says nothing. */
+export function airOf(p: Record<string, unknown>): Air {
+  const data: Air = present(p);
+  const vis = qv(p.visibility);
+  if (vis !== undefined && vis >= 0) data.visMi = Math.round((vis / MILE) * 100) / 100;
+  const cloud = cloudOf(p);
+  if (cloud !== undefined) data.cloud = cloud;
+  // No cloud report but a measured visibility: the automated station saw nothing overhead.
+  else if (vis !== undefined && !data.precip && !data.obsc) data.cloud = 0;
+  const wind = qv(p.windSpeed);
+  if (wind !== undefined && wind >= 0 && wind < 400) data.windKt = Math.round(wind / KMH_PER_KT);
+  const gust = qv(p.windGust);
+  if (gust !== undefined && gust > 0 && gust < 400) data.gustKt = Math.round(gust / KMH_PER_KT);
+  const deg = qv(p.windDirection);
+  if (deg !== undefined && deg >= 0 && deg <= 360 && (data.windKt ?? 0) > 0) data.windDeg = Math.round(deg);
+  const rh = qv(p.relativeHumidity);
+  if (rh !== undefined && rh >= 0 && rh <= 100) data.humidity = Math.round(rh);
+  const c = qv(p.temperature);
+  if (c !== undefined && c > -30 && c < 55) data.tempF = Math.round(cToF(c));
+  return data;
+}
+
+/** The theme sky of one observation (weather.ts decides), or undefined when it tells us nothing about the sky. */
+export function skyOf(p: Record<string, unknown>): Sky | undefined {
+  const { tempF, windKt, gustKt, windDeg, humidity, ...sky } = airOf(p);
+  return Object.keys(sky).length ? skyFor(sky) : undefined;
 }
 
 /** NWS observation JSON → air reading, or null if it isn't one we can use. */
@@ -122,12 +182,8 @@ export function parseNws(json: unknown, now: number): Reading<Air> | null {
   if (!p || typeof p !== 'object') return null;
   const at = Date.parse(p.timestamp);
   if (!Number.isFinite(at) || now - at > MAX_AGE.air || at - now > 15 * MIN) return null;
-  const data: Air = {};
-  const sky = skyOf(p);
-  if (sky) data.sky = sky;
-  const c = qv(p.temperature);
-  if (c !== undefined && c > -30 && c < 55) data.tempF = Math.round(cToF(c));
-  return data.sky || data.tempF !== undefined ? { at, data } : null;
+  const data = airOf(p);
+  return Object.keys(data).length ? { at, data } : null;
 }
 
 // ---- NDBC -----------------------------------------------------------------------------------------
@@ -234,14 +290,27 @@ export function toConditions(s: State | undefined, now: number): Conditions {
   if (!s) return out;
   const air = s.air && now - s.air.at <= MAX_AGE.air ? s.air : undefined;
   const sea = s.sea && now - s.sea.at <= MAX_AGE.sea ? s.sea : undefined;
-  if (air?.data.sky && SKIES.includes(air.data.sky)) out.sky = air.data.sky;
+  const a = air?.data;
+  if (a) {
+    if (PRECIPS.includes(a.precip as Precip)) out.precip = a.precip;
+    if (a.thunder === true) out.thunder = true;
+    if (OBSCS.includes(a.obsc as Obsc)) out.obsc = a.obsc;
+  }
   for (const [k, v] of [
-    ['tempF', air?.data.tempF],
+    ['cloud', a?.cloud],
+    ['visMi', a?.visMi],
+    ['windKt', a?.windKt],
+    ['gustKt', a?.gustKt],
+    ['windDeg', a?.windDeg],
+    ['humidity', a?.humidity],
+    ['tempF', a?.tempF],
     ['swellFt', sea?.data.swellFt],
     ['periodS', sea?.data.periodS],
     ['waterF', sea?.data.waterF],
   ] as const)
     if (num(v) !== undefined) out[k] = v;
+  // the theme: only when the observation said something about the sky itself
+  if (out.precip || out.thunder || out.obsc || out.cloud !== undefined || out.visMi !== undefined) out.sky = skyFor(out);
   const at = Math.max(air?.at ?? 0, sea?.at ?? 0);
   if (at > 0 && Object.keys(out).length) out.updated = new Date(at).toISOString();
   return out;
@@ -262,7 +331,7 @@ export interface Deps {
 }
 
 // Internal key; bump the version when State changes shape.
-const KEY = 'https://renegadesportfishingsd.com/__cache/conditions.v1';
+const KEY = 'https://renegadesportfishingsd.com/__cache/conditions.v2';
 let inFlight: Promise<State> | null = null; // one refresh at a time per isolate
 
 async function readState(cache: CacheLike | undefined): Promise<State | undefined> {
@@ -319,7 +388,7 @@ export async function conditionsResponse(deps: Deps): Promise<Response> {
   const body = toConditions(state, deps.now());
   const good = state?.complete && Object.keys(body).length > 0;
   return new Response(JSON.stringify(body), {
-    headers: { ...JSON_HEADERS, 'cache-control': good ? 'public, max-age=300' : 'public, max-age=60' },
+    headers: { ...JSON_HEADERS, 'cache-control': good ? 'public, max-age=120' : 'public, max-age=60' },
   });
 }
 

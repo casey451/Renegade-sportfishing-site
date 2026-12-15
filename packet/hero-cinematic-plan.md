@@ -158,6 +158,8 @@ A grade can change colour. It cannot move shadows, add glitter, light a cabin or
 | Overcast (any hour) | its own clip from a true overcast master, then offline grades for dawn, dusk dimness | yes: overcast light has no direction, so it grades well |
 | Fog | the overcast clip under a veil that thickens toward the horizon and hides the coast | yes: fog is a veil |
 | Storm | the overcast clip graded darker. **No rain.** | acceptable; fake rain is not, and a boat peacefully adrift in a squall is odd anyway |
+
+**Dec 15 update (Casey: "if it's raining in San Diego, it'll be raining on the screen"):** rain, fog, haze, smoke, cloud shadows and far lightning are now drawn in code over the loops (`site/src/scripts/wx.ts`), as filmed weather looks: what sits between camera and scene, never a repainted scene. Fog and storm take the overcast clip; a grey dawn or dusk takes the day overcast clip, dimmed. Rougher water stays a clip. Full map and the clip list: `notes.md`, "Dec 15, live weather".
 | Night | its own clip from a night master. If it fails two rounds: the night still, no motion | AI night footage is the riskiest; the still is a fine fallback |
 | Sunny clip graded to dusk or night in the browser | **not done** | no: shadows and highlights stay midday |
 

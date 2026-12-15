@@ -75,6 +75,7 @@ Routes only `/api/*` run the Worker first (`run_worker_first: ["/api/*"]`); ever
 - NDBC 46232 Point Loma South (`https://www.ndbc.noaa.gov/data/realtime2/46232.txt`): wave height, dominant period, water temp.
 - Optional: NOAA CO-OPS tide predictions, station 9410170.
 - Output: `{ "sky":"clear","tempF":64,"swellFt":3,"periodS":12,"waterF":61,"updated":"…" }`. Missing fields omitted.
+- **Dec 15, live weather:** the route also sends `cloud`, `precip` (drizzle, light, moderate, heavy), `thunder`, `obsc`, `visMi`, `windKt`, `gustKt`, `windDeg`, `humidity` from the same NWS observation, checked upstream every 5 minutes (browser copy 2 minutes). What they mean on screen is decided in `site/src/data/weather.ts`; the map is in `notes.md`, "Dec 15, live weather".
 - Every upstream call has its own timeout and try/catch; partial data is fine.
 - **Do not use Open-Meteo's free tier** (non-commercial only).
 

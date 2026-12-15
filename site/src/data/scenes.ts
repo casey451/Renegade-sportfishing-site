@@ -5,25 +5,65 @@ export type Time = 'dawn' | 'day' | 'dusk' | 'night';
 export type Sky = 'clear' | 'overcast' | 'fog' | 'storm';
 export type Theme = Time | 'overcast' | 'fog' | 'storm';
 export type Plate = 'p' | 'l'; // portrait 9:16, landscape 16:9 (DESIGN-DECISIONS §2.3)
+import type { SeaState } from './weather';
 
 /** The one media query that decides composition, plate and clip variant. Mirrored in hero.css. */
 export const PORTRAIT = '(orientation: portrait)';
 
 // ---- Scenes with a picture of their own ------------------------------------------------------------
 // The hero loops (packet/hero-cinematic-plan.md §3.5): four generated scenes. Every other time and sky borrows
-// one: a time with no picture of its own uses the nearest (dawn is low sun, like dusk: the plan's dawn regrade
-// of the dusk clip does not exist yet), and a sky with no picture of its own uses that time's clear one
-// (04 §4), with the weather told by the tint over it (hero.ts). Each scene's poster is frame 1 of its loop.
+// one (`baseFor`), and the weather the picture does not show is told in code over it (src/scripts/wx.ts):
+//   a time with no picture of its own uses the nearest: dawn is low sun, like dusk (BORROW);
+//   fog and storm take that time's overcast picture: both are grey, sunless skies;
+//   a grey sky at dawn or dusk takes the DAY overcast picture, dimmed (GREY): overcast light has no direction,
+//     so it grades honestly, where the golden loop under rain or fog would not (plan §3.5);
+//   anything still missing takes that time's clear picture (a grey night is the night loop, darkened).
+// Each scene's poster is frame 1 of its loop.
 export const SCENES = ['day-clear', 'day-overcast', 'dusk-clear', 'night-clear'] as const;
 export type SceneKey = (typeof SCENES)[number];
 export const BORROW: Partial<Record<Time, Time>> = { dawn: 'dusk' };
+export const GREY: Partial<Record<Time, Time>> = { dawn: 'day', dusk: 'day' };
+const has = (key: string): key is SceneKey => (SCENES as readonly string[]).includes(key);
 
-/** The picture shown for a time and sky: its own if there is one, else the borrowed time, else that time's clear one. */
-export const sceneFor = (time: Time, sky: Sky): SceneKey => {
+/** The generated scene shown for a time and sky, before the sea state. */
+export const baseFor = (time: Time, sky: Sky): SceneKey => {
   const t = BORROW[time] ?? time;
-  const own = `${t}-${sky}` as SceneKey;
-  return SCENES.includes(own) ? own : (`${t}-clear` as SceneKey);
+  const tries = [`${t}-${sky}`];
+  if (sky !== 'clear') tries.push(`${t}-overcast`, `${GREY[time] ?? t}-overcast`);
+  tries.push(`${t}-clear`);
+  return tries.find(has) ?? 'day-clear';
 };
+
+// ---- Sea state (Dec 15): rougher water is a clip, never code ----------------------------------------
+// The four loops are all the same sea: light wind, small chop on a long low swell (`calm`). When Casey approves
+// rougher-water loops (notes.md, "Dec 15, live weather", shopping list), they are added HERE and nowhere else:
+//   1. name the sea states a scene has a loop for, e.g. `'day-overcast': ['choppy']`;
+//   2. put the files beside the others as {scene}-{sea}.{l|p}.v1.{av1|hevc|h264}.mp4 (R2, and the local copy);
+//   3. write their posters as {scene}-{sea}-{l1920,l1280,p1080,p720}.v3.{avif,webp} in public/hero/.
+// `sceneFor` then picks them from the live wind and swell (thresholds: `T` and `seaOf` in weather.ts). A sea
+// state with no loop uses the nearest calmer one that exists, down to the calm loop. `npm run test:scene`
+// checks that every loop and poster named here is on disk.
+export type Rough = Exclude<SeaState, 'calm'>;
+export const SEA_CLIPS: Partial<Record<SceneKey, readonly Rough[]>> = {};
+export type PictureKey = SceneKey | `${SceneKey}-${Rough}`;
+/** Every picture there is: the scenes and their rougher-water versions. */
+export const PICTURES: PictureKey[] = SCENES.flatMap((key) => [key, ...(SEA_CLIPS[key] ?? []).map((sea) => `${key}-${sea}` as const)]);
+
+/** The picture shown for a time, sky and sea state. */
+export const sceneFor = (time: Time, sky: Sky, sea: SeaState = 'calm'): PictureKey => {
+  const base = baseFor(time, sky);
+  const rough = SEA_CLIPS[base] ?? [];
+  const pick = sea === 'calm' ? undefined : rough.includes(sea) ? sea : sea === 'choppy' && rough.includes('moderate') ? 'moderate' : undefined;
+  return pick ? `${base}-${pick}` : base;
+};
+
+/** For boot.js, which paints before the weather is known: the calm picture for every time and sky. */
+export const STILL_TABLE = Object.fromEntries(
+  (['dawn', 'day', 'dusk', 'night'] as Time[]).map((t) => [
+    t,
+    Object.fromEntries((['clear', 'overcast', 'fog', 'storm'] as Sky[]).map((k) => [k, baseFor(t, k)])),
+  ]),
+) as Record<Time, Record<Sky, SceneKey>>;
 
 // ---- Stills ---------------------------------------------------------------------------------------
 // One poster per scene, in public/hero/ as {scene}-{plate}{width}.{version}.{avif|webp}: frame 1 of that
@@ -65,19 +105,19 @@ export const CODECS: Record<Plate, [codec: string, codecs: string][]> = {
   p: [['av1', 'av01.0.05M.10'], ['hevc', 'hvc1.1.6.L93.90'], ['h264', 'avc1.64001f']],
 };
 export const CLIP_VERSION = 'v1';
-const encodes = (key: SceneKey, plate: Plate): ClipFile[] =>
+const encodes = (key: PictureKey, plate: Plate): ClipFile[] =>
   CODECS[plate].map(([codec, codecs]) => ({
     src: `${key}.${plate}.${CLIP_VERSION}.${codec}.mp4`,
     type: `video/mp4; codecs="${codecs}"`,
   }));
 
-export const CLIPS: Partial<Record<SceneKey, Clip>> = MEDIA_BASE
-  ? Object.fromEntries(SCENES.map((key) => [key, { l: encodes(key, 'l'), p: encodes(key, 'p') }]))
+export const CLIPS: Partial<Record<PictureKey, Clip>> = MEDIA_BASE
+  ? Object.fromEntries(PICTURES.map((key) => [key, { l: encodes(key, 'l'), p: encodes(key, 'p') }]))
   : {};
 
 /** The clip for a scene: the one whose poster is showing (sceneFor), if the build has clips. */
-export const clipFor = (time: Time, sky: Sky): [key: SceneKey, clip: Clip] | undefined => {
-  const key = sceneFor(time, sky);
+export const clipFor = (time: Time, sky: Sky, sea: SeaState = 'calm'): [key: PictureKey, clip: Clip] | undefined => {
+  const key = sceneFor(time, sky, sea);
   const clip = CLIPS[key];
   return clip && [key, clip];
 };

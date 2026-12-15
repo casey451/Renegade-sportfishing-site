@@ -6,15 +6,8 @@
 // The first paint never waits for this file: boot.js has already set time and theme from the clock.
 import { sun, sunrise } from '../lib/sun';
 import type { Sky, Theme, Time } from '../data/scenes';
-
-export interface Conditions {
-  sky?: Sky;
-  tempF?: number;
-  swellFt?: number;
-  periodS?: number;
-  waterF?: number;
-  updated?: string;
-}
+import { weatherOf, type Conditions, type Weather } from '../data/weather';
+export type { Conditions };
 
 export interface Scene {
   time: Time;
@@ -24,9 +17,10 @@ export interface Scene {
   sunny: boolean;
   alt: number;
   az: number;
+  /** The live condition, wind and sea state behind `sky` (src/data/weather.ts); set by startScene. */
+  weather?: Weather;
 }
 
-const SKIES = ['clear', 'overcast', 'fog', 'storm'];
 const root = document.documentElement;
 
 /** Thresholds from video-spec §5: below −6° night, above +10° day, between them dawn or dusk. */
@@ -61,28 +55,46 @@ export const sunriseText = (ms = Date.now()) =>
 
 /**
  * Starts the scene: one weather look-up, then `change` is called with the first scene and again whenever the
- * time of day or the sky moves on (checked every five minutes and when the tab comes back).
+ * time of day or the weather moves on. The clock is checked every five minutes and when the tab comes back;
+ * the weather is asked for again every ten minutes while the page is open and seen (the Worker answers from
+ * its cache), so rain that starts while someone is reading starts on the screen too.
  */
 export function startScene(change: (scene: Scene, conditions: Conditions | null) => void): void {
   let last = '';
-  void fetchConditions().then((conditions) => {
-    const sky: Sky = SKIES.includes(conditions?.sky as string) ? (conditions!.sky as Sky) : 'clear';
-    try {
-      sessionStorage.sky = sky + '|' + Date.now(); // lets boot.js paint the next page in this theme
-    } catch {}
-    const tick = () => {
-      const scene = sceneAt(Date.now(), sky);
-      const key = scene.time + scene.sky;
-      if (key === last) return;
-      last = key;
-      root.dataset.scene = scene.theme;
-      root.dataset.time = scene.time;
-      root.dataset.sky = scene.sky;
-      document.dispatchEvent(new CustomEvent('scene', { detail: scene }));
-      change(scene, conditions);
-    };
-    tick();
-    setInterval(tick, 3e5);
-    document.addEventListener('visibilitychange', () => document.hidden || tick());
-  });
+  let conditions: Conditions | null = null;
+  let weather = weatherOf(null);
+  let asked = 0;
+  const tick = () => {
+    const scene = sceneAt(Date.now(), weather.sky);
+    scene.weather = weather;
+    scene.sunny &&= weather.wx === 'clear' || weather.wx === 'partly';
+    const key = scene.time + JSON.stringify(weather);
+    if (key === last) return;
+    last = key;
+    root.dataset.scene = scene.theme;
+    root.dataset.time = scene.time;
+    root.dataset.sky = scene.sky;
+    document.dispatchEvent(new CustomEvent('scene', { detail: scene }));
+    change(scene, conditions);
+  };
+  const ask = () => {
+    asked = Date.now();
+    return fetchConditions().then((c) => {
+      // a look-up that fails later keeps the weather already showing
+      if (c || !conditions) {
+        conditions = c;
+        weather = weatherOf(c);
+        // tenths are plenty for the fog's thickness and the wind: no redraw for a hair's difference
+        weather.thick = Math.round(weather.thick * 10) / 10;
+        weather.windKt = Math.round(weather.windKt / 3) * 3;
+        try {
+          sessionStorage.sky = weather.sky + '|' + Date.now(); // lets boot.js paint the next page in this theme
+        } catch {}
+      }
+      tick();
+    });
+  };
+  void ask();
+  setInterval(() => (!document.hidden && Date.now() - asked > 59e4 ? void ask() : tick()), 3e5);
+  document.addEventListener('visibilitychange', () => document.hidden || (Date.now() - asked > 6e5 ? void ask() : tick()));
 }

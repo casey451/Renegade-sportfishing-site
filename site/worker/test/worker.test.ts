@@ -9,6 +9,7 @@ import {
   parseNws,
   parseNdbc,
   skyOf,
+  airOf,
   refresh,
   toConditions,
   conditionsResponse,
@@ -29,12 +30,15 @@ const NDBC = fx('ndbc-46232-2026-12-14.txt');
 const NOW = Date.parse('2026-12-14T22:10:00Z');
 const nws = (props: Record<string, unknown>) => ({ ...NWS, properties: { ...NWS.properties, ...props } });
 
+/** What the recorded clear afternoon says about the air. */
+const AIR = { cloud: 0, visMi: 10, windKt: 5, windDeg: 250, humidity: 22, tempF: 72 };
+
 beforeEach(() => _reset());
 
 // ---- Parsing ----------------------------------------------------------------------------------------
 
 test('real NWS sample: clear, 72 °F', () => {
-  assert.deepEqual(parseNws(NWS, NOW), { at: Date.parse('2026-12-14T21:30:00Z'), data: { sky: 'clear', tempF: 72 } });
+  assert.deepEqual(parseNws(NWS, NOW), { at: Date.parse('2026-12-14T21:30:00Z'), data: AIR });
 });
 
 test('real NDBC sample: newest row', () => {
@@ -49,12 +53,12 @@ test('sky mapping', () => {
   const p = NWS.properties;
   const sky = (o: Record<string, unknown>) => skyOf({ ...p, ...o });
   assert.equal(sky({}), 'clear');
-  assert.equal(
-    sky({ textDescription: 'Light Rain', presentWeather: [{ intensity: 'light', weather: 'rain', rawString: '-RA' }] }),
-    'storm',
-  );
+  // light rain and drizzle are a grey sky with rain over it; the storm theme starts at moderate rain
+  assert.equal(sky({ textDescription: 'Light Rain', presentWeather: [{ intensity: 'light', weather: 'rain', rawString: '-RA' }] }), 'overcast');
+  assert.equal(sky({ textDescription: 'Rain', presentWeather: [{ intensity: null, weather: 'rain', rawString: 'RA' }] }), 'storm');
   assert.equal(sky({ textDescription: 'Thunderstorms', presentWeather: [] }), 'storm');
-  assert.equal(sky({ precipitationLastHour: { value: 0.5, qualityControl: 'V' } }), 'storm');
+  // rain that fell in the last hour is not rain now
+  assert.equal(sky({ precipitationLastHour: { value: 0.5, qualityControl: 'V' } }), 'clear');
   assert.equal(
     sky({
       textDescription: 'Fog/Mist',
@@ -80,13 +84,57 @@ test('sky mapping', () => {
   assert.equal(sky({ textDescription: '', cloudLayers: [], visibility: { value: null } }), undefined);
 });
 
+test('what is falling, how hard, and what is in the air', () => {
+  const p = NWS.properties;
+  const air = (o: Record<string, unknown>) => airOf({ ...p, ...o });
+  const wx = (...raw: string[]) => air({ presentWeather: raw.map((rawString) => ({ rawString })) });
+  assert.equal(wx('-DZ').precip, 'drizzle');
+  assert.equal(wx('DZ', 'BR').precip, 'drizzle');
+  assert.equal(wx('DZ', 'BR').obsc, 'mist');
+  assert.equal(wx('-RA').precip, 'light');
+  assert.equal(wx('-SHRA').precip, 'light');
+  assert.equal(wx('RA', 'BR').precip, 'moderate');
+  assert.equal(wx('+RA').precip, 'heavy');
+  assert.equal(wx('-RA', '+SHRA').precip, 'heavy'); // the hardest group wins
+  assert.deepEqual([wx('+TSRA').precip, wx('+TSRA').thunder], ['heavy', true]);
+  // showers or a storm near the field: nothing is falling HERE, but lightning shows
+  assert.equal(wx('VCSH').precip, undefined);
+  assert.deepEqual([wx('VCTS').precip, wx('VCTS').thunder], [undefined, true]);
+  assert.equal(wx('FG').obsc, 'fog');
+  assert.equal(wx('HZ').obsc, 'haze');
+  assert.equal(wx('FU').obsc, 'smoke');
+  assert.equal(wx('FU', 'HZ').obsc, 'smoke');
+  // the API's own words, when a group has no raw string
+  assert.equal(air({ presentWeather: [{ intensity: 'heavy', weather: 'rain' }] }).precip, 'heavy');
+  assert.equal(air({ presentWeather: [{ intensity: 'light', weather: 'drizzle' }] }).precip, 'drizzle');
+  assert.equal(air({ presentWeather: [{ weather: 'thunderstorms', rawString: 'TS' }] }).thunder, true);
+  // no groups at all: the description
+  assert.equal(air({ textDescription: 'Heavy Rain and Fog/Mist' }).precip, 'heavy');
+  assert.equal(air({ textDescription: 'Light Drizzle' }).precip, 'drizzle');
+  assert.equal(air({ textDescription: 'Smoke' }).obsc, 'smoke');
+  assert.equal(air({ textDescription: 'Showers in Vicinity' }).precip, undefined);
+  // wind, gust, direction, humidity, visibility, cloud
+  const windy = air({
+    windSpeed: { value: 37.04, qualityControl: 'V' },
+    windGust: { value: 55.56, qualityControl: 'V' },
+    windDirection: { value: 60, qualityControl: 'V' },
+    relativeHumidity: { value: 8.6, qualityControl: 'V' },
+    visibility: { value: 8046.72, qualityControl: 'V' },
+    cloudLayers: [{ amount: 'FEW' }, { amount: 'SCT' }],
+  });
+  assert.deepEqual(windy, { visMi: 5, cloud: 2, windKt: 20, gustKt: 30, windDeg: 60, humidity: 9, tempF: 72 });
+  // a calm report has no direction; a value that failed quality control is left out
+  assert.equal(air({ windSpeed: { value: 0, qualityControl: 'V' } }).windDeg, undefined);
+  assert.equal(air({ windSpeed: { value: 30, qualityControl: 'X' } }).windKt, undefined);
+});
+
 test('NWS: stale, rejected or broken observations', () => {
   assert.equal(parseNws(nws({ timestamp: '2026-12-14T17:00:00+00:00' }), NOW), null); // over 3 h old
   assert.equal(parseNws({}, NOW), null);
   assert.equal(parseNws(null, NOW), null);
   assert.equal(parseNws('<html>', NOW), null);
   const r = parseNws(nws({ temperature: { value: 22, qualityControl: 'X' } }), NOW);
-  assert.deepEqual(r?.data, { sky: 'clear' });
+  assert.deepEqual(r?.data, (({ tempF, ...rest }) => rest)(AIR));
 });
 
 test('NDBC: missing values fall back to older rows, then give up', () => {
@@ -108,12 +156,15 @@ test('output omits what is missing; empty state is {}', () => {
   assert.deepEqual(toConditions(undefined, NOW), {});
   assert.deepEqual(toConditions({ checked: NOW, complete: false }, NOW), {});
   const c = toConditions(
-    { checked: NOW, complete: false, air: { at: NOW - 60e3, data: { sky: 'fog' } } },
+    { checked: NOW, complete: false, air: { at: NOW - 60e3, data: { obsc: 'fog', visMi: 0.5 } } },
     NOW,
   );
-  assert.deepEqual(c, { sky: 'fog', updated: new Date(NOW - 60e3).toISOString() });
-  // a corrupt cache entry can't leak a bad sky
-  assert.deepEqual(toConditions({ checked: NOW, complete: true, air: { at: NOW, data: { sky: 'hail' as any } } }, NOW), {});
+  assert.deepEqual(c, { obsc: 'fog', visMi: 0.5, sky: 'fog', updated: new Date(NOW - 60e3).toISOString() });
+  // a corrupt cache entry can't leak a bad value
+  assert.deepEqual(toConditions({ checked: NOW, complete: true, air: { at: NOW, data: { precip: 'hail', obsc: 7, cloud: 'x', thunder: 'yes', sky: 'hail' } as any } }, NOW), {});
+  // rain now: the theme and the grade both go out
+  const rain = toConditions({ checked: NOW, complete: true, air: { at: NOW, data: { precip: 'heavy', cloud: 4, visMi: 1.5, windKt: 20 } } }, NOW);
+  assert.deepEqual([rain.sky, rain.precip, rain.windKt], ['storm', 'heavy', 20]);
 });
 
 // ---- Fetching ---------------------------------------------------------------------------------------
@@ -139,8 +190,8 @@ test('both sources: full shape, NWS User-Agent, ranged NDBC request', async () =
   const s = await refresh(f, NOW);
   assert.equal(s.complete, true);
   assert.deepEqual(toConditions(s, NOW), {
+    ...AIR,
     sky: 'clear',
-    tempF: 72,
     swellFt: 3.6,
     periodS: 12,
     waterF: 71,
@@ -159,8 +210,8 @@ test('failures: 500, timeout, malformed JSON, network error → partial or empty
     ['NWS 500', (u) => (u === NWS_URL ? new Response('err', { status: 500 }) : ok(u)), { swellFt: 3.6, periodS: 12, waterF: 71 }],
     ['NWS hangs', (u) => (u === NWS_URL ? 'hang' : ok(u)), { swellFt: 3.6, periodS: 12, waterF: 71 }],
     ['NWS malformed', (u) => (u === NWS_URL ? new Response('{"properties":') : ok(u)), { swellFt: 3.6, periodS: 12, waterF: 71 }],
-    ['NDBC 503', (u) => (u === NDBC_URL ? new Response('down', { status: 503 }) : ok(u)), { sky: 'clear', tempF: 72 }],
-    ['NDBC throws', (u) => { if (u === NDBC_URL) throw new TypeError('network'); return ok(u); }, { sky: 'clear', tempF: 72 }],
+    ['NDBC 503', (u) => (u === NDBC_URL ? new Response('down', { status: 503 }) : ok(u)), { ...AIR, sky: 'clear' }],
+    ['NDBC throws', (u) => { if (u === NDBC_URL) throw new TypeError('network'); return ok(u); }, { ...AIR, sky: 'clear' }],
     ['all hang', () => 'hang', {}],
   ];
   for (const [name, h, want] of cases) {
@@ -208,7 +259,7 @@ test('route: 200 JSON; cached while fresh; stale served at once and refreshed in
   let res = await conditionsResponse(deps);
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type')!, /^application\/json/);
-  assert.equal(res.headers.get('cache-control'), 'public, max-age=300');
+  assert.equal(res.headers.get('cache-control'), 'public, max-age=120');
   assert.equal((await res.json()).sky, 'clear');
   assert.equal(f.calls.length, 2);
 

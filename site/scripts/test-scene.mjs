@@ -3,12 +3,15 @@
 //  2. src/scripts/boot.js (the copy that runs inline before paint) against sun.ts, every 7 minutes for a year,
 //     so the still that boot.js preloads is always the one scene.ts would have chosen.
 //  3. boot.js's hero poster (data-still) against sceneFor() in src/data/scenes.ts, for every time and sky.
+//  3b. The weather map (src/data/weather.ts): every named reading lands on its condition, the sea-state and wind
+//     thresholds, which picture each time and sky borrows, and that every poster the data names is on disk.
 //  4. If the hero loops are present locally (public/hero/video/), every file named in scenes.ts exists and
 //     its `codecs` string matches the file's own av1C / hvcC / avcC box (the strings ffprobe's fields give).
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { sun, sunrise } from '../src/lib/sun.ts';
-import { BORROW, CLIP_VERSION, CODECS, SCENES, sceneFor } from '../src/data/scenes.ts';
+import { CLIP_VERSION, CODECS, PICTURES, SCENES, SEA_CLIPS, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
+import { PRESETS, T, seaOf, showsWx, weatherOf, wxOf } from '../src/data/weather.ts';
 
 let failed = false;
 const fail = (msg) => { console.error(`FAIL ${msg}`); failed = true; };
@@ -48,7 +51,7 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
 
 // 3. the poster boot.js picks before paint, with the sky the last page view left in sessionStorage
 {
-  const P = JSON.stringify(['(orientation: portrait)', '/hero/{s}-p', '', '/hero/{s}-l', '', SCENES, BORROW]);
+  const P = JSON.stringify(['(orientation: portrait)', '/hero/{s}-p', '', '/hero/{s}-l', '', STILL_TABLE]);
   const hero = new vm.Script(readFileSync(new URL('../src/scripts/boot.js', import.meta.url), 'utf8').replace('__P__', P));
   const ds = {};
   const links = [];
@@ -68,6 +71,92 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
       if (ds.still !== want || links[0]?.imageSrcset !== `/hero/${want}-p`) { fail(`boot.js poster ${ds.still} (${links[0]?.imageSrcset}), sceneFor says ${want}, ${sky || 'no sky'} at ${new Date(now).toISOString()}`); break; }
     }
   if (!failed) console.log(`ok   boot.js picks sceneFor's poster in ${checks} cases`);
+}
+
+// 3b. the weather map
+{
+  const start = failed;
+  const eq = (got, want, what) => { if (JSON.stringify(got) !== JSON.stringify(want)) fail(`${what}: got ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`); };
+  // each named reading → [condition, theme sky, wind, sea, Santa Ana]
+  const WANT = {
+    clear: ['clear', 'clear', 'light', 'calm', false], partly: ['partly', 'clear', 'light', 'calm', false],
+    overcast: ['overcast', 'overcast', 'light', 'calm', false], mist: ['mist', 'overcast', 'light', 'calm', false],
+    fog: ['fog', 'fog', 'light', 'calm', false], 'fog-dense': ['fog', 'fog', 'light', 'calm', false],
+    drizzle: ['drizzle', 'overcast', 'light', 'calm', false], 'rain-light': ['rain-light', 'overcast', 'light', 'calm', false],
+    rain: ['rain', 'storm', 'breezy', 'moderate', false], 'rain-heavy': ['rain-heavy', 'storm', 'windy', 'choppy', false],
+    thunder: ['thunder', 'storm', 'windy', 'choppy', false], windy: ['clear', 'clear', 'windy', 'choppy', false],
+    'santa-ana': ['clear', 'clear', 'windy', 'moderate', true], haze: ['haze', 'clear', 'light', 'calm', false],
+    smoke: ['smoke', 'clear', 'light', 'calm', false], 'sea-moderate': ['clear', 'clear', 'breezy', 'moderate', false],
+    'sea-choppy': ['partly', 'clear', 'windy', 'choppy', false],
+  };
+  for (const name of new Set([...Object.keys(PRESETS), ...Object.keys(WANT)])) {
+    if (!PRESETS[name] || !WANT[name]) { fail(`weather preset ${name} is missing from PRESETS or from this test`); continue; }
+    const w = weatherOf(PRESETS[name]);
+    eq([w.wx, w.sky, w.wind, w.sea, w.santaAna], WANT[name], `preset ${name}`);
+  }
+  // no reading at all, and an old reading with only a sky: clear and calm, or that sky
+  eq(weatherOf(null).wx, 'clear', 'no reading');
+  eq([wxOf({ sky: 'storm' }), wxOf({ sky: 'fog' }), wxOf({ sky: 'overcast' })], ['rain', 'fog', 'overcast'], 'sky-only reading');
+  // worst first: thunder over rain over smoke over fog over cloud
+  eq(wxOf({ thunder: true, precip: 'heavy', obsc: 'fog' }), 'thunder', 'order');
+  eq(wxOf({ precip: 'drizzle', obsc: 'fog', visMi: 0.5 }), 'drizzle', 'order');
+  eq(wxOf({ visMi: 0.9, cloud: 0 }), 'fog', 'fog by visibility alone');
+  eq(wxOf({ visMi: 6, cloud: 0 }), 'haze', 'haze by visibility alone');
+  eq(wxOf({ visMi: 6, cloud: 4, obsc: 'mist' }), 'overcast', 'thin mist under cloud is just overcast');
+  eq(weatherOf({ thunder: true }).rain, undefined, 'a dry thunderstorm has no rain');
+  // sea state, just under and at each line
+  eq(seaOf({ windKt: T.seaModerateKt - 1, swellFt: T.seaModerateFt - 0.1 }), 'calm', 'sea');
+  eq(seaOf({ windKt: T.seaModerateKt }), 'moderate', 'sea');
+  eq(seaOf({ swellFt: T.seaModerateFt, periodS: 14 }), 'moderate', 'sea');
+  eq(seaOf({ windKt: T.seaChoppyKt }), 'choppy', 'sea');
+  eq(seaOf({ windKt: 5, gustKt: T.seaChoppyGustKt }), 'choppy', 'sea');
+  eq(seaOf({ swellFt: T.seaSteepFt, periodS: T.seaSteepS }), 'choppy', 'steep sea');
+  eq(seaOf({ swellFt: T.seaSteepFt, periodS: 15 }), 'moderate', 'a long 5 ft swell is not chop');
+  // Santa Ana needs all three: off the land, dry, and blowing
+  eq(weatherOf({ cloud: 0, windKt: 12, windDeg: 60, humidity: 60 }).santaAna, false, 'santa ana: humid');
+  eq(weatherOf({ cloud: 0, windKt: 12, windDeg: 280, humidity: 10 }).santaAna, false, 'santa ana: onshore');
+  eq(weatherOf({ cloud: 0, windKt: 3, windDeg: 60, humidity: 10 }).santaAna, false, 'santa ana: no wind');
+  // which reading shows anything over the picture
+  const shows = (name, time) => showsWx(weatherOf(PRESETS[name]), time);
+  eq([shows('clear', 'day'), shows('overcast', 'day'), shows('overcast', 'dusk'), shows('clear', 'night'), shows('windy', 'night')], [false, false, false, false, false], 'plain days load no effects');
+  eq([shows('overcast', 'night'), shows('partly', 'day'), shows('windy', 'day'), shows('santa-ana', 'day'), shows('fog', 'night'), shows('drizzle', 'dawn')], [true, true, true, true, true, true], 'weather loads the effects');
+  // the picture each time and sky takes
+  const PIC = {
+    day: ['day-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
+    dusk: ['dusk-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
+    dawn: ['dusk-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
+    night: ['night-clear', 'night-clear', 'night-clear', 'night-clear'],
+  };
+  for (const [time, want] of Object.entries(PIC))
+    eq(['clear', 'overcast', 'fog', 'storm'].map((sky) => baseFor(time, sky)), want, `pictures at ${time}`);
+  // sea-state loops: only for scenes that exist, and the calm picture when there is none
+  for (const [key, list] of Object.entries(SEA_CLIPS)) {
+    if (!SCENES.includes(key)) fail(`SEA_CLIPS names ${key}, which is not a scene`);
+    for (const sea of list) if (!['moderate', 'choppy'].includes(sea)) fail(`SEA_CLIPS.${key}: ${sea} is not a sea state`);
+  }
+  for (const sea of ['calm', 'moderate', 'choppy']) {
+    const key = sceneFor('day', 'clear', sea);
+    if (!PICTURES.includes(key)) fail(`sceneFor(day, clear, ${sea}) = ${key}, which has no picture`);
+  }
+  // every poster the data names is in public/hero/
+  let posters = 0;
+  for (const key of PICTURES)
+    for (const [plate, still] of Object.entries(STILLS))
+      for (const format of ['avif', 'webp'])
+        for (const w of still[format]) {
+          posters++;
+          const file = new URL(`../public/hero/${key}-${plate}${w}.${STILL_VERSION}.${format}`, import.meta.url);
+          if (!existsSync(file)) fail(`missing poster ${file.pathname}`);
+        }
+  for (const name of ['wx-boat-l.v1.webp', 'wx-boat-p.v1.webp', 'wx-noise.v1.webp'])
+    if (!existsSync(new URL(`../public/hero/${name}`, import.meta.url))) fail(`missing public/hero/${name} (python3 -I scripts/hero/wx-assets.py)`);
+  // the effects: nothing animates outside the no-preference block, and the lightning stays under 3 flashes a second
+  const css = readFileSync(new URL('../src/styles/wx.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  if (/animation/.test(css.slice(0, css.indexOf('@media (prefers-reduced-motion: no-preference)')))) fail('wx.css: an animation outside prefers-reduced-motion: no-preference');
+  const wx = readFileSync(new URL('../src/scripts/wx.ts', import.meta.url), 'utf8');
+  const gap = Number(/flashTimer = window\.setTimeout\([^]*?\}, (\d+) \+/.exec(wx)?.[1]);
+  if (!(gap >= 2000)) fail(`wx.ts: lightning must wait at least 2 s between flashes (found ${gap})`);
+  if (!failed && !start) console.log(`ok   weather map: ${Object.keys(WANT).length} readings, thresholds, pictures for every time and sky, ${posters} posters on disk`);
 }
 
 // 4. the loops' codec strings, read from the files themselves
@@ -92,7 +181,7 @@ if (existsSync(videoDir)) {
     return 'avc1.' + [...b.subarray(i + 5, i + 8)].map((x) => x.toString(16).padStart(2, '0')).join('');
   };
   let files = 0;
-  for (const key of SCENES)
+  for (const key of PICTURES)
     for (const [plate, list] of Object.entries(CODECS))
       for (const [codec, codecs] of list) {
         const url = new URL(`${key}.${plate}.${CLIP_VERSION}.${codec}.mp4`, videoDir);

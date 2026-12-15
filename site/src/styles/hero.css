@@ -34,6 +34,11 @@
   transition: opacity var(--dur-video) linear;
 }
 .hero__video.is-on, .hero__sea.is-on { opacity: 1; }
+/* A scene change (day into golden hour, the marine layer clearing): the new loop comes in slowly over the old
+   one, and the old poster, kept as a copy on top of the new, fades away under it. */
+.hero__video--cross { transition-duration: 2400ms; }
+.hero__ghost { transition: opacity 1800ms linear; }
+.hero__ghost.is-out { opacity: 0; }
 .hero__gull {
   position: absolute;
   top: 0;
@@ -43,8 +48,17 @@
 }
 .hero__gull svg { width: 100%; height: auto; overflow: visible; }
 
-/* Over the media, under the text: weather tint, scroll veil, scrim. Each is one flat layer. */
-.hero__tint, .hero__veil, .hero__scrim { position: absolute; inset: 0; pointer-events: none; }
+/* Over the media, under the text: hour dim, weather tint, scroll veil, scrim. Each is one flat layer. */
+.hero__dim, .hero__tint, .hero__veil, .hero__scrim { position: absolute; inset: 0; pointer-events: none; }
+/* A grey sky at dawn or dusk shows the DAY overcast picture (scenes.ts, GREY): flat light has no direction, so
+   dimming it is honest. Set from <html>'s attributes, which boot.js writes before first paint. */
+.hero__dim {
+  background: rgb(14 18 34);
+  opacity: 0;
+  transition: opacity 1800ms linear;
+}
+:root[data-time='dusk'][data-still^='day-'] .hero__dim { opacity: 0.5; }
+:root[data-time='dawn'][data-still^='day-'] .hero__dim { opacity: 0.42; }
 .hero__tint {
   background: var(--tint); /* carries its own data-scene, so it cross-fades by opacity alone */
   opacity: 0;

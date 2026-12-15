@@ -4,8 +4,8 @@
 // hash is written into dist/_headers by integrations/csp-hash.mjs. Keep it under 1 KB.
 // The solar maths is a copy of src/lib/sun.ts (scripts/test-scene.mjs checks they agree).
 // P: 0, or [portrait media query, portrait srcset, portrait sizes, landscape srcset, landscape sizes], and on the
-// hero page also [SCENES, BORROW] from src/data/scenes.ts: then the still is the scene's poster ({s}, sceneFor's
-// rule, written to data-still for still.js); the band plates go by the time of day ({t}).
+// hero page also STILL_TABLE from src/data/scenes.ts (time → sky → picture): then the still is the scene's poster
+// ({s}, sceneFor's rule for a calm sea, written to data-still for still.js); the band plates go by the time of day ({t}).
 (function (P) {
   var d = document,
     e = d.documentElement,
@@ -30,10 +30,7 @@
   } catch (x) {}
   e.dataset.time = t;
   e.dataset.scene = !k || k == 'clear' || (k == 'overcast' && t == 'night') ? t : k;
-  if (P && P[5]) {
-    w = (P[6][t] || t) + '-';
-    e.dataset.still = w + (P[5].indexOf(w + k) < 0 ? 'clear' : k);
-  }
+  if (P && P[5]) e.dataset.still = P[5][t][k] || P[5][t].clear;
   if (P) {
     i = matchMedia(P[0]).matches ? 1 : 3;
     w = d.createElement('link');

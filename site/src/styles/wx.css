@@ -1,0 +1,90 @@
+/* Live weather layers over the hero (src/scripts/wx.ts builds them and sets the custom properties).
+   Loaded with wx.ts, only when the weather calls for it. Every layer is flat and static; what changes is its
+   opacity (--o, cross-faded over two seconds when the weather changes) or, inside the no-preference block at the
+   bottom, a transform. --hz is the horizon's height in the picture, --c the colour as "r g b". */
+/* above the loop, which is added to the wrapper later */
+.wx { z-index: 1; pointer-events: none; overflow: hidden; }
+.wx > *, .wx__shade {
+  position: absolute;
+  inset: 0;
+  opacity: var(--o, 0);
+  transition: opacity 2s linear;
+}
+.wx .wx__water { opacity: 1; }
+.wx__grade { background: rgb(var(--c, 0 0 0)); }
+
+/* Fog, haze, rain curtain: densest at the horizon, thinner up the sky (--top) and toward the camera (--bot).
+   The first is cut out around the vessel so the far scene goes before the boat does. */
+.wx__veil {
+  background: linear-gradient(
+    rgb(var(--c) / var(--top, 0.3)),
+    rgb(var(--c) / 1) calc(var(--hz) - 2%),
+    rgb(var(--c) / 0.94) calc(var(--hz) + 2.5%),
+    rgb(var(--c) / var(--bot, 0.1)) calc(var(--hz) + 34%),
+    rgb(var(--c) / calc(var(--bot, 0.1) * 0.6))
+  );
+}
+.wx__veil:not(.wx__veil--near), .wx__water {
+  -webkit-mask: url('/hero/wx-boat-l.v1.webp') var(--hero-pos) / cover no-repeat;
+  mask: url('/hero/wx-boat-l.v1.webp') var(--hero-pos) / cover no-repeat;
+}
+@media (orientation: portrait) {
+  .wx__veil:not(.wx__veil--near), .wx__water {
+    -webkit-mask-image: url('/hero/wx-boat-p.v1.webp');
+    mask-image: url('/hero/wx-boat-p.v1.webp');
+  }
+}
+
+/* Fog banks and water shadows: a strip twice the hero's width, a flat colour cut into soft patches by the noise
+   AND faded top and bottom by a gradient (the two masks are intersected on the strip itself, so the strip is
+   painted once and only ever moved). It slides half its width and starts again; the noise repeats, so there
+   is no jump. Without mask-composite the patches cannot be cut, so the strips are not shown at all. */
+.wx__bank, .wx__shade { display: none; }
+@supports (mask-composite: intersect) {
+  .wx__bank, .wx__shade { display: block; }
+}
+.wx__bank i, .wx__shade i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background: rgb(var(--c));
+  mask-image: url('/hero/wx-noise.v1.webp'), var(--band);
+  mask-size: 50% var(--tile, 100%), 100% 100%;
+  mask-position: var(--at, 0) 0, 0 0;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+/* Fog banks sit about the horizon */
+.wx__bank i { --band: linear-gradient(transparent calc(var(--hz) - 16%), #000 calc(var(--hz) - 3%), #000 calc(var(--hz) + 5%), transparent calc(var(--hz) + 30%)); }
+/* Shadows on the water (clouds, gusts): two bands so the far one is flatter, as a sea seen from six feet up is. */
+.wx__shade--far i {
+  --tile: 9%;
+  --band: linear-gradient(transparent var(--hz), #000 calc(var(--hz) + 1.5%), #000 calc(var(--hz) + 9%), transparent calc(var(--hz) + 15%));
+}
+.wx__shade--near i {
+  --tile: 38%;
+  --at: 30%;
+  --band: linear-gradient(transparent calc(var(--hz) + 8%), #000 calc(var(--hz) + 16%));
+}
+
+/* Sheet lightning: the cloud base lights up along the horizon, brightest in one stretch of it */
+.wx__flash {
+  --o: 0;
+  background:
+    radial-gradient(70% 30% at var(--fx, 60%) calc(var(--hz) - 9%), rgb(var(--c, 232 236 255) / 0.85), rgb(var(--c, 232 236 255) / 0) 100%),
+    linear-gradient(rgb(var(--c, 232 236 255) / 0.16), rgb(var(--c, 232 236 255) / 0.42) calc(var(--hz) - 3%), rgb(var(--c, 232 236 255) / 0.12) calc(var(--hz) + 6%), rgb(var(--c, 232 236 255) / 0.03) calc(var(--hz) + 40%));
+  transition: none;
+}
+.wx .wx__rain { opacity: 1; width: 100%; height: 100%; }
+/* Save-Data: no noise texture is fetched, so nothing that needs it shows */
+.wx.is-lean .wx__bank, .wx.is-lean .wx__shade { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wx__bank i, .wx__shade i { animation: wx-drift var(--s, 120s) linear infinite; }
+  .wx__shade--far i { animation-duration: calc(var(--s, 120s) * 2.4); }
+  .wx.is-paused i { animation-play-state: paused; }
+  .wx.is-still i { animation: none; }
+}
+@keyframes wx-drift {
+  to { transform: translate3d(-50%, 0, 0); }
+}

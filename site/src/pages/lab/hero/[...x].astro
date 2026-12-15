@@ -1,15 +1,29 @@
 ---
-// Hero lab (BUILD-PLAN 8a): the real home hero with the code-drawn sea, at any hour and in any weather, for
-// judging realism and for the frame captures (scripts/hero/capture.mjs). Built ONLY with MOTION_LAB=1
-// (`npm run build:lab`), never in a normal build or a deploy; noindex.
-//   /lab/hero/?time=dawn|day|dusk|night&sky=clear|overcast|fog|storm
-// The page moves the clock to an instant of the asked-for hour and answers the weather look-up itself; nothing
-// in the site's own code knows about it, except that the hero does not adapt or give up here (`data-lab`)
-// and leaves its sea on `window.sea` so a capture can step it frame by frame.
+// Hero lab: the real home hero at any hour, in any weather, for judging realism and for the review stills.
+// Built ONLY with MOTION_LAB=1 (`npm run build:lab`), never in a normal build or a deploy; noindex.
+// To see the loops under the weather: `PUBLIC_MEDIA_BASE=/hero/video/ npm run build:lab && npm run preview`.
+//
+//   /lab/hero/?time=dawn|day|dusk|night        the hour
+//   &wx=NAME        a whole reading by name (PRESETS in src/data/weather.ts): clear partly overcast mist fog
+//                   fog-dense drizzle rain-light rain rain-heavy thunder windy santa-ana haze smoke
+//                   sea-moderate sea-choppy
+//   then any single reading on top of it (or on a clear, calm day):
+//   &rain=drizzle|light|moderate|heavy   &thunder=1   &fog=1 (or fog=dense)   &mist=1   &haze=1   &smoke=1
+//   &vis=MILES   &cloud=0..4   &wind=KNOTS   &gust=KNOTS   &dir=DEGREES   &humidity=PERCENT
+//   &swell=FEET   &period=SECONDS   &sea=calm|moderate|choppy (sets wind and swell to make that sea state)
+//   &still          hold everything still, as reduced motion does
+//   &sky=clear|overcast|fog|storm   the old switch: kept for scripts/hero/capture.mjs
+// e.g. /lab/hero/?rain=heavy&fog=1   /lab/hero/?time=night&wx=thunder   /lab/hero/?wx=santa-ana&time=dusk
+//
+// The page moves the clock to an instant of the asked-for hour and answers the weather look-up itself with the
+// reading; the site's own code then does everything it does with a real one (thresholds, picture, effects).
+// The hero knows only that it is the lab (`data-lab`): it always loads the weather module and leaves it on
+// `window.wx` (wx.flash() fires a lightning flash for a capture).
 import Base from '../../../layouts/Base.astro';
 import Hero from '../../../components/Hero.astro';
 import { sun } from '../../../lib/sun';
 import { sceneFor, type Sky, type Time } from '../../../data/scenes';
+import { PRESETS } from '../../../data/weather';
 
 export function getStaticPaths() {
   return process.env.MOTION_LAB ? [{ params: { x: undefined } }] : [];
@@ -29,11 +43,23 @@ for (let ms = 0; ms < 864e5; ms += 3e5) {
 const still: Record<string, string> = {};
 for (const t of ['dawn', 'day', 'dusk', 'night'] as Time[])
   for (const k of ['clear', 'overcast', 'fog', 'storm'] as Sky[]) still[t + k] = sceneFor(t, k);
-const lab = `(function(q,e,t,k,n,f,g){t=q.get('time');k=q.get('sky');
+const lab = `(function(q,e,t,k,n,f,g,c,P,N,v){t=q.get('time');k=q.get('sky');P=${JSON.stringify(PRESETS)};
 if(t&&${JSON.stringify(at)}[t]!=null){n=Math.floor(Date.now()/864e5)*864e5+${JSON.stringify(at)}[t]-Date.now();f=Date.now;Date.now=function(){return f()+n};e.dataset.time=t;e.dataset.scene=t}
-if(k){g=window.fetch;window.fetch=function(u){return String(u).indexOf('conditions')>0?Promise.resolve(new Response(JSON.stringify({sky:k,waterF:64,swellFt:3,periodS:12}))):g.apply(this,arguments)};if(k!='clear'&&!(k=='overcast'&&t=='night'))e.dataset.scene=k}
-if(t)e.dataset.still=${JSON.stringify(still)}[t+(k||'clear')]
+c=Object.assign({},P[q.get('wx')]||(k?P[k=='storm'?'rain':k]:P.clear));
+N=function(a,b,s){v=q.get(a);if(v!=null&&v!==''&&isFinite(v))c[b]=+v*(s||1)};
+if((v=q.get('rain')))v=='0'?delete c.precip:(c.precip=v,c.cloud=4);
+if(q.get('thunder')){c.thunder=true;c.cloud=4}
+if((v=q.get('fog'))){c.obsc='fog';c.visMi=v=='dense'?0.12:0.5;c.cloud=4}
+if(q.get('mist')){c.obsc='mist';c.visMi=3}
+if(q.get('haze')){c.obsc='haze';c.visMi=5}
+if(q.get('smoke')){c.obsc='smoke';c.visMi=3}
+N('vis','visMi');N('cloud','cloud');N('wind','windKt');N('gust','gustKt');N('dir','windDeg');N('humidity','humidity');N('swell','swellFt');N('period','periodS');
+if((v=q.get('sea'))){c.windKt=v=='choppy'?19:v=='moderate'?12:5;c.swellFt=v=='choppy'?7:v=='moderate'?5:3;delete c.gustKt}
+g=window.fetch;window.fetch=function(u){return String(u).indexOf('conditions')>0?Promise.resolve(new Response(JSON.stringify(c))):g.apply(this,arguments)};
+window.labConditions=c;
+if(k){if(k!='clear'&&!(k=='overcast'&&t=='night'))e.dataset.scene=k;if(t)e.dataset.still=${JSON.stringify(still)}[t+k]}
 })(new URLSearchParams(location.search),document.documentElement)`;
+const times = ['dawn', 'day', 'dusk', 'night'];
 ---
 <Base hero noindex title="Hero lab" description="The home hero with the code-drawn sea, at any hour.">
   <main id="main">
@@ -42,6 +68,16 @@ if(t)e.dataset.still=${JSON.stringify(still)}[t+(k||'clear')]
     <script is:inline>document.querySelector('[data-hero]').dataset.lab = '';</script>
     <section style="padding: 6rem var(--gutter) 60svh">
       <p class="label">Hero lab · lab only</p>
+      <p id="lab-reading" style="margin: 1rem 0; font: 0.8125rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere"></p>
+      <table style="font-size: 0.875rem; border-spacing: 0.75rem 0.25rem">
+        {Object.keys(PRESETS).map((name) => (
+          <tr>
+            <th scope="row" style="text-align: left; font-weight: 400">{name}</th>
+            {times.map((t) => <td><a href={`/lab/hero/?time=${t}&wx=${name}`}>{t}</a></td>)}
+          </tr>
+        ))}
+      </table>
+      <script is:inline>document.getElementById('lab-reading').textContent = JSON.stringify(window.labConditions);</script>
     </section>
   </main>
 </Base>

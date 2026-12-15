@@ -1,6 +1,9 @@
 // Hero (04 §3, DESIGN-DECISIONS §2.3 and §4): the still is already painted by the time this runs. This file
 // adds, in order and only where allowed: the weather tint, the live readout, the hero loop (or the retired
-// moving sea, if SEA_LIVE were switched back on) and the gull shadows.
+// moving sea, if SEA_LIVE were switched back on), the gull shadows and the live weather (rain, fog, haze, wind:
+// wx.ts, loaded only when the reading calls for it).
+// When the scene changes (day into golden hour, the marine layer burning off) the old picture cross-fades
+// into the new one: the old poster fades out over the new, and the new loop fades in over the old.
 // The still is the poster of the scene's loop (frame 1), so the loop fades in over its own first frame.
 // The loop is asked for only after the page has loaded (the poster, the LCP element, is in) and the browser is
 // idle; never with reduced motion, Save-Data or a slow link (a play button instead).
@@ -8,6 +11,8 @@
 import { clipFor, MEDIA_BASE, PORTRAIT, sceneFor, type Clip } from '../data/scenes';
 import { GEO, lookFor, matteFor, SEA_LIVE } from '../data/sea';
 import { startScene, sunriseText, type Conditions, type Scene } from './scene';
+import { showsWx } from '../data/weather';
+import type { WxFx } from './wx';
 import type { Sea } from './sea';
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -55,12 +60,20 @@ if (hero) {
   let canvas: HTMLCanvasElement | undefined;
   let seaRun = 0;
   let liveOn = false; // something is moving on screen (the gulls fly only then)
+  // Live weather (wx.ts). `fxOn`: the visitor has not said no to motion (quiet(), their own pause, a refused
+  // autoplay); it is the loop's `playing` wish kept apart, because rain can fall over a still.
+  let wx: WxFx | undefined;
+  let wxLoad = false;
+  let fxOn = !quiet() && !stored();
+  // The lab page can hold the weather still for a capture (`?still`), as reduced motion would.
+  const wxLab = lab ? new URLSearchParams(location.search) : undefined;
 
   /** Pause button: hidden until there is something to pause or play (never a control that does nothing). */
   const show = () => {
-    button.hidden = !clip && !canSea;
-    button.dataset.state = playing ? 'playing' : 'paused';
-    button.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+    button.hidden = !clip && !canSea && !wx?.moving;
+    const on = clip || canSea ? playing : fxOn;
+    button.dataset.state = on ? 'playing' : 'paused';
+    button.setAttribute('aria-label', on ? 'Pause video' : 'Play video');
   };
 
   /** One place decides whether anything moves: wanted, on screen, tab visible (08 §6 rule 6). */
@@ -68,6 +81,8 @@ if (hero) {
     const run = playing && inView && !document.hidden;
     if (video) run ? video.play().catch(() => {}) : video.pause();
     sea?.run(run);
+    wx?.motion(fxOn);
+    wx?.run(fxOn && inView && !document.hidden);
     if (run && scene?.sunny && !reduce.matches && liveOn) {
       if (!stopGulls) {
         stopGulls = () => {}; // claimed while the module loads
@@ -167,7 +182,7 @@ if (hero) {
     v.setAttribute('aria-hidden', 'true');
     v.tabIndex = -1;
     v.disablePictureInPicture = true;
-    const key = clipKey;
+    const key = (v.dataset.key = clipKey);
     const files = clip[portrait.matches ? 'p' : 'l'].filter((file) => v.canPlayType(file.type));
     let shown = false;
     let watch = 0;
@@ -179,6 +194,7 @@ if (hero) {
       if (v !== video) return;
       drop(v);
       playing = false;
+      if (refused) fxOn = false; // Low Power Mode or a data saver said no to motion: the weather holds still too
       if (!refused) {
         broken.add(key);
         clip = undefined;
@@ -212,9 +228,11 @@ if (hero) {
       () => {
         shown = true;
         clearInterval(watch);
-        v.classList.add('is-on'); // 900 ms fade, in hero.css
+        // 900 ms fade over its own poster; a slower one over the scene it replaces (hero.css)
+        if (old && old.dataset.key !== key) v.classList.add('hero__video--cross');
+        v.classList.add('is-on');
         liveOn = true;
-        if (old) setTimeout(() => drop(old), 1000);
+        if (old) setTimeout(() => drop(old), 2600);
         show();
         sync();
       },
@@ -226,7 +244,7 @@ if (hero) {
   };
 
   const setClip = () => {
-    let found = canSea ? (['sea'] as const) : scene && clipFor(scene.time, scene.sky);
+    let found = canSea ? (['sea'] as const) : scene && clipFor(scene.time, scene.sky, scene.weather?.sea);
     if (found && broken.has(found[0])) found = undefined;
     if (found?.[0] === clipKey) return;
     clipKey = found?.[0] ?? '';
@@ -259,8 +277,28 @@ if (hero) {
     readout.hidden = false;
   };
 
+  /** The live weather: fetched only when this reading shows something (most San Diego days it does not). */
+  const setWx = () => {
+    const w = scene?.weather;
+    if (!scene || !w) return;
+    if (wx) wx.set(w, scene.time);
+    else if (!wxLoad && (lab || showsWx(w, scene.time))) {
+      wxLoad = true;
+      void import('./wx').then((m) => {
+        tint.classList.remove('is-on');
+        wx = m.startWx(media, portrait, !!net?.saveData);
+        wx.set(scene!.weather!, scene!.time);
+        if (wxLab) (window as unknown as { wx: WxFx }).wx = wx;
+        if (wxLab?.has('still')) fxOn = false;
+        show();
+        sync();
+      }, () => scene && scene.theme !== scene.time && ((tint.dataset.scene = scene.theme), tint.classList.add('is-on'))); // no layers: the tint after all
+    }
+    show();
+  };
+
   button.addEventListener('click', () => {
-    playing = !playing;
+    playing = fxOn = !(clip || canSea ? playing : fxOn);
     try {
       playing ? localStorage.removeItem('heroPaused') : (localStorage.heroPaused = '1');
     } catch {}
@@ -269,7 +307,7 @@ if (hero) {
     sync();
   });
   // the sea is drawn to the hero's own size: re-measure when it changes (address bar, rotation, window)
-  new ResizeObserver(() => sea?.fit()).observe(hero);
+  new ResizeObserver(() => (sea?.fit(), wx?.fit())).observe(hero);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     sync();
@@ -277,21 +315,41 @@ if (hero) {
   document.addEventListener('visibilitychange', sync);
   // Back from another page (Safari keeps the page whole, with its video paused): pick the loop up again.
   addEventListener('pageshow', (e) => e.persisted && sync());
-  portrait.addEventListener('change', () => (video || sea) && load());
+  portrait.addEventListener('change', () => (wx?.fit(), (video || sea) && load()));
   // reduced motion switched on while the page is open: stop (the visitor can still press play)
   reduce.addEventListener('change', () => {
     if (!reduce.matches) return;
-    playing = false;
+    playing = fxOn = false;
     show();
     sync();
   });
 
+  /** Swaps the poster with a cross-fade: a copy of the old picture stays on top and fades out once the new one is in. */
+  const setStill = (key: string) => {
+    const picture = still.parentElement!;
+    const ghost = !reduce.matches && still.currentSrc ? (picture.cloneNode(true) as HTMLElement) : undefined;
+    for (const el of hero.querySelectorAll<HTMLImageElement | HTMLSourceElement>('[data-srcset]'))
+      el.srcset = el.dataset.srcset!.replace(/\{s\}/g, key);
+    if (!ghost) return;
+    const img = ghost.querySelector('img')!;
+    img.removeAttribute('fetchpriority');
+    img.classList.add('hero__ghost');
+    picture.after(ghost);
+    const fade = () => {
+      img.classList.add('is-out'); // 1.8 s, hero.css
+      setTimeout(() => ghost.remove(), 2000);
+    };
+    // the browser keeps showing the old picture in `still` until the new one has loaded
+    still.addEventListener('load', fade, { once: true });
+    still.addEventListener('error', fade, { once: true });
+  };
+
   startScene((next, conditions) => {
     scene = next;
-    // A sky the picture does not show (fog over a clear poster) is told by a tint over the media. A borrowed
-    // time (dawn shows dusk's poster) is already told by the page's own theme.
-    const key = sceneFor(next.time, next.sky);
-    const shown = key === `${next.time}-${next.sky}` || next.theme === next.time;
+    const key = sceneFor(next.time, next.sky, next.weather?.sea);
+    // A sky the picture does not show is told by the weather layers (wx.ts: grade, veil, rain). The flat tint
+    // is only their stand-in: for a reading they have nothing for, and until they have loaded.
+    const shown = key.split('-')[1] === next.sky || next.theme === next.time || !!wx || (!!next.weather && showsWx(next.weather, next.time));
     if (!shown) tint.dataset.scene = next.theme;
     tint.classList.toggle('is-on', !shown);
     if (key !== stillKey) {
@@ -299,12 +357,12 @@ if (hero) {
       // is ready); its clip follows in setClip and fades in over it
       stillKey = key;
       document.documentElement.dataset.still = key;
-      for (const el of hero.querySelectorAll<HTMLImageElement | HTMLSourceElement>('[data-srcset]'))
-        el.srcset = el.dataset.srcset!.replace(/\{s\}/g, key);
+      setStill(key);
       if (sea) still.addEventListener('load', () => sea && load(), { once: true }); // the sea reads the new still
     }
     if (SEA_LIVE) sea?.look(lookFor(next.time, next.sky));
     fill(conditions);
+    setWx();
     afterLoad(setClip);
   });
 }
