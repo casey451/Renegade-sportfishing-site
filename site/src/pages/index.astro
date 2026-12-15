@@ -11,8 +11,34 @@ import Stats from '../components/Stats.astro';
 import InfoRows from '../components/InfoRows.astro';
 import Shot from '../components/Shot.astro';
 import Arrow from '../components/Arrow.astro';
+import { DIRECTIONS_HREF, EMAIL, INSTAGRAM, LANDING, PHONE, SHARE } from '../data/site';
+
+// JSON-LD (04 §6): facts from src/data/site.ts only. No review or rating markup (self-written reviews are ignored).
+// No offers or priceRange: prices must include the card fee (03), and the fee is not yet settled. No geo: no
+// coordinates in the repo yet. Phone, email and Instagram join the markup as soon as they are set in site.ts.
+const description = 'Open-party and private sportfishing trips from H&M Landing, San Diego. Half day to 2.5 day. Book online.';
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: 'Renegade Sportfishing',
+  description,
+  url: new URL('/', Astro.site).href,
+  image: new URL(SHARE.src, Astro.site).href,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: LANDING.street,
+    addressLocality: LANDING.locality,
+    addressRegion: LANDING.region,
+    postalCode: LANDING.postalCode,
+    addressCountry: LANDING.country,
+  },
+  hasMap: DIRECTIONS_HREF,
+  ...(PHONE ? { telephone: PHONE.display } : {}),
+  ...(EMAIL ? { email: EMAIL.mailto } : {}),
+  ...(INSTAGRAM ? { sameAs: [INSTAGRAM.href] } : {}),
+};
 ---
-<Base hero title="Renegade Sportfishing | San Diego Fishing Charters" description="Open-party and private sportfishing trips from H&M Landing, San Diego. Half day to 2.5 day. Book online.">
+<Base hero title="Renegade Sportfishing | San Diego Fishing Charters" description={description} jsonld={localBusiness}>
   <main id="main">
     <Hero />
 

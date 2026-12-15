@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import { existsSync, readdirSync, rmdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import sitemap from '@astrojs/sitemap';
 import cspHash from './integrations/csp-hash.mjs';
 
 // Stand-in gallery photos (public/gallery/stand-in/, 05 task 8) are for the lab route only: a normal build drops them.
@@ -20,7 +21,12 @@ const noStandIns = {
 // first paint (04 §3) are allowed by hash, which csp-hash writes into dist/_headers. No 'unsafe-inline' for scripts.
 export default defineConfig({
   output: 'static',
-  integrations: [cspHash(), noStandIns],
+  // sitemap-index.xml (04 §6): the lab routes and the 404 are left out (the lab is also noindex).
+  integrations: [
+    cspHash(),
+    noStandIns,
+    sitemap({ filter: (page) => !page.includes('/lab/') && !page.endsWith('/404/') && !page.endsWith('/404.html') }),
+  ],
   site: 'https://renegadesportfishingsd.com',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'auto' },

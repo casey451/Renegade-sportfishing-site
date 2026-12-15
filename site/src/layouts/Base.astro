@@ -6,6 +6,7 @@ import bootSource from '../scripts/boot.js?raw';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
 import { BAND_PORTRAIT, SEA, seaSet } from '../data/photos';
 import Header from '../components/Header.astro';
+import { SHARE } from '../data/site';
 import Footer from '../components/Footer.astro';
 
 interface Props {
@@ -17,10 +18,20 @@ interface Props {
   band?: boolean;
   /** Keep the page out of search results (test pages). */
   noindex?: boolean;
+  /** Give the page a canonical link to its own address. The 404 turns it off: it is not a page to index (04 §6). */
+  canonical?: boolean;
   /** The shared footer (every page). Only the 404 turns it off: it ends on one label line instead (O19). */
   footer?: boolean;
+  /** Structured data for this page (JSON-LD, 04 §6). Only the home page passes one. */
+  jsonld?: Record<string, unknown>;
 }
-const { title, description, hero = false, band = false, noindex = false, footer = true } = Astro.props;
+const { title, description, hero = false, band = false, noindex = false, footer = true, canonical: withCanonical = true, jsonld } = Astro.props;
+
+// Canonical is the page's own address (04 §6). Noindex pages (the lab) and the 404 have none.
+const canonical = withCanonical && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const shareImage = new URL(SHARE.src, Astro.site).href;
+// Escape "<" so no string in the data can close the script element early.
+const ld = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '';
 
 // boot.js runs inline before first paint (04 §3). Its CSP hash is added to dist/_headers by integrations/csp-hash.mjs.
 const preload = hero
@@ -39,8 +50,29 @@ const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0C1D2E" />
+    <!-- Social cards (04 §6). The share image is one 1200 x 630 still for every page. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Renegade Sportfishing" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content={String(SHARE.w)} />
+    <meta property="og:image:height" content={String(SHARE.h)} />
+    <meta property="og:image:alt" content={SHARE.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    <meta name="twitter:image:alt" content={SHARE.alt} />
+    {ld && <script type="application/ld+json" set:html={ld}></script>}
     <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin />
     <!-- No script: the Menu button gives way to a link that opens the menu as a :target. With no sentinel the

@@ -30,6 +30,8 @@ jobs:
         run: npm run test:worker
       - name: Word budget (02 §8)
         run: npm run test:words
+      - name: Copy check (02 §9 banned and avoid terms)
+        run: npm run test:copy
       - name: axe (WCAG 2.2 AA + best practices)
         run: npm run test:axe
       - name: Lighthouse CI (04 §2 budgets)

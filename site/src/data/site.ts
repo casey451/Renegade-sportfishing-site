@@ -71,3 +71,12 @@ export const DIRECTIONS_HREF = 'https://www.google.com/maps/search/?api=1&query=
 export const LOGO = { avif: '/brand/logo-compact.v1.avif', webp: '/brand/logo-compact.v1.webp', w: 228, h: 108 };
 /** Footer logo, with the COAST TO COAST line (02 §7). Also a stand-in from the same card, at the card's own size (no upscaling). */
 export const LOGO_FULL = { avif: '/brand/logo-full.v1.avif', webp: '/brand/logo-full.v1.webp', w: 644, h: 336 };
+
+/**
+ * Share card (04 §6): the 1200 × 630 image for Open Graph and Twitter, on every page. Made from the hero's day still
+ * until a real share photo exists (scripts/stand-in/make_share.py; a stand-in, so it is not the final card).
+ */
+export const SHARE = { src: '/og/share.v1.jpg', w: 1200, h: 630, alt: 'Renegade Sportfishing' };
+
+/** The landing's postal address in parts, for JSON-LD (04 §6). Same place as ADDRESS and DIRECTIONS_HREF. */
+export const LANDING = { street: '2803 Emerson St', locality: 'San Diego', region: 'CA', postalCode: '92106', country: 'US' };

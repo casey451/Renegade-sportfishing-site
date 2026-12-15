@@ -12,7 +12,7 @@ import { bookLink } from '../scripts/booking';
 
 const year = new Date().getFullYear();
 ---
-<Base footer={false} title="Page not found | Renegade Sportfishing" description="That page is not here. Book a trip with Renegade Sportfishing.">
+<Base footer={false} canonical={false} title="Page not found | Renegade Sportfishing" description="That page is not here. Book a trip with Renegade Sportfishing.">
   <div class="nf" data-scene="night">
     <picture class="nf__sea">
       <source type="image/avif" media={PORTRAIT} srcset={seaSet('p', 'avif', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
