@@ -354,3 +354,11 @@ No real phones here: everything below is headless Chrome. The real-device script
   - Under 17:10 the eyebrow drops its dash (it reached the bow).
   - Known limits: a landscape window squarer than 5:4, or 4:3 and under about 590 px tall, can still bring copy and hull together (no common device); the 400% zoom reflow case (320×256) is unchanged. Gull shadows still read `--hero-pos` (percentages kept). Not checked on a real iPad or iPhone.
   - Tests: `npm run build`, full `npm test` passes. Before/after grid: `rw/final/hero-framing.jpg` (outside the repo).
+
+
+## Dec 15, hero video hosting (Casey's yes: "do it all")
+- Cloudflare: renegadesportfishingsd.com added on the free plan; GoDaddy nameservers switched to james/kenia.ns.cloudflare.com (domain was parked, no MX, nothing lost). Zone active.
+- R2 bucket `renegade-media` created; custom domain `media.renegadesportfishingsd.com` connected.
+- Cache rules (Cloudflare's iOS/Safari MP4 guide): 1 `*.mp4` eligible for cache + respect strong ETags; 2 `*.mp4` bypass cache, placed last.
+- Casey uploaded the 24 loops through the dashboard; they landed in `hero/renegade-hero-videos/`, so production `PUBLIC_MEDIA_BASE` is `https://media.renegadesportfishingsd.com/hero/renegade-hero-videos/`. Checked: all 24 answer a range request with 206 and video/mp4, strong ETag. Each file has an extra 5,875-byte C2PA `uuid` box (content credentials added on download); streams identical to `rw/final`, so the manifest's byte counts are 5,875 low for the hosted copies.
+- Not deployed: the site stays on Cloudflare's copy of the parked page until Casey chooses to launch.
