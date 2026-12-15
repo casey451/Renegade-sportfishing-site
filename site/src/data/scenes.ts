@@ -35,16 +35,16 @@ export const baseFor = (time: Time, sky: Sky): SceneKey => {
 };
 
 // ---- Sea state (Dec 15): rougher water is a clip, never code ----------------------------------------
-// The four loops are all the same sea: light wind, small chop on a long low swell (`calm`). When Casey approves
-// rougher-water loops (notes.md, "Dec 15, live weather", shopping list), they are added HERE and nowhere else:
+// The four scene loops are all the same sea: light wind, small chop on a long low swell (`calm`). Rougher-water
+// loops are named HERE and nowhere else (notes.md, "Dec 15, rough-water clips"):
 //   1. name the sea states a scene has a loop for, e.g. `'day-overcast': ['choppy']`;
-//   2. put the files beside the others as {scene}-{sea}.{l|p}.v1.{av1|hevc|h264}.mp4 (R2, and the local copy);
+//   2. put the files beside the others as {scene}-{sea}.{l|p}.v2.{av1|hevc|h264}.mp4 (R2, and the local copy);
 //   3. write their posters as {scene}-{sea}-{l1920,l1280,p1080,p720}.v3.{avif,webp} in public/hero/.
 // `sceneFor` then picks them from the live wind and swell (thresholds: `T` and `seaOf` in weather.ts). A sea
 // state with no loop uses the nearest calmer one that exists, down to the calm loop. `npm run test:scene`
 // checks that every loop and poster named here is on disk.
 export type Rough = Exclude<SeaState, 'calm'>;
-export const SEA_CLIPS: Partial<Record<SceneKey, readonly Rough[]>> = {};
+export const SEA_CLIPS: Partial<Record<SceneKey, readonly Rough[]>> = { 'day-overcast': ['choppy'] };
 export type PictureKey = SceneKey | `${SceneKey}-${Rough}`;
 /** Every picture there is: the scenes and their rougher-water versions. */
 export const PICTURES: PictureKey[] = SCENES.flatMap((key) => [key, ...(SEA_CLIPS[key] ?? []).map((sea) => `${key}-${sea}` as const)]);
@@ -84,7 +84,7 @@ export const stillSet = (plate: Plate, format: 'avif' | 'webp') =>
 
 // ---- Clips ----------------------------------------------------------------------------------------
 // The loops are NOT in the repo (about 52 MB). They live on R2 (04 §1, §3 step 8) under versioned names
-// {scene}.{plate}.v1.{codec}.mp4; `p` is 720 x 1280 (phones, held upright), `l` 1920 x 1080.
+// {scene}.{plate}.v1.{codec}.mp4 (rougher water: {scene}-{sea}.{plate}.v2.{codec}.mp4); `p` is 720 x 1280 (phones, held upright), `l` 1920 x 1080.
 // Where they are read from is decided at build time (astro.config.mjs, `__MEDIA_BASE__`):
 //   PUBLIC_MEDIA_BASE set     that address, e.g. https://media.renegadesportfishingsd.com/hero/ once uploaded
 //   unset, `npm run dev`      /hero/video/ (a local, git-ignored copy in public/hero/video/)
@@ -104,10 +104,14 @@ export const CODECS: Record<Plate, [codec: string, codecs: string][]> = {
   l: [['av1', 'av01.0.08M.10'], ['hevc', 'hvc1.1.6.L120.90'], ['h264', 'avc1.640032']],
   p: [['av1', 'av01.0.05M.10'], ['hevc', 'hvc1.1.6.L93.90'], ['h264', 'avc1.64001f']],
 };
+/** The four scene loops (Dec 14) are v1; the rougher-water loops (Dec 15) are v2. A replaced loop gets a new
+ *  version here, never an overwrite. */
 export const CLIP_VERSION = 'v1';
+export const SEA_CLIP_VERSION = 'v2';
+export const clipVersion = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? CLIP_VERSION : SEA_CLIP_VERSION);
 const encodes = (key: PictureKey, plate: Plate): ClipFile[] =>
   CODECS[plate].map(([codec, codecs]) => ({
-    src: `${key}.${plate}.${CLIP_VERSION}.${codec}.mp4`,
+    src: `${key}.${plate}.${clipVersion(key)}.${codec}.mp4`,
     type: `video/mp4; codecs="${codecs}"`,
   }));
 
