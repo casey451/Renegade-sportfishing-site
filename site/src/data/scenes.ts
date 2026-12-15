@@ -109,9 +109,13 @@ export const CODECS: Record<Plate, [codec: string, codecs: string][]> = {
 export const CLIP_VERSION = 'v1';
 export const SEA_CLIP_VERSION = 'v2';
 export const clipVersion = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? CLIP_VERSION : SEA_CLIP_VERSION);
+/** The rougher-water loops sit one folder down on R2 (and in public/hero/video/ locally), where they were
+ *  uploaded on Dec 15: hero/renegade-hero-videos/renegade-choppy-clips/. */
+export const SEA_CLIP_DIR = 'renegade-choppy-clips/';
+const clipDir = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? '' : SEA_CLIP_DIR);
 const encodes = (key: PictureKey, plate: Plate): ClipFile[] =>
   CODECS[plate].map(([codec, codecs]) => ({
-    src: `${key}.${plate}.${clipVersion(key)}.${codec}.mp4`,
+    src: `${clipDir(key)}${key}.${plate}.${clipVersion(key)}.${codec}.mp4`,
     type: `video/mp4; codecs="${codecs}"`,
   }));
 

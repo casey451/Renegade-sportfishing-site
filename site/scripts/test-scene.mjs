@@ -10,7 +10,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { sun, sunrise } from '../src/lib/sun.ts';
-import { CODECS, clipVersion, PICTURES, SCENES, SEA_CLIPS, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
+import { CODECS, clipVersion, PICTURES, SCENES, SEA_CLIPS, SEA_CLIP_DIR, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
 import { PRESETS, T, seaOf, showsWx, weatherOf, wxOf } from '../src/data/weather.ts';
 
 let failed = false;
@@ -184,7 +184,7 @@ if (existsSync(videoDir)) {
   for (const key of PICTURES)
     for (const [plate, list] of Object.entries(CODECS))
       for (const [codec, codecs] of list) {
-        const url = new URL(`${key}.${plate}.${clipVersion(key)}.${codec}.mp4`, videoDir);
+        const url = new URL(`${SCENES.includes(key) ? '' : SEA_CLIP_DIR}${key}.${plate}.${clipVersion(key)}.${codec}.mp4`, videoDir);
         if (!existsSync(url)) { fail(`missing ${url.pathname}`); continue; }
         const got = codecOf(readFileSync(url));
         files++;
