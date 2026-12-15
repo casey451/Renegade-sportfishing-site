@@ -1,7 +1,7 @@
 ---
 // 404 (DESIGN-DECISIONS §2.8, O19). One screen, no scroll, an open night sea with no boat (the boat isn't here).
-// The scene is the boat-free night sea plate the scenic bands use at night (src/data/photos.ts; task 9), always
-// night whatever the hour, written straight into the HTML (no script picks it). Copy is 02 §7: "Wrong spot." and Book a Trip, plus
+// The scene is the `out` view's night plate (src/data/photos.ts: AI-made scenery, a moon path on an empty sea),
+// always night whatever the hour, written straight into the HTML (no script picks it). Copy is 02 §7: "Wrong spot." and Book a Trip, plus
 // the one label line at the bottom in place of the footer. Effects by name: arrive only.
 import '../styles/ui.css';
 import '../styles/motion.css';
@@ -15,10 +15,10 @@ const year = new Date().getFullYear();
 <Base footer={false} canonical={false} title="Page not found | Renegade Sportfishing" description="That page is not here. Book a trip with Renegade Sportfishing.">
   <div class="nf" data-scene="night">
     <picture class="nf__sea">
-      <source type="image/avif" media={PORTRAIT} srcset={seaSet('p', 'avif', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
-      <source type="image/webp" media={PORTRAIT} srcset={seaSet('p', 'webp', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
-      <source type="image/avif" srcset={seaSet('l', 'avif', 'night')} sizes="max(100vw, 234vh)" />
-      <img srcset={seaSet('l', 'webp', 'night')} sizes="max(100vw, 234vh)" width={SEA.l.w} height={SEA.l.h} alt="" fetchpriority="high" decoding="async" />
+      <source type="image/avif" media={PORTRAIT} srcset={seaSet('out', 'p', 'avif', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
+      <source type="image/webp" media={PORTRAIT} srcset={seaSet('out', 'p', 'webp', 'night')} sizes="max(100vw, 80vh)" width={SEA.p.w} height={SEA.p.h} />
+      <source type="image/avif" srcset={seaSet('out', 'l', 'avif', 'night')} sizes="max(100vw, 234vh)" />
+      <img srcset={seaSet('out', 'l', 'webp', 'night')} sizes="max(100vw, 234vh)" width={SEA.l.w} height={SEA.l.h} alt="" fetchpriority="high" decoding="async" />
     </picture>
     <div class="nf__scrim" aria-hidden="true"></div>
     <main id="main" class="nf__copy" data-budget="title-band">

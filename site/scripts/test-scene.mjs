@@ -7,10 +7,14 @@
 //     thresholds, which picture each time and sky borrows, and that every poster the data names is on disk.
 //  4. If the hero loops are present locally (public/hero/video/), every file named in scenes.ts exists and
 //     its `codecs` string matches the file's own av1C / hvcC / avcC box (the strings ffprobe's fields give).
+//  5. Scenery (src/data/photos.ts): every band plate (view × time × shape × width) and the wake's posters are on
+//     disk and carry the "generated" label; the wake loop's files match their codecs strings when present; wake.ts
+//     keeps the Safari rule.
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { sun, sunrise } from '../src/lib/sun.ts';
 import { CODECS, clipVersion, PICTURES, SCENES, SEA_CLIPS, SEA_CLIP_DIR, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
+import { SEA, VIEWS, WAKE, seaSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
 import { PRESETS, T, seaOf, showsWx, weatherOf, wxOf } from '../src/data/weather.ts';
 
 let failed = false;
@@ -191,7 +195,35 @@ if (existsSync(videoDir)) {
         if (got !== codecs) fail(`${key}.${plate} ${codec}: file says ${got}, scenes.ts says ${codecs}`);
       }
   if (!failed) console.log(`ok   ${files} hero loops in public/hero/video/ match their codecs strings`);
+  // 5. the wake loop (scenery), in its own folder
+  const wake = ['l', 'p'].flatMap((plate) => wakeFiles(plate, './').map((file) => [file, new URL(file.src, videoDir)]));
+  if (wake.every(([, url]) => existsSync(url))) {
+    for (const [file, url] of wake) {
+      const got = codecOf(readFileSync(url));
+      if (!file.type.includes(`"${got}"`)) fail(`${file.src}: file says ${got}, photos.ts says ${file.type}`);
+    }
+    if (!failed) console.log(`ok   ${wake.length} wake loops in public/hero/video/${WAKE.dir} match their codecs strings`);
+  } else console.log(`skip wake loop codec check: not all of public/hero/video/${WAKE.dir} is here`);
 } else console.log('skip hero loop codec check: no public/hero/video/ (the loops are on R2, not in git)');
+
+// 5. Scenery plates and the wake's posters: on disk, and labelled as generated inside the file.
+{
+  const pub = new URL('../public', import.meta.url).pathname;
+  const names = [
+    ...Object.keys(VIEWS).flatMap((view) => ['dawn', 'day', 'dusk', 'night'].flatMap((time) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => seaSet(view, plate, f, time))))),
+    ...['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => wakeSet(plate, f))),
+  ].flatMap((set) => set.split(', ').map((entry) => entry.split(' ')[0]));
+  let n = 0;
+  for (const name of names) {
+    if (!existsSync(pub + name)) { fail(`missing ${name}`); continue; }
+    n++;
+    if (!readFileSync(pub + name).includes('trainedAlgorithmicMedia')) fail(`${name} has no "generated" label (encode-images.py --ai)`);
+  }
+  if (Object.values(VIEWS).some((v) => v.made !== 'ai') || WAKE.made !== 'ai' || !SEA.p) fail('photos.ts: scenery must be marked made: ai');
+  if (!failed) console.log(`ok   ${n} scenery plates and wake posters on disk, each labelled as generated`);
+  const wake = readFileSync(new URL('../src/scripts/wake.ts', import.meta.url), 'utf8').replace(/\/\/.*|\/\*[^]*?\*\//g, '');
+  if (/preload\s*=\s*['"]none|createElement\(['"]source/.test(wake)) fail('wake.ts: preload="none" or <source> on the wake loop (breaks Safari)');
+}
 
 // The hero loop must never be a <video preload="none"> with <source> children: WebKit (Safari, every iPhone
 // browser) does not start that download after play(), and the loop never shows (found live, Dec 15).

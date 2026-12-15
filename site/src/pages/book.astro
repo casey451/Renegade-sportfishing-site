@@ -24,9 +24,9 @@ import ScenicBand from '../components/ScenicBand.astro';
 import Arrow from '../components/Arrow.astro';
 import { scheduleHref } from '../scripts/booking';
 ---
-<Base band title="Book a Trip | Renegade Sportfishing" description="Open-party trips and private charter rates on the Renegade, from H&M Landing, San Diego. Half day to 2.5 day.">
+<Base band="out" title="Book a Trip | Renegade Sportfishing" description="Open-party trips and private charter rates on the Renegade, from H&M Landing, San Diego. Half day to 2.5 day.">
   <main id="main">
-    <ScenicBand title="Book a Trip" x={0.3} y={45} />
+    <ScenicBand view="out" title="Book a Trip" x={0.55} y={45} />
 
     <div class="wrap bk" data-bk>
       <script is:inline>/[?&]id=\d{1,9}-\d{8}(&|$)/.test(location.search)&&(document.documentElement.classList.add('bk-wait'),setTimeout(function(){document.documentElement.classList.remove('bk-wait')},8e3))</script>

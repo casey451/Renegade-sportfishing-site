@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Stand-in plates for page composition (05 tasks 9 and 13). NOT launch photos.
 
+Dec 15: the `sea` family is RETIRED. The scenic bands and the 404 now use the scenery plates
+(scripts/scenery/make_scenery.py; src/data/photos.ts VIEWS). Run this script with `--only vessel`.
+
 Two families, both cut from Casey's lettered master pictures (../art/processed/), the same pictures the hero
 stills come from (scripts/hero/photo_stills.py), so every page shows one boat and one sea:
 

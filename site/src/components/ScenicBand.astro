@@ -1,8 +1,9 @@
 ---
-// The scenic band every inner page opens with (DESIGN-DECISIONS §2.2, O20; 05 task 9): open sea and sky in the
-// current scene, no boat, eyebrow and title bottom-left. One plate per time of day is shared by every page
-// (cached once); pages differ only by where they sit on it: `x` (0 = open water at the left … 1 = the coast and
-// downtown at the right) and `y` (object-position, where the band is shorter than the plate: low = more sky, high = more water).
+// The scenic band every inner page opens with (DESIGN-DECISIONS §2.2, O20; 05 task 9): sea and sky in the
+// current scene, no boat, eyebrow and title bottom-left. Each page names its `view` (src/data/photos.ts VIEWS:
+// AI-made scenery, Dec 15), which has a plate for each time of day; `x` slides the page along the plate (0 = its
+// left edge … 1 = its right) and `y` is object-position where the band is shorter than the plate (low = more sky,
+// high = more water).
 // Loading is the hero's (04 §3, O26): boot.js in <head> preloads the plate for the time of day (Base `band`),
 // and the same inline still.js as the hero points the <img> at it before paint. No script: the day plate.
 // Effects by name: arrive (eyebrow, title lines), pull-back + veil (the plate, over the band's own height).
@@ -10,22 +11,24 @@
 //   title    string, or [line, line] to break on phones ("The" / "Renegade"); one line from tablet up
 //   eyebrow  optional label above it (page pages: with a dash on desktop)
 //   quiet    the legal pages: the shell's minimum height and a section-size title (O19)
+//   view     which scenery the page opens on: 'out' | 'blue' | 'kelp' (pass the same one to Base's `band`)
 //   x, y     where the page sits on the plate (see above); y is a percentage
 import '../styles/ui.css';
 import '../styles/page.css';
 import '../styles/motion.css';
 import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
-import { BAND_PORTRAIT, SEA, seaSet } from '../data/photos';
+import { BAND_PORTRAIT, SEA, seaSet, type View } from '../data/photos';
 
 interface Props {
   title: string | [string, string];
   eyebrow?: string;
+  view: View;
   quiet?: boolean;
   x?: number;
   y?: number;
 }
-const { title, eyebrow, quiet = false, x = 0.5, y = 45 } = Astro.props;
+const { title, eyebrow, view, quiet = false, x = 0.5, y = 45 } = Astro.props;
 const lines = typeof title === 'string' ? [title] : title;
 const still = (await transform(stillSource, { minify: true })).code.trim(); // byte-identical to the hero's: one CSP hash
 const { p, l } = SEA;
@@ -33,16 +36,16 @@ const { p, l } = SEA;
 <header class:list={['band', quiet && 'band--quiet', lines.length > 1 && 'band--two']} style={`--band-x:${x};--band-y:${y}%`} data-budget="title-band">
   <div class="band__media" data-pull>
     <picture>
-      <source type="image/avif" media={BAND_PORTRAIT} data-srcset={seaSet('p', 'avif')} sizes={p.sizes} width={p.w} height={p.h} />
-      <source type="image/webp" media={BAND_PORTRAIT} data-srcset={seaSet('p', 'webp')} sizes={p.sizes} width={p.w} height={p.h} />
-      <source type="image/avif" data-srcset={seaSet('l', 'avif')} sizes={l.sizes} />
-      <img class="band__fill" data-srcset={seaSet('l', 'webp')} sizes={l.sizes} width={l.w} height={l.h} alt="" fetchpriority="high" decoding="async" />
+      <source type="image/avif" media={BAND_PORTRAIT} data-srcset={seaSet(view, 'p', 'avif')} sizes={p.sizes} width={p.w} height={p.h} />
+      <source type="image/webp" media={BAND_PORTRAIT} data-srcset={seaSet(view, 'p', 'webp')} sizes={p.sizes} width={p.w} height={p.h} />
+      <source type="image/avif" data-srcset={seaSet(view, 'l', 'avif')} sizes={l.sizes} />
+      <img class="band__fill" data-srcset={seaSet(view, 'l', 'webp')} sizes={l.sizes} width={l.w} height={l.h} alt="" fetchpriority="high" decoding="async" />
     </picture>
     <noscript>
       <picture>
-        <source type="image/avif" media={BAND_PORTRAIT} srcset={seaSet('p', 'avif', 'day')} sizes={p.sizes} />
-        <source type="image/avif" srcset={seaSet('l', 'avif', 'day')} sizes={l.sizes} />
-        <img class="band__fill" srcset={seaSet('l', 'webp', 'day')} sizes={l.sizes} width={l.w} height={l.h} alt="" />
+        <source type="image/avif" media={BAND_PORTRAIT} srcset={seaSet(view, 'p', 'avif', 'day')} sizes={p.sizes} />
+        <source type="image/avif" srcset={seaSet(view, 'l', 'avif', 'day')} sizes={l.sizes} />
+        <img class="band__fill" srcset={seaSet(view, 'l', 'webp', 'day')} sizes={l.sizes} width={l.w} height={l.h} alt="" />
       </picture>
     </noscript>
   </div>

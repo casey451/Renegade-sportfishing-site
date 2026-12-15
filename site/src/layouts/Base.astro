@@ -4,7 +4,7 @@ import '../styles/base.css';
 import { transform } from 'esbuild';
 import bootSource from '../scripts/boot.js?raw';
 import { PORTRAIT, STILLS, STILL_TABLE, stillSet } from '../data/scenes';
-import { BAND_PORTRAIT, SEA, seaSet } from '../data/photos';
+import { BAND_PORTRAIT, SEA, seaSet, type View } from '../data/photos';
 import Header from '../components/Header.astro';
 import { SHARE } from '../data/site';
 import Footer from '../components/Footer.astro';
@@ -14,8 +14,8 @@ interface Props {
   description: string;
   /** The page opens with the home hero: boot.js then also preloads the hero still for the current scene. */
   hero?: boolean;
-  /** The page opens with the scenic band (every inner page): boot.js preloads the sea plate for the current scene. */
-  band?: boolean;
+  /** The page opens with the scenic band (every inner page): boot.js preloads this view's plate for the current time of day. */
+  band?: View;
   /** Keep the page out of search results (test pages). */
   noindex?: boolean;
   /** Give the page a canonical link to its own address. The 404 turns it off: it is not a page to index (04 §6). */
@@ -25,7 +25,7 @@ interface Props {
   /** Structured data for this page (JSON-LD, 04 §6). Only the home page passes one. */
   jsonld?: Record<string, unknown>;
 }
-const { title, description, hero = false, band = false, noindex = false, footer = true, canonical: withCanonical = true, jsonld } = Astro.props;
+const { title, description, hero = false, band, noindex = false, footer = true, canonical: withCanonical = true, jsonld } = Astro.props;
 
 // Canonical is the page's own address (04 §6). Noindex pages (the lab) and the 404 have none.
 const canonical = withCanonical && !noindex ? new URL(Astro.url.pathname, Astro.site).href : undefined;
@@ -37,7 +37,7 @@ const ld = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '';
 const preload = hero
   ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes, STILL_TABLE]
   : band
-    ? [BAND_PORTRAIT, seaSet('p', 'avif'), SEA.p.sizes, seaSet('l', 'avif'), SEA.l.sizes]
+    ? [BAND_PORTRAIT, seaSet(band, 'p', 'avif'), SEA.p.sizes, seaSet(band, 'l', 'avif'), SEA.l.sizes]
     : 0;
 const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload)), { minify: true })).code.trim();
 ---

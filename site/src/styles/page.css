@@ -65,8 +65,9 @@
   pointer-events: none;
   background:
     /* Measured over the dawn and day plates (05 task 15, scripts/a11y-audit.mjs): the header's top shade and the
-       text corner are deep enough for the nav, Book Online and the brass eyebrow at 4.5:1 (were 3.6 and 1.8). */
-    linear-gradient(rgb(7 17 28 / 0.74), rgb(7 17 28 / 0.4) 4.5rem, rgb(7 17 28 / 0) 9rem),
+       text corner are deep enough for the nav, Book Online and the brass eyebrow at 4.5:1 (were 3.6 and 1.8).
+       Dec 15: measured again over the scenery plates (a sun in the sky, glitter on the water): top shade deeper. */
+    linear-gradient(rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.52) 4.5rem, rgb(7 17 28 / 0) 9rem),
     radial-gradient(110% 95% at 0% 100%, rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.62) 50%, rgb(7 17 28 / 0) 100%),
     linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy)); /* the bottom 40% fades into the page */
 }
@@ -87,13 +88,23 @@
 /* The short legal band puts its eyebrow on the horizon, over the brightest sky: a deeper corner (05 task 15). */
 .band--quiet .band__scrim {
   background:
-    linear-gradient(rgb(7 17 28 / 0.74), rgb(7 17 28 / 0.4) 4.5rem, rgb(7 17 28 / 0) 9rem),
+    linear-gradient(rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.52) 4.5rem, rgb(7 17 28 / 0) 9rem),
     radial-gradient(120% 115% at 0% 100%, rgb(7 17 28 / 0.86), rgb(7 17 28 / 0.7) 50%, rgb(7 17 28 / 0) 100%),
     linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy));
 }
 /* A line box for `arrive`: clipped, padded so no ascender or descender is cut, and no taller than its line. */
 .line { display: block; overflow: hidden; padding: 0.14em 0.06em 0.2em; margin: -0.14em -0.06em -0.2em; }
 .line > span { display: block; }
+/* Phones: the band is nearly square, so the eyebrow sits close under the horizon, where the scenery plates are
+   brightest (sun path, marine layer). A deeper, wider corner there (measured Dec 15, scripts/a11y-audit.mjs). */
+@media (max-width: 47.99em) {
+  .band:not(.band--quiet) .band__scrim {
+    background:
+      linear-gradient(rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.52) 4.5rem, rgb(7 17 28 / 0) 9rem),
+      radial-gradient(150% 120% at 0% 100%, rgb(7 17 28 / 0.88), rgb(7 17 28 / 0.74) 55%, rgb(7 17 28 / 0) 100%),
+      linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy));
+  }
+}
 @media (min-width: 48em) {
   .band, .band--two { --band-h: clamp(400px, 50svh, 520px); }
   .band--quiet { --band-h: 400px; }

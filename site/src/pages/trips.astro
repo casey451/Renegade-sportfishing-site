@@ -1,6 +1,6 @@
 ---
 // /trips/ (05 task 9; DESIGN-DECISIONS §2.4, §4.3; O2, O38): scenic band → toggle → ONE panel (Open Party or
-// Private Charter, by :target) → three steps → footer. Copy is 02 §7.
+// Private Charter, by :target) → three steps → the wake (AI-made scenery, a loop; WakeBand) → footer. Copy is 02 §7.
 // Open Party today: the one open-party trip with a known price (the May overnight, from PROMO and trips.ts; it
 // hides itself after its end date) and our own calendar, which is empty until a booking service feeds it
 // (notes.md, Dec 14). Other open-party prices are not rendered until Jimmy sends them.
@@ -13,6 +13,7 @@ import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
 import TripCards from '../components/TripCards.astro';
 import TripCalendar from '../components/TripCalendar.astro';
+import WakeBand from '../components/WakeBand.astro';
 import { PROMO, SHOW_PROMO_PRICE } from '../data/site';
 import { CARD_FEE_NOTE, TRIPS } from '../data/trips';
 import { ACTIVE_PROVIDER, bookLink } from '../scripts/booking';
@@ -27,9 +28,9 @@ const STEPS = [
   ['Check in', 'At H&M Landing, 2803 Emerson St.'],
 ];
 ---
-<Base band title="Trips and Charter Rates | Renegade Sportfishing" description="Open-party trips and private charter rates on the Renegade, from H&M Landing, San Diego. Half day to 2.5 day.">
+<Base band="out" title="Trips and Charter Rates | Renegade Sportfishing" description="Open-party trips and private charter rates on the Renegade, from H&M Landing, San Diego. Half day to 2.5 day.">
   <main id="main">
-    <ScenicBand eyebrow="Departs H&M Landing · San Diego" title="Trips" x={0.9} y={42} />
+    <ScenicBand view="out" eyebrow="Departs H&M Landing · San Diego" title="Trips" x={0.12} y={62} />
 
     <div class="trips" data-swap>
       <div class="wrap trips__bar">
@@ -88,6 +89,8 @@ const STEPS = [
         ))}
       </ol>
     </section>
+
+    <WakeBand />
   </main>
 </Base>
 

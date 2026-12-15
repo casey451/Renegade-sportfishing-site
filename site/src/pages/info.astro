@@ -16,9 +16,9 @@ import { INFO_GROUPS, shipped } from '../data/info';
 
 const groups = INFO_GROUPS.filter((g) => g.rows.some((r) => shipped(r)));
 ---
-<Base band title="Trip Info | Renegade Sportfishing" description="What to bring, licenses, passports and permits, check-in, parking and weather calls for trips on the Renegade from H&M Landing, San Diego.">
+<Base band="kelp" title="Trip Info | Renegade Sportfishing" description="What to bring, licenses, passports and permits, check-in, parking and weather calls for trips on the Renegade from H&M Landing, San Diego.">
   <main id="main" class="info-page">
-    <ScenicBand eyebrow="Before you go" title="Trip Info" x={0.5} y={78} />
+    <ScenicBand view="kelp" eyebrow="Before you go" title="Trip Info" x={0.5} y={78} />
 
     <div class="wrap guide">
       <nav class="guide__nav" aria-label="Trip Info sections" data-hold>

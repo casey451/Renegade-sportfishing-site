@@ -14,7 +14,7 @@ interface Props {
 const { title, updated } = Astro.props;
 ---
 <main id="main" class="legal">
-  <ScenicBand quiet title={title} eyebrow={updated && `Updated ${updated}`} x={0.5} y={6} />
+  <ScenicBand view="blue" quiet title={title} eyebrow={updated && `Updated ${updated}`} x={0.5} y={6} />
   <div class="legal__body">
     <slot />
   </div>

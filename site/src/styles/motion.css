@@ -47,6 +47,10 @@
                                                                                         static | static
    hold        [data-hold]           `position: sticky` under --hold-top (default 0). Layout only; the
                                      parent's height sets how long it holds (never over one screen).
+   loop        [data-loop] > video   a looping clip laid over its own first frame (WakeBand; put by wake.ts): fades
+                                     in over 900 ms once it is really playing (`is-on`). Put data-loop on the
+                                     drift wrapper so picture and clip move as one.
+                                                       same | appears at once, and only if the visitor presses play
    pull-back   [data-pull]           hero or scenic-band media wrapper: 1.04 → 1 and 10svh down as it
                                      leaves. --pull-origin = the name zone; --pull-range = the band's
                                      height (default 100svh).                           static | static
@@ -125,6 +129,9 @@
 [data-count] { display: inline-block; font-variant-numeric: tabular-nums; }
 [data-hold] { position: sticky; top: var(--hold-top, 0px); }
 [data-drift] { position: absolute; inset: 0; }
+/* loop: hidden until it plays (wake.ts adds is-on); the fade itself is inside the motion query below. */
+[data-loop] > video { opacity: 0; }
+[data-loop] > video.is-on { opacity: 1; }
 .depth { display: none; }
 
 /* swap: one panel at a time, by :target (a panel also shows when something inside it is the target).
@@ -142,6 +149,8 @@
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
+  /* loop: the clip comes in over its poster */
+  [data-loop] > video { transition: opacity var(--dur-video) linear; }
   /* arrive: above-the-fold text, once, on load. Pure CSS, so it needs no script and is done by 1.3 s.
      The still, the header and the Book button never use it: they are simply there at first paint. */
   .arrive-line > span {
