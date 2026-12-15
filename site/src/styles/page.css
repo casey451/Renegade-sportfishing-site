@@ -65,7 +65,7 @@
   pointer-events: none;
   background:
     linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-    radial-gradient(90% 80% at 0% 100%, rgb(7 17 28 / 0.5), rgb(7 17 28 / 0) 100%),
+    radial-gradient(90% 80% at 0% 100%, rgb(7 17 28 / 0.6), rgb(7 17 28 / 0) 100%),
     linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy)); /* the bottom 40% fades into the page */
 }
 .band__text {

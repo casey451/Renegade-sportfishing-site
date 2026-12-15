@@ -82,9 +82,9 @@ const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
       </button>
       <p class="hero__readout label arrive" data-hero-readout data-budget-ignore hidden>
-        <span data-r="sunrise">Sunrise <b></b></span>
         <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>
         <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
+        <span data-r="sunrise">Sunrise <b></b></span>
       </p>
       {phone && <a class="hero__phone hero__phone--band label" href={`tel:${phone.tel}`} data-budget-ignore>{phone.display}</a>}
       {promoLive && (

@@ -4,8 +4,12 @@
 import geometry from './hero-geometry.json';
 import type { Plate, Sky, Time } from './scenes';
 
-/** One switch for the live sea. Off: the hero is the still alone, exactly as before. */
-export const SEA_LIVE = true;
+/**
+ * One switch for the live sea. OFF since Dec 14, 2026: Casey rejected the code-drawn sea (DESIGN-DECISIONS O84).
+ * The hero is the still alone, and the stills are the masters' own photographed water (scripts/hero/photo_stills.py),
+ * NOT baked with this shader, so turning this on again would not match them. The next hero is video.
+ */
+export const SEA_LIVE = false;
 
 export const SEA_VERSION = 'v1';
 export const matteFor = (plate: Plate) => `/hero/sea-${plate}.${SEA_VERSION}.png`;

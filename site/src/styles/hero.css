@@ -55,7 +55,7 @@
 .hero__scrim {
   background:
     linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-    linear-gradient(rgb(7 17 28 / 0) 45%, rgb(7 17 28 / 0.36) 66%, rgb(7 17 28 / 0.7));
+    linear-gradient(rgb(7 17 28 / 0) 42%, rgb(7 17 28 / 0.5) 64%, rgb(7 17 28 / 0.78)); /* photographed water is busier than a drawn one: the type needs the deeper end */
 }
 
 /* UI */
@@ -89,7 +89,22 @@
   min-height: var(--tap); /* reserved even when empty, so a late readout never moves the stack */
   margin-top: calc(var(--space-4) - var(--hero-gap));
 }
-.hero__readout { color: rgb(243 235 221 / 0.86); letter-spacing: 0.12em; white-space: nowrap; }
+.hero__readout {
+  /* One line that can never run off the screen: the parts sit in a wrapping row one line tall, so a part that
+     does not fit drops to a second line nobody sees, its dot with it. Order is what stays longest: Water, Swell,
+     then Sunrise. A 390 px phone with the pause button shows two; a 430 px one, or no button, all three. */
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: 1.2em;
+  overflow: hidden;
+  color: rgb(243 235 221 / 0.86);
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.hero__readout [data-r] { flex: none; }
 .hero__readout b { font-weight: inherit; }
 .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; }
 .hero__readout .hero__wide { display: none; }
@@ -125,6 +140,19 @@
 @media (orientation: portrait) and (max-height: 43.74em) {
   .hero__ui { --hero-gap: var(--space-3); }
   .hero__readout { display: none; }
+  /* With no readout the last row held only the pause button (or nothing): the button moves up beside Book a Trip
+     and the row closes, which drops the whole stack 60 px and takes the chip off the hull. Not while a phone
+     number shares the row, and not without :has() (the row then simply stays). */
+  @supports selector(:has(a)) {
+    .hero__band:not(:has(.hero__phone)) {
+      position: absolute;
+      right: var(--gutter);
+      bottom: calc(var(--space-5) + env(safe-area-inset-bottom) + 0.375rem); /* centred on the 56 px button */
+      min-height: 0;
+      margin: 0;
+    }
+    .hero__ui:has(.hero__pause:not([hidden])):not(:has(.hero__phone)) .hero__actions { padding-right: calc(var(--tap) + var(--space-3)); }
+  }
   /* near 9:16 the plate has no slack and the boat would sit in the stack: draw it a tenth larger, anchored lower-centre, which lifts it clear */
   .hero__fill { top: -10%; height: 110%; }
 }
@@ -139,7 +167,7 @@
   .hero__scrim {
     background:
       linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-      radial-gradient(75% 85% at 0% 100%, rgb(7 17 28 / 0.55), rgb(7 17 28 / 0.3) 50%, rgb(7 17 28 / 0) 100%),
+      radial-gradient(75% 85% at 0% 100%, rgb(7 17 28 / 0.66), rgb(7 17 28 / 0.4) 50%, rgb(7 17 28 / 0) 100%),
       linear-gradient(rgb(7 17 28 / 0) 68%, rgb(7 17 28 / 0.5));
   }
   .hero__ui { display: block; padding: 0; }
@@ -173,16 +201,20 @@
     gap: var(--space-4);
     border-top: 1px solid var(--line);
   }
-  .hero__readout { display: block; letter-spacing: 0.18em; }
+  .hero__readout { display: flex; letter-spacing: 0.18em; }
   .hero__readout .hero__wide { display: inline; }
   .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { margin: 0 1.1em; }
 }
 @media (orientation: landscape) and (min-width: 80em) {
   .hero__phone--row { display: none; } /* the header shows it from here */
 }
-/* Near 4:3 (a tablet on its side) the bow comes closer: the eyebrow loses its dash to stay clear of it */
+/* Near 4:3 (a tablet on its side) the plate is cropped hard and the bow comes closer: the eyebrow loses its dash,
+   the line is set smaller so "from" stays clear of the bow wave's foam, and the plate sits a little further left
+   so the stern is inside the screen (measured at 1024×768 and 1180×820) */
 @media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  .hero { --hero-pos: 67% 40%; --pull-origin: 67% 40%; }
   .hero__eyebrow::before { display: none; }
+  .hero__h1 { font-size: min(var(--fs-hero), 5.5vw); }
 }
 /* Landscape and short (laptops at 1366×768 are fine; this is under 700px): the eyebrow gives way */
 @media (orientation: landscape) and (max-height: 43.74em) {

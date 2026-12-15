@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Stand-in plates for page composition (05 task 9). NOT launch photos.
+"""Stand-in plates for page composition (05 tasks 9 and 13). NOT launch photos.
 
-Two families, both cut from the approved rendering by way of make_hero_stills.py (nothing under mockup/ is
-written):
+Two families, both cut from Casey's lettered master pictures (../art/processed/), the same pictures the hero
+stills come from (scripts/hero/photo_stills.py), so every page shows one boat and one sea:
 
   sea     public/plates/sea-{time}-{l|p}{width}.v1.{avif,webp}
-          Open sea and sky with the faint coast and NO boat, one per time of day. Every inner page's scenic
-          band and the 404 (always night) use these (DESIGN-DECISIONS §2.2, §2.8, §2.9). Same procedural sea
-          as the hero stand-ins; replaced with the hero stills when the real plates arrive (phase 8).
+          Open sea and sky with the faint coast and NO boat, one per time of day: the stretch of the hero's
+          landscape plate ahead of the bow, relit like the hero. Every inner page's scenic band and the 404
+          (always night) use these (DESIGN-DECISIONS §2.2, §2.8, §2.9).
   vessel  public/plates/stand-in/{name}-{l|p|w}{width}.v1.{avif,webp}
-          Close crops of the rendering's boat for home 02 and /renegade/ (never the hero's full view, O14).
-          They stand where Jimmy's photos go (packet/06, 07 Q20). The pages show a "Stand-in" tag on each
+          Close crops of the landscape master's boat for home 02 and /renegade/ (never the hero's full view,
+          O14). They stand where Jimmy's photos go (packet/06, 07 Q20). The pages show a "Stand-in" tag on each
           while `standIn` is true in src/data/photos.ts.
 
 Grain and a soft vignette are baked in (§2.9). Budgets: sea portrait AVIF <= 60 KB, landscape <= 90 KB (§2.2).
 Needs: python3, numpy, opencv-python, Pillow >= 11.3 (AVIF).
-Usage (from site/): python3 scripts/stand-in/make_plates.py [--preview DIR]
+Usage (from site/): python3 scripts/stand-in/make_plates.py [--preview DIR] [--only sea|vessel]
 """
 import io, os, sys
 import numpy as np, cv2
@@ -23,76 +23,89 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.normpath(os.path.join(HERE, '..', '..'))
-sys.path.insert(0, HERE)
-import make_hero_stills as hero  # noqa: E402
+sys.path.insert(0, os.path.join(SITE, 'scripts', 'hero'))
+import make_plates as mp  # noqa: E402
+import photo_stills as ps  # noqa: E402
 
 OUT = os.path.join(SITE, 'public', 'plates')
 V = 'v1'
-HORIZON = 2257  # y of the horizon in the extended master
 
 
-def sea_master():
-    """The hero master's sea, sky and coast before the boat is laid in."""
-    pad = hero.background()
-    ext = pad.crop((1, 0, 2779, hero.H + hero.PADT))
-    return hero.film(ext.resize((ext.width * 3 // 2, ext.height * 3 // 2), Image.LANCZOS))
+def encode(im, fmt, limit, q_hi):
+    """Highest quality that fits the limit."""
+    lo, hi, best = 12, q_hi, None
+    while lo <= hi:
+        q = (lo + hi + 1) // 2 if best else hi
+        buf = io.BytesIO()
+        im.save(buf, 'AVIF', quality=q, speed=3, subsampling='4:2:0') if fmt == 'avif' else im.save(buf, 'WEBP', quality=q, method=6)
+        if buf.tell() <= limit:
+            best, lo = (q, buf.getvalue()), q + 1
+        else:
+            hi = q - 1
+    return best
 
 
-def finish(a, size, time, vignette=0.26, grain=0.012):
-    a = cv2.resize(a, size, interpolation=cv2.INTER_AREA if a.shape[1] >= size[0] else cv2.INTER_LANCZOS4)
-    a = hero.grade(np.clip(a, 0, 1), time)
+def finish(a, size, vignette=0.26, grain=0.012):
+    a = cv2.resize(a, size, interpolation=cv2.INTER_AREA if a.shape[1] >= size[0] else cv2.INTER_CUBIC)
     h, w = a.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
-    a = a * (1 - vignette * np.clip(r - 0.6, 0, 1) ** 1.6)[..., None]
+    a = np.clip(a, 0, 1) * (1 - vignette * np.clip(r - 0.6, 0, 1) ** 1.6)[..., None]
     n = cv2.GaussianBlur(np.random.default_rng(3).standard_normal((h, w)).astype(np.float32), (0, 0), 0.6)
     return Image.fromarray((np.clip(a + n[..., None] * grain, 0, 1) * 255).astype(np.uint8))
 
 
 def write(im, name, avif_max, webp_max=None, q_hi=62):
-    q, data = hero.encode(im, 'avif', avif_max, q_hi)
+    q, data = encode(im, 'avif', avif_max, q_hi)
     open(os.path.join(OUT, name + '.avif'), 'wb').write(data)
     line = f'{name + ".avif":38s} q{q} {len(data) / 1000:.1f} KB'
     if webp_max:
-        wq, wdata = hero.encode(im, 'webp', webp_max, 80)
+        wq, wdata = encode(im, 'webp', webp_max, 80)
         open(os.path.join(OUT, name + '.webp'), 'wb').write(wdata)
         line += f'   webp q{wq} {len(wdata) / 1000:.1f} KB'
     print(line)
 
 
-# ---- sea: frames in master px (x0, y0, x1, y1). Horizon at 41% of the landscape plate, 42% of the portrait one.
-# Landscape runs from the open water left of Point Loma to past downtown, so a page can sit on the coast or off it.
+# ---- sea: windows on the hero's landscape plate, as fractions (x0, y0, x1, y1). Everything left of 0.44 is ahead
+# of the bow. Horizon (0.4376 down the plate) at 41% of the landscape window and 42% of the portrait one. The
+# landscape window runs from open water to past downtown, so a page can sit on the coast or off it.
+HZ = 0.4376
 SEA = {
-    'l': ((560, HORIZON - 492, 3360, HORIZON + 708), [(1920, 823), (1280, 549)], 88_000),
-    'p': ((1500, HORIZON - 630, 2700, HORIZON + 870), [(1080, 1350), (720, 900)], 58_000),
+    'l': ((0.0, HZ - 0.133, 0.425, HZ + 0.191), [(1920, 823), (1280, 549)], 88_000),
+    'p': ((0.165, HZ - 0.242, 0.425, HZ + 0.336), [(1080, 1350), (720, 900)], 58_000),
 }
 
-# ---- vessel: frames in the rendering's px (add EX0, EY0); sizes; AVIF limit for the largest
+# ---- vessel: frames in the landscape master's px (x0, y0, x1, y1); sizes; AVIF limit for the largest
 VESSEL = {
-    # home 02: the bow quarter, the name filling about a third of the frame; sea and skyline at the left for the text
-    'bow-l': ((650, 560, 1950, 1117), [(1920, 823), (1280, 549)], 110_000),
-    'bow-p': ((1150, 230, 1990, 1350), [(810, 1080)], 70_000),
+    # home 02: the bow quarter with her name; sea and the far coast at the left for the text
+    # (the desktop band shows about the middle 78% of bow-l and a phone the middle 62% of bow-p: the name sits inside both)
+    'bow-l': ((290, 1030, 2190, 1844), [(1920, 823), (1280, 549)], 110_000),
+    'bow-p': ((1150, 320, 2350, 1920), [(810, 1080)], 70_000),
     # /renegade/ full-bleed: wheelhouse, radar and outriggers against the sky
-    'rig-l': ((1300, 150, 2460, 647), [(1920, 823), (1280, 549)], 100_000),
-    'rig-p': ((1500, 0, 2164, 830), [(800, 1000)], 60_000),
+    'rig-l': ((1640, 250, 3540, 1064), [(1920, 823), (1280, 549)], 100_000),
+    'rig-p': ((2010, 40, 2920, 1178), [(800, 1000)], 60_000),
     # /renegade/ specs: the after quarter and the wake
-    'quarter-p': ((1920, 400, 2620, 1275), [(800, 1000)], 70_000),
-    'quarter-w': ((1780, 560, 2660, 1110), [(800, 500)], 45_000),
+    'quarter-p': ((2830, 560, 3840, 1822), [(800, 1000)], 70_000),
+    'quarter-w': ((2700, 1010, 3840, 1722), [(800, 500)], 45_000),
 }
 
 if __name__ == '__main__':
-    prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
+    arg = lambda name: sys.argv[sys.argv.index('--' + name) + 1] if '--' + name in sys.argv else None
+    prev, only = arg('preview'), arg('only')
     os.makedirs(os.path.join(OUT, 'stand-in'), exist_ok=True)
-    sea = sea_master()
-    for time in ('dawn', 'day', 'dusk', 'night'):
-        for key, ((x0, y0, x1, y1), sizes, limit) in SEA.items():
+    if only != 'vessel':
+        for time, img in ps.build('l').items():
+            H, W = img.shape[:2]
+            for key, ((x0, y0, x1, y1), sizes, limit) in SEA.items():
+                crop = img[round(y0 * H):round(y1 * H), round(x0 * W):round(x1 * W)]
+                for i, size in enumerate(sizes):
+                    im = finish(crop, size)
+                    if prev and i == 0: im.save(f'{prev}/sea-{time}-{key}.jpg', quality=88)
+                    write(im, f'sea-{time}-{key}{size[0]}.{V}', limit if i == 0 else limit * 0.6, (limit * 1.3) if i == 0 else None)
+    if only != 'sea':
+        master = mp.load('l')
+        for name, ((x0, y0, x1, y1), sizes, limit) in VESSEL.items():
             for i, size in enumerate(sizes):
-                im = finish(sea[y0:y1, x0:x1], size, time)
-                if prev and i == 0: im.save(f'{prev}/sea-{time}-{key}.jpg', quality=88)
-                write(im, f'sea-{time}-{key}{size[0]}.{V}', limit if i == 0 else limit * 0.6, (limit * 1.3) if i == 0 else None)
-    ext = hero.master()
-    for name, ((x0, y0, x1, y1), sizes, limit) in VESSEL.items():
-        for i, size in enumerate(sizes):
-            im = finish(ext[hero.EY0 + y0:hero.EY0 + y1, hero.EX0 + x0:hero.EX0 + x1], size, 'dawn', vignette=0.2)
-            if prev and i == 0: im.save(f'{prev}/{name}.jpg', quality=88)
-            write(im, f'stand-in/{name}{size[0]}.{V}', limit if i == 0 else limit * 0.6, (limit * 1.3) if i == 0 else None)
+                im = finish(master[y0:y1, x0:x1], size, vignette=0.2)
+                if prev and i == 0: im.save(f'{prev}/{name}.jpg', quality=88)
+                write(im, f'stand-in/{name}{size[0]}.{V}', limit if i == 0 else limit * 0.6, (limit * 1.3) if i == 0 else None)

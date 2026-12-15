@@ -11,9 +11,9 @@ export const PORTRAIT = '(orientation: portrait)';
 
 // ---- Stills ---------------------------------------------------------------------------------------
 // One still per time of day, in public/hero/ as {time}-{plate}{width}.{version}.{avif|webp}.
-// v2 (BUILD-PLAN 8a): the lettered master vessel images with the code-drawn sea baked in, one per time of day:
-// scripts/hero/letter-hull.py, make_plates.py, then bake-stills.mjs. src/data/sea.ts holds the live sea's side.
-// To replace: bake new stills under a new version and bump it here.
+// v2: the lettered master vessel images with their own photographed water, one per time of day (O84):
+// scripts/hero/letter-hull.py, then photo_stills.py (`npm run hero:photo`). The code-drawn sea (bake-stills.mjs,
+// src/data/sea.ts) is retired. To replace: write new stills under a new version and bump it here.
 export const STILL_VERSION = 'v2';
 
 export const STILLS: Record<Plate, { w: number; h: number; avif: number[]; webp: number[]; sizes: string }> = {

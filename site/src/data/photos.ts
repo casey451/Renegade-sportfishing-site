@@ -2,11 +2,11 @@
 //
 // SEA: open water and sky, no boat, one plate per time of day: every inner page's scenic band and the 404
 // (DESIGN-DECISIONS §2.2, §2.8). Files are public/plates/sea-{time}-{plate}{width}.v1.{avif|webp}, made by
-// scripts/stand-in/make_plates.py from the same procedural sea as the hero stand-ins. Replace them with plates
-// cut from the real stills (phase 8): same names, or bump the version.
+// scripts/stand-in/make_plates.py: the stretch of the hero's landscape plate ahead of the bow, relit like the
+// hero (O85). Replace them with plates cut from the real footage (phase 8): same names, or bump the version.
 //
 // SHOTS: photos of the vessel on home 02 and /renegade/. Every one is a STAND-IN today: a close crop of the
-// approved rendering (public/plates/stand-in/, same script), never the hero's full view (O14). While `standIn`
+// lettered master picture (public/plates/stand-in/, same script), never the hero's full view (O14). While `standIn`
 // is true the page shows a small "Stand-in" tag on the picture. When Jimmy's originals arrive (packet/06, 07 Q20):
 // encode them to the crops in DESIGN-DECISIONS §2.9, point `dir`/`name` at the new files, write the alt text and
 // set `standIn: false`. Nothing else changes.

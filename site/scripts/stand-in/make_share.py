@@ -6,8 +6,10 @@ Writes, from files already in public/ (nothing under mockup/ or source-images/ i
   public/favicon-32.png         32 px PNG favicon
   public/apple-touch-icon.png   180 px apple-touch-icon (full bleed, navy)
   public/icon-192.png, public/icon-512.png   manifest icons (public/site.webmanifest)
-The PNGs are rasterised from public/favicon.svg, so the browser tab icon and the PNG icons show the same mark.
-The header logo (public/brand/logo-compact) is a wordmark, too wide to read at 32 px, so it is not used here.
+The PNGs are rasterised from public/favicon.svg, so the browser tab icon and the PNG icons show the same mark:
+the logo's gull under its gold arc, redrawn as two simple shapes so it reads at 16 px (Fable, 05 task 13). The
+three large icons set the mark at 78% on the ink square, so a phone's rounded mask never clips a wing.
+The wordmark (public/brand/logo-compact) is too wide to read at 32 px, so it is not used here.
 
 Usage (from site/): python3 -I scripts/stand-in/make_share.py
 Needs Pillow and the rsvg-convert command (librsvg).
@@ -39,7 +41,10 @@ def share_card():
 def favicons():
     for size, name in [(32, 'favicon-32.png'), (180, 'apple-touch-icon.png'), (192, 'icon-192.png'), (512, 'icon-512.png')]:
         out = os.path.join(PUBLIC, name)
-        subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), SVG, '-o', out], check=True)
+        svg = open(SVG).read()
+        if size > 32:  # room around the mark for rounded and maskable icon shapes
+            svg = svg.replace('<path', '<g transform="translate(3.52 3.2) scale(0.78)"><path', 1).replace('</svg>', '</g></svg>')
+        subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), '-o', out], input=svg.encode(), check=True)
         print(f'{out}: {size}x{size}, {os.path.getsize(out)} bytes', file=sys.stderr)
 
 

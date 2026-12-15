@@ -71,23 +71,29 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string,
 function fieldEl(f: Field): HTMLElement {
   const id = `bk-f-${f.id}`;
   const common = { id, name: f.id, required: f.required, autocomplete: AUTOCOMPLETE[f.id] };
+  // Required fields carry a small mark after the label: CSS on `.bk__req` (decoration; `required` is what is announced).
+  const lab = (cls = '') => el('label', { class: (cls + (f.required ? ' bk__req' : '')).trim() || undefined, for: id }, f.label);
   if (f.type === 'checkbox') {
     const wrap = el('div', { class: 'bk__field' });
     if (f.policy) wrap.append(el('p', { class: 'bk__policy' }, f.policy));
     const row = el('div', { class: 'bk__check' });
-    row.append(el('input', { ...common, type: 'checkbox', value: '1' }), el('label', { for: id }, f.label));
+    row.append(el('input', { ...common, type: 'checkbox', value: '1' }), lab());
     wrap.append(row);
     return wrap;
   }
   const wrap = el('div', { class: 'bk__field' });
-  wrap.append(el('label', { class: 'label', for: id }, f.label));
+  wrap.append(lab('label'));
   let input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
   if (f.type === 'select') {
     input = el('select', { ...common, class: 'bk__input' });
     if (!f.value) input.append(el('option', { value: '' }));
     for (const o of f.options ?? []) input.append(el('option', { value: o.value, selected: o.value === f.value }, o.label));
+    const box = el('span', { class: 'bk__select' }); // carries the chevron
+    box.append(input);
+    wrap.append(box);
+    return wrap;
   } else if (f.type === 'textarea') {
-    input = el('textarea', { ...common, class: 'bk__input', maxlength: '2000' });
+    input = el('textarea', { ...common, class: 'bk__input', maxlength: '2000', rows: '3' });
   } else {
     input = el('input', { ...common, class: 'bk__input', type: f.type, maxlength: '200', inputmode: f.type === 'tel' ? 'tel' : undefined, value: f.value });
   }
@@ -106,18 +112,21 @@ export async function mount(root: HTMLElement) {
   const go = root.querySelector<HTMLButtonElement>('[data-bk-go]');
   if (!off || !offText || !form || !guests || !fieldsBox || !totalEl || !msg || !go) return;
 
+  // `bk-wait` (set before paint by the page's inline script) keeps the empty state out of sight while we ask.
+  const settle = () => document.documentElement.classList.remove('bk-wait');
   const params = new URLSearchParams(location.search);
   const id = params.get('id') ?? '';
-  if (!ID_RE.test(id)) return; // nothing chosen: the empty state stays
+  if (!ID_RE.test(id)) return settle(); // nothing chosen: the empty state stays
   const wanted = Math.max(1, Math.floor(Number(params.get('n')) || 1));
 
   root.setAttribute('aria-busy', 'true');
   const [q, f] = await Promise.all([post<Quote>('quote', { id, guests: wanted }), post<{ fields: Field[] }>('form', {})]);
   root.removeAttribute('aria-busy');
   if (q.status === 409 && q.data.error === 'sold-out') offText.textContent = 'Sold out';
-  if (q.status !== 200 || f.status !== 200 || !Array.isArray(f.data.fields)) return;
+  if (q.status !== 200 || f.status !== 200 || !Array.isArray(f.data.fields)) return settle();
 
   let quote = q.data as Quote;
+  const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-bk-step]')];
   const show = (qq: Quote) => {
     quote = qq;
     root.querySelector('[data-bk-kind]')!.textContent = KIND[qq.kind] ?? '';
@@ -125,12 +134,25 @@ export async function mount(root: HTMLElement) {
     root.querySelector('[data-bk-date]')!.textContent = longDate(qq.date);
     guests.max = String(qq.max);
     guests.value = String(qq.guests);
+    for (const b of steps) b.setAttribute('aria-disabled', String(b.dataset.bkStep === '1' ? qq.guests >= qq.max : qq.guests <= 1));
     totalEl.textContent = typeof qq.total === 'number' ? usd(qq.total) : '';
   };
   show(quote);
   fieldsBox.replaceChildren(...f.data.fields.map(fieldEl));
   off.hidden = true;
   form.hidden = false;
+  settle();
+  // The form arrives by name: each block rises 50 ms after the last, and the two ruled blocks draw their line
+  // (motion.css `rise`, `line-draw`). The hooks are set here, not in the markup, so the page's observer never holds them back.
+  [...form.querySelectorAll<HTMLElement>('[data-bk-in]'), ...fieldsBox.children]
+    .sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1))
+    .forEach((x, i) => {
+      const e = x as HTMLElement;
+      e.setAttribute('data-rise', '');
+      if (e.dataset.bkIn === 'line') e.setAttribute('data-line', '');
+      e.style.setProperty('--i', '' + Math.min(i, 7));
+      e.classList.add('in');
+    });
 
   let busy = false;
   let seq = 0;
@@ -154,6 +176,14 @@ export async function mount(root: HTMLElement) {
     say(r.data.error === 'sold-out' ? 'Sold out' : 'Try again.');
     return false;
   };
+  // The − and + buttons write the field and let its own listener do the rest.
+  for (const b of steps)
+    b.addEventListener('click', () => {
+      const n = Math.min(Number(guests.max) || 1, Math.max(1, (Math.floor(Number(guests.value)) || 1) + Number(b.dataset.bkStep)));
+      if (String(n) === guests.value) return;
+      guests.value = String(n);
+      guests.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   let timer: number | undefined;
   guests.addEventListener('input', () => {
     clearTimeout(timer);

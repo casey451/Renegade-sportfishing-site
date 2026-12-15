@@ -26,7 +26,9 @@ const RULES = [
   { id: 'unforgettable', re: /\bunforgettable\b/gi, src: '"unforgettable" (02 §9)' },
   // "Avoid everywhere" (02 §9)
   { id: 'ship', re: /\bships?\b/gi, src: 'Avoid: ship' },
-  { id: 'cruise', re: /\bcruis(?:e|es|ed|ing)\b/gi, src: 'Avoid: cruise' },
+  // "cruise" as a trip ("a harbor cruise", "cruising") is avoided; as the speed spec beside its knots it is the
+  // standard term and stays: "11 kn Cruise", "Cruise 11 kn", "11 knot cruise" (Fable, Dec 14, 2026; O78).
+  { id: 'cruise', re: /\bcruis(?:es|ed|ing)\b|(?<!\b(?:kn|knots?)\s{1,40})\bcruise\b(?!\s{1,40}\d+(?:\.\d+)?\s*(?:kn|knots?)\b)/gi, src: 'Avoid: cruise (except the speed spec beside its knots)' },
   { id: 'yacht', re: /\byachts?\b/gi, src: 'Avoid: yacht' },
   { id: 'stateroom', re: /\bstaterooms?\b/gi, src: 'Avoid: staterooms' },
   { id: 'guest', re: /\bguests?\b/gi, src: 'Avoid: guests' },
@@ -58,12 +60,9 @@ const RULES = [
   { id: 'trip-type-names', re: /\b(?:morning trip|group trip|shared trip|three quarter day)\b/gi, src: 'Instead of Morning trip / Group trip / Shared trip / Three Quarter Day' },
 ];
 
-// Known hits waiting on a copy decision (Casey, Dec 14, 2026; notes.md). Page is the URL path; count is the most allowed.
-// These are copy from 02 §7 and the trip sheets, not code: they are reported, not rewritten here.
-const KNOWN = [
-  { page: '/', id: 'cruise', count: 1, note: 'home stat label "Cruise" (11 kn), 02 §7 copy' },
-  { page: '/renegade/', id: 'cruise', count: 2, note: '"Cruise" stat label and the meta description "11 knot cruise", 02 §7 copy' },
-];
+// Known hits waiting on a copy decision: { page: '/renegade/', id: 'ship', count: 1, note: 'why' }. Page is the URL
+// path; count is the most allowed. Empty today: "Cruise" was decided Dec 14, 2026 (kept as the spec term, see the rule).
+const KNOWN = [];
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', mdash: '—', ndash: '–', hellip: '…' };
 const decode = (s) =>
