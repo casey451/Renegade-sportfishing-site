@@ -161,11 +161,18 @@
 @media (orientation: landscape) {
   .hero {
     background: var(--hero-ph-l, var(--navy));
-    /* v3 poster: the boat spans x 36.6–95.4%. 40% across keeps the bow clear of "from" on 16:10 screens
-       (24 px at 1440×900) for a 22 px trim of the stern; 16:9 and wider show the whole plate width */
-    --hero-pos: 40% 40%;
-    --pull-origin: 40% 40%;
+    /* v3 poster: the hull spans x 35.9–96.3% of the plate, its foot at y 69%. Screens narrower than 16:9 crop the
+       plate's sides: 76% across keeps the whole boat, stern included, on everything from 3:2 up (19 px to spare
+       at 16:10). The bow then stands at 76vw − 71.3% of the hero's height, or at 35.9vw once the plate fits by
+       width, and the headline is sized to the water left of it (--h1-fit below), so it cannot reach the hull. */
+    --hero-pos: 76% 40%;
+    --pull-origin: 50% 54%;
+    --hero-h: max(100svh, 35rem);
+    /* the longer line, "Offshore from", is 5.07 em wide; 3vw of water (28 px at least) stays between it and the bow */
+    --h1-gap: max(3vw, 1.75rem);
+    --h1-fit: min((76vw - 0.713 * var(--hero-h) - var(--gutter) - var(--h1-gap)) * 0.197, (35.9vw - var(--gutter) - var(--h1-gap)) * 0.197);
   }
+  .hero__h1 { font-size: min(var(--fs-hero), var(--h1-fit)); }
   .hero__scrim {
     background:
       linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
@@ -210,13 +217,35 @@
 @media (orientation: landscape) and (min-width: 80em) {
   .hero__phone--row { display: none; } /* the header shows it from here */
 }
-/* Near 4:3 (a tablet on its side) the plate is cropped hard and the bow comes closer: the eyebrow loses its dash,
-   the line is set smaller so "from" stays clear of the bow wave's foam, and the plate sits a little further left
-   so the stern is inside the screen (measured at 1024×768 and 1180×820) */
-@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
-  .hero { --hero-pos: 67% 40%; --pull-origin: 67% 40%; }
+/* Narrower than 16:9 the bow is closer than the eyebrow with its dash is long: the dash goes */
+@media (orientation: landscape) and (max-aspect-ratio: 17/10) {
   .hero__eyebrow::before { display: none; }
-  .hero__h1 { font-size: min(var(--fs-hero), 5.5vw); }
+}
+/* Wider than 2:1 (ultrawide monitors, phones on their side) the plate is cropped top and bottom instead: it
+   sits higher, which keeps the antennas under the header and the hull's foot above the band */
+@media (orientation: landscape) and (min-aspect-ratio: 2/1) {
+  .hero { --hero-pos: 76% 22%; }
+}
+/* Near 4:3 (a tablet on its side, up to 3:2) the boat fills over 60% of the width and no headline fits beside it.
+   The copy moves under the hull instead, onto the water: the headline on one line, the buttons below it, the
+   band a fixed 64 px. The plate is pushed fully left (bow about 15% in, stern 5% from the edge at 4:3). The
+   headline's size also answers to the height, so its top stays below the hull's foot (69% down). */
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  .hero { --hero-pos: 100% 40%; --pull-origin: 45% 56%; }
+  .hero__scrim {
+    background:
+      linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
+      linear-gradient(rgb(7 17 28 / 0) 62%, rgb(7 17 28 / 0.6) 78%, rgb(7 17 28 / 0.82));
+  }
+  .hero__copy { right: var(--gutter); bottom: calc(4rem + env(safe-area-inset-bottom) + var(--space-4)); }
+  .hero__eyebrow { display: none; }
+  .hero__h1 { font-size: max(1.75rem, min(var(--fs-hero), 5.2vw, 31svh - 10.75rem)); }
+  .hero__h1 { display: flex; flex-wrap: wrap; column-gap: 0.12em; } /* one line; the two halves stay blocks, so they are still read as two words apart */
+  .hero__actions { margin-top: var(--space-4); }
+  .hero__band { inset-block-start: auto; height: calc(4rem + env(safe-area-inset-bottom)); }
+}
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) and (min-height: 56em) {
+  .hero__eyebrow { display: flex; margin-bottom: var(--space-4); }
 }
 /* Landscape and short (laptops at 1366×768 are fine; this is under 700px): the eyebrow gives way */
 @media (orientation: landscape) and (max-height: 43.74em) {
@@ -224,9 +253,12 @@
 }
 /* A phone on its side: phone-sized button row, smaller gaps, band kept clear of the home indicator */
 @media (orientation: landscape) and (max-height: 31.24em) {
-  .hero { min-height: 20rem; }
-  .hero__copy { bottom: 21%; }
-  .hero__actions { margin-top: var(--space-4); }
+  .hero { min-height: 20rem; --hero-h: max(100svh, 20rem); }
+  /* the buttons would run under the bow side by side: they stack, in the same column as the headline */
+  .hero__copy { bottom: calc(18% + 0.375rem); }
+  .hero__actions { flex-direction: column; align-items: flex-start; gap: 0.25rem; margin-top: var(--space-3); }
+  .hero__actions .book { min-height: var(--tap); padding: 0 1.25rem; }
+  .hero__actions .quiet { letter-spacing: 0.1em; gap: 0.5rem; }
   .hero__band { inset-block-start: 82%; }
   .hero__readout { display: none; }
 }
