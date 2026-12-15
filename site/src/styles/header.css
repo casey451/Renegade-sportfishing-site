@@ -274,3 +274,9 @@
   .menu-btn:active, .site-nav__link:active { transform: scale(0.97); }
   .menu__link:active { transform: scale(0.99); }
 }
+
+/* Forced colours (Windows contrast themes): the header's ink turns into the theme's Canvas, often white, and the
+   cream-and-brass logo all but vanished on it. The logo keeps its own ink plate (05 task 15). */
+@media (forced-colors: active) {
+  .site-header__logo { forced-color-adjust: none; background: var(--ink); border-radius: var(--radius); }
+}

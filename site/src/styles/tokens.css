@@ -56,6 +56,9 @@
   /* Scene theme (02 §3). Default = day; [data-scene] on <html> overrides. */
   --tint: rgba(12, 29, 46, 0.25);
   --accent-soft: #c6a15b;
+  /* Small brass type over a photograph (hero and band eyebrows, home 02's "02"): the scene accent half-way to cream,
+     so it keeps the scene's colour and still reads at 4.5:1 over the brightest dawn and day frames (05 task 15). */
+  --accent-on-photo: color-mix(in oklab, var(--accent-soft) 50%, var(--cream));
   --scene-fade: 600ms;
 
   /* Type families (02 §4) */

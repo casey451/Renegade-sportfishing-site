@@ -11,23 +11,37 @@
   # Draft CSP per 04 §9. Task 5 (booking facade) must test the Lightframe under it and may widen it.
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-INLINE' https://fareharbor.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://media.renegadesportfishingsd.com https://fareharbor.com; media-src 'self' https://media.renegadesportfishingsd.com; font-src 'self'; connect-src 'self' https://fareharbor.com https://cloudflareinsights.com; frame-src https://fareharbor.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
 
+# Every rule that matches a path adds its headers, and a header set twice is joined with a comma
+# ("max-age=0, must-revalidate, …, max-age=31536000, immutable": checked with wrangler dev, Dec 14). So each
+# long-lived rule first detaches the HTML Cache-Control from /* with "! Cache-Control".
 /_astro/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /fonts/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # Hero stills carry a version in their name (src/data/scenes.ts), so they can be cached for good.
 /hero/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /brand/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # The share card carries a version in its name (src/data/site.ts, SHARE).
 /og/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 # Gallery photos carry a version in their name too (src/data/gallery.ts).
 /gallery/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Scenic-band and 404 sea plates and the vessel stand-ins carry a version in their name (src/data/photos.ts, make_plates.py).
+/plates/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable

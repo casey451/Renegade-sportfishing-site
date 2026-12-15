@@ -64,23 +64,33 @@
 .band__scrim {
   pointer-events: none;
   background:
-    linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-    radial-gradient(90% 80% at 0% 100%, rgb(7 17 28 / 0.6), rgb(7 17 28 / 0) 100%),
+    /* Measured over the dawn and day plates (05 task 15, scripts/a11y-audit.mjs): the header's top shade and the
+       text corner are deep enough for the nav, Book Online and the brass eyebrow at 4.5:1 (were 3.6 and 1.8). */
+    linear-gradient(rgb(7 17 28 / 0.74), rgb(7 17 28 / 0.4) 4.5rem, rgb(7 17 28 / 0) 9rem),
+    radial-gradient(110% 95% at 0% 100%, rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.62) 50%, rgb(7 17 28 / 0) 100%),
     linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy)); /* the bottom 40% fades into the page */
 }
 .band__text {
   position: absolute;
   inset: auto 0 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the column never grows past the screen, even with a reader's own text spacing (1.4.12) */
   gap: var(--space-4);
   width: 100%;
   max-width: var(--max-width);
   margin-inline: auto;
   padding: 0 var(--gutter) var(--space-6);
 }
-.band__eyebrow { color: var(--accent-soft); }
+.band__eyebrow { color: var(--accent-on-photo); }
 .band__title { font-size: var(--fs-page-title); line-height: var(--lh-title); }
 .band--quiet .band__title { font-size: var(--fs-section); line-height: var(--lh-display); }
+/* The short legal band puts its eyebrow on the horizon, over the brightest sky: a deeper corner (05 task 15). */
+.band--quiet .band__scrim {
+  background:
+    linear-gradient(rgb(7 17 28 / 0.74), rgb(7 17 28 / 0.4) 4.5rem, rgb(7 17 28 / 0) 9rem),
+    radial-gradient(120% 115% at 0% 100%, rgb(7 17 28 / 0.86), rgb(7 17 28 / 0.7) 50%, rgb(7 17 28 / 0) 100%),
+    linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy));
+}
 /* A line box for `arrive`: clipped, padded so no ascender or descender is cut, and no taller than its line. */
 .line { display: block; overflow: hidden; padding: 0.14em 0.06em 0.2em; margin: -0.14em -0.06em -0.2em; }
 .line > span { display: block; }

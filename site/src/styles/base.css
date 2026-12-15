@@ -40,6 +40,7 @@ h1, h2, h3, .serif {
   letter-spacing: 0;
   line-height: var(--lh-display);
   text-wrap: balance;
+  overflow-wrap: break-word; /* a one-word title only breaks if a reader's own letter spacing makes it wider than the screen (WCAG 1.4.12) */
 }
 em, .italic { font-family: var(--font-serif); font-style: italic; }
 

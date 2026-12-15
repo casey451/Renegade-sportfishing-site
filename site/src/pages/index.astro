@@ -94,9 +94,10 @@ const localBusiness = {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(rgb(7 17 28 / 0.7), rgb(7 17 28 / 0.46) 24%, rgb(7 17 28 / 0) 52%);
+    background: linear-gradient(rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.58) 24%, rgb(7 17 28 / 0) 52%); /* "02" at 4.5:1 over the bright hull (05 task 15) */
     pointer-events: none;
   }
+  .vessel__head .idx { color: var(--accent-on-photo); } /* over the photo (05 task 15) */
   .vessel__photo :global(.shot__img) { object-position: 46% 50%; }
   .vessel__photo :global(.standin) { top: calc(var(--header-h) + 0.75rem); bottom: auto; }
   .vessel__text {
@@ -128,7 +129,9 @@ const localBusiness = {
     .vessel .vessel__photo { position: absolute; inset: 0; height: auto; }
     .vessel__photo::after {
       background:
-        linear-gradient(rgb(7 17 28 / 0.5), rgb(7 17 28 / 0) 42%),
+        linear-gradient(rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.48) 18%, rgb(7 17 28 / 0) 45%), /* "02" and the title over the sky (05 task 15) */
+        /* See inside sits on the hull, top right: a soft shade behind it keeps it at 4.5:1 (was 1.8:1; 05 task 15) */
+        radial-gradient(24rem 11rem at calc(100% - var(--gutter) - 3rem) calc(var(--space-9) + var(--space-5) + 0.75rem), rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.5) 45%, rgb(7 17 28 / 0) 100%),
         radial-gradient(70% 90% at 0% 100%, rgb(7 17 28 / 0.5), rgb(7 17 28 / 0) 100%);
     }
     .vessel__photo :global(.shot__img) { object-position: 65% 45%; }

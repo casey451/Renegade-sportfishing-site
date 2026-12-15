@@ -167,7 +167,7 @@
   .hero__scrim {
     background:
       linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-      radial-gradient(75% 85% at 0% 100%, rgb(7 17 28 / 0.66), rgb(7 17 28 / 0.4) 50%, rgb(7 17 28 / 0) 100%),
+      radial-gradient(75% 85% at 0% 100%, rgb(7 17 28 / 0.76), rgb(7 17 28 / 0.58) 50%, rgb(7 17 28 / 0) 100%), /* eyebrow at 4.5:1 over the day sky (05 task 15) */
       linear-gradient(rgb(7 17 28 / 0) 68%, rgb(7 17 28 / 0.5));
   }
   .hero__ui { display: block; padding: 0; }
@@ -183,7 +183,7 @@
     align-items: center;
     gap: 0.875rem;
     margin-bottom: var(--space-5);
-    color: var(--accent-soft);
+    color: var(--accent-on-photo);
   }
   .hero__eyebrow::before { content: ''; width: 2.75rem; height: 1px; background: currentColor; opacity: 0.8; }
   .hero__actions { margin-top: 2.5rem; }
@@ -227,4 +227,11 @@
   .hero__actions { margin-top: var(--space-4); }
   .hero__band { inset-block-start: 82%; }
   .hero__readout { display: none; }
+}
+/* Only a desktop browser zoomed to 400% (1280 × 1024 → 320 × 256 CSS px) is landscape and this narrow; no phone on
+   its side is under 568 px. Book a Trip and Full Schedule do not fit on one line there, so the row wraps
+   (WCAG 1.4.10; 05 task 15). */
+@media (orientation: landscape) and (max-width: 35.49em) {
+  .hero__copy { right: var(--gutter); }
+  .hero__actions { flex-wrap: wrap; gap: var(--space-3) var(--space-5); }
 }

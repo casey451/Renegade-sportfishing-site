@@ -141,7 +141,8 @@ if (hero) {
 
   /** Layers the clip over the still. Shown only once it is really playing; on any failure the still stays. */
   const load = () => {
-    if (canSea) return void loadSea();
+    // SEA_LIVE is a build-time constant: while it is off the bundler drops the sea, its look table and its chunk.
+    if (SEA_LIVE && canSea) return void loadSea();
     if (!clip) return;
     const old = video;
     const v = (video = document.createElement('video'));
@@ -246,7 +247,7 @@ if (hero) {
         el.srcset = el.dataset.srcset!.replace(/\{t\}/g, time);
       if (sea) still.addEventListener('load', () => sea && load(), { once: true }); // the sea reads the new still
     }
-    sea?.look(lookFor(next.time, next.sky));
+    if (SEA_LIVE) sea?.look(lookFor(next.time, next.sky));
     fill(conditions);
     idle(setClip);
   });

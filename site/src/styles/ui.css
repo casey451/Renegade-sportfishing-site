@@ -150,11 +150,12 @@
 .toggle {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* halves stay halves, under the thumb */
   min-height: 3.5rem;
   padding: 3px; /* 4px with the border */
   border: 1px solid var(--line);
   border-radius: 3.5rem;
+  container-type: inline-size; /* the labels fit the pill's own width, not the screen's (05 task 15) */
 }
 .toggle::before { /* the thumb */
   content: '';
@@ -177,12 +178,28 @@
   -webkit-tap-highlight-color: transparent;
 }
 .toggle a:active { opacity: 0.85; }
-@media (max-width: 23.99em) {
-  .toggle a { padding: 0; letter-spacing: 0.06em; } /* 320 px phones: "Private Charter" in half of a 272px pill */
+/* A pill under 342 px (375 px phones, 320 px phones, or any window with a classic scroll bar): "Private Charter"
+   fits half of it only with tighter tracking. Was a screen-width query, which let the label run under the thumb
+   when a scroll bar took the difference (measured at 390 px with a 15 px bar). */
+@container (max-width: 20.87rem) { /* content box of a 342 px pill: 334 px */
+  .toggle a { padding: 0; letter-spacing: 0.06em; }
+}
+@container (max-width: 16.5rem) { /* a 320 px phone's pill (264 px inside): 0.06em still ran 9 px under the thumb */
+  .toggle a { letter-spacing: 0; }
+}
+@container (max-width: 16.4rem) { /* narrower still (a classic scroll bar, 400% zoom): two lines */
+  .toggle a { white-space: normal; text-align: center; line-height: 1.2; }
 }
 [data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle::before { transform: translateX(100%); }
 [data-swap]:not(:has([data-panel]:last-child:is(:target, :has(:target)))) .toggle a:first-child,
 [data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle a:last-child { color: var(--ink); }
+/* Forced colours (Windows contrast themes) drop the thumb's cream, so both halves looked alike: draw it in the
+   system's Highlight and the chosen label in HighlightText (05 task 15). */
+@media (forced-colors: active) {
+  .toggle::before { forced-color-adjust: none; background: Highlight; }
+  [data-swap]:not(:has([data-panel]:last-child:is(:target, :has(:target)))) .toggle a:first-child,
+  [data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle a:last-child { forced-color-adjust: none; color: HighlightText; }
+}
 
 /* press: every button, row and card answers the tap at once (08 §3). Kept under reduced motion without the scale. */
 .book:active, .quiet:active, .chip:active, .round:active, .outline:active { opacity: 0.85; }
