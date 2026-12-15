@@ -332,7 +332,7 @@ A look that was rejected should not be what a visitor gets when the video cannot
 ### Loading on a phone
 
 1. **Poster still first.** Frame 1 of the finished clip, per scene, AVIF, 120 KB or less. Chosen and preloaded before paint exactly as today. This is the only hero byte that counts toward LCP (2.0 s or less).
-2. **After first paint and idle:** one video request, `preload="none"`, the phone file for the current scene only.
+2. **After first paint and idle:** one video request (the element is made only then, with `src` set by script; never `preload="none"` with `<source>` children, which Safari does not load: notes.md Dec 15), the phone file for the current scene only.
 3. **Fade in over 900 ms once it is really playing.** Because the poster is frame 1, the picture simply starts to move.
 4. **Still only** (with a play button) for reduced motion, Save-Data and 2G. If iPhone Low Power Mode refuses autoplay, the still stays. Paused off screen and in a hidden tab. Pause button remembered.
 5. **Gull script** loads only once the clip is playing in a sunny scene.

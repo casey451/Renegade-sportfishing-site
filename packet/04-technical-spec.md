@@ -41,7 +41,7 @@ Verification: Lighthouse CI in GitHub Actions on every push (fail the build if b
 
 1. Server-rendered `<picture>` with portrait/landscape AVIF + WebP (`media` queries), `fetchpriority="high"`, `decoding="async"`, real width/height. This is the LCP element. The build picks a neutral default still (day/clear); an inline script (< 1 KB, in `<head>`) swaps `src` to the right scene's still before paint when possible.
 2. Inline tiny base64 blur placeholder behind it.
-3. After first paint (`requestIdleCallback`, max 1 s): pick scene (§4), create the `<video muted playsinline loop preload="none" aria-hidden="true">` over the still, add `<source>`s in order AV1 → HEVC → H.264 with exact `codecs` strings (read with ffprobe), call `play()`.
+3. After first paint (`requestIdleCallback`, max 1 s): pick scene (§4), create the `<video muted playsinline loop aria-hidden="true">` over the still, set `src` to the first encode the browser says it can play, in order AV1 → HEVC → H.264 with exact `codecs` strings (read with ffprobe), call `play()`; if that encode fails, try the next. (Dec 15: no `preload="none"` with `<source>` children. WebKit never loads that pair after `play()`.)
 4. On `playing`: fade video in over 900 ms. If `play()` rejects (iOS Low Power Mode, data saver), keep the still. Never show a broken player.
 5. Skip the video entirely (still only, with a small play button) when: `prefers-reduced-motion: reduce`, `navigator.connection.saveData`, or effective connection `2g/slow-2g`.
 6. Pause when the hero is out of view (IntersectionObserver) and when the tab is hidden. Resume on return.

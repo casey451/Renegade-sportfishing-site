@@ -155,16 +155,27 @@ if (hero) {
     if (!clip) return;
     const old = video;
     const v = (video = document.createElement('video'));
+    // Attributes as well as properties: older iOS reads the autoplay rules off the markup.
+    for (const name of ['muted', 'loop', 'playsinline']) v.setAttribute(name, '');
     v.muted = v.loop = v.playsInline = true;
-    v.preload = 'none';
+    // No `preload="none"` and no <source> children (Dec 15): WebKit never starts the download when play() is
+    // called on a video that has both, so on Safari and every iPhone browser the loop never appeared. The file
+    // is chosen here instead: the first encode this browser says it can play, set as `src`. This element only
+    // exists once the loop is wanted, so there is nothing to hold back.
+    v.preload = 'auto';
     v.className = 'hero__fill hero__video';
     v.setAttribute('aria-hidden', 'true');
     v.tabIndex = -1;
     v.disablePictureInPicture = true;
     const key = clipKey;
+    const files = clip[portrait.matches ? 'p' : 'l'].filter((file) => v.canPlayType(file.type));
+    let shown = false;
+    let watch = 0;
+    let stuck = 0;
     /** `refused`: autoplay was not allowed (Low Power Mode, a data saver): leave a play button, not a broken
-     *  player. Otherwise the file could not load or decode: drop the clip for this visit, no button. */
+     *  player. Otherwise no encode could load or decode: drop the clip for this visit, no button. */
     const fail = (refused = false) => {
+      clearInterval(watch);
       if (v !== video) return;
       drop(v);
       playing = false;
@@ -175,16 +186,32 @@ if (hero) {
       show();
       sync();
     };
-    for (const file of clip[portrait.matches ? 'p' : 'l']) {
-      const source = document.createElement('source');
-      source.src = MEDIA_BASE + file.src;
-      source.type = file.type;
-      v.append(source);
-    }
-    v.lastElementChild?.addEventListener('error', () => fail()); // every source failed
+    /** Starts the next encode in the list (AV1, then HEVC, then H.264); none left: the still stays. */
+    const next = () => {
+      clearInterval(watch);
+      if (v !== video || shown) return;
+      const file = files.shift();
+      stuck = 0;
+      if (!file) return fail();
+      v.src = MEDIA_BASE + file.src;
+      // an abort is our own pause or the next encode taking over, not a refusal
+      v.play().catch((e: Error) => {
+        if (e.name === 'NotAllowedError') fail(true);
+        else if (e.name === 'NotSupportedError' && v.src.endsWith(file.src)) next();
+      });
+      // A browser can say yes to an encode and then never show a frame of it. If two seconds of the loop are
+      // in and still nothing has played while it should, move on to the next encode.
+      watch = window.setInterval(() => {
+        const got = v.buffered.length ? v.buffered.end(v.buffered.length - 1) : 0;
+        if (!shown && !v.paused && !document.hidden && got >= 2 && ++stuck > 2) next();
+      }, 2000);
+    };
+    v.addEventListener('error', () => shown || next()); // this encode could not load or decode
     v.addEventListener(
       'playing',
       () => {
+        shown = true;
+        clearInterval(watch);
         v.classList.add('is-on'); // 900 ms fade, in hero.css
         liveOn = true;
         if (old) setTimeout(() => drop(old), 1000);
@@ -195,8 +222,7 @@ if (hero) {
     );
     media.append(v);
     old?.pause(); // one decoder at a time
-    // an abort is our own pause, not a refusal
-    v.play().catch((e: Error) => e.name === 'AbortError' || fail(e.name === 'NotAllowedError'));
+    next();
   };
 
   const setClip = () => {
@@ -249,6 +275,8 @@ if (hero) {
     sync();
   }).observe(hero);
   document.addEventListener('visibilitychange', sync);
+  // Back from another page (Safari keeps the page whole, with its video paused): pick the loop up again.
+  addEventListener('pageshow', (e) => e.persisted && sync());
   portrait.addEventListener('change', () => (video || sea) && load());
   // reduced motion switched on while the page is open: stop (the visitor can still press play)
   reduce.addEventListener('change', () => {

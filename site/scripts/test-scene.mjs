@@ -104,5 +104,13 @@ if (existsSync(videoDir)) {
   if (!failed) console.log(`ok   ${files} hero loops in public/hero/video/ match their codecs strings`);
 } else console.log('skip hero loop codec check: no public/hero/video/ (the loops are on R2, not in git)');
 
+// The hero loop must never be a <video preload="none"> with <source> children: WebKit (Safari, every iPhone
+// browser) does not start that download after play(), and the loop never shows (found live, Dec 15).
+{
+  const hero = readFileSync(new URL('../src/scripts/hero.ts', import.meta.url), 'utf8').replace(/\/\/.*|\/\*[^]*?\*\//g, '');
+  if (/preload\s*=\s*['"]none|createElement\(['"]source/.test(hero)) fail('hero.ts: preload="none" or <source> on the hero loop (breaks Safari)');
+  else console.log('ok   hero loop is loaded by src, without preload="none" (Safari)');
+}
+
 if (!failed) console.log(`ok   sun.ts matches ${EVENTS.length} published events; boot.js agrees with it at ${n} instants (${bytes} bytes before minifying)`);
 process.exit(failed ? 1 : 0);
