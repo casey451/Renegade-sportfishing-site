@@ -12,9 +12,9 @@
   isolation: isolate;
   color: var(--cream);
   background: var(--hero-ph-p, var(--navy)); /* scene-coloured gradient behind the still while it loads */
-  /* phones fit by height: 64% across centres the boat (it sits a little right of centre on the plate);
-     only tablets feel the 80% down, which lifts the boat clear of the stack */
-  --hero-pos: 64% 80%;
+  /* phones fit by height: 55% across keeps bow and stern of the drifting boat (x 11.5–92% of the v3 poster) on
+     390–430 px phones; only tablets feel the 80% down, which lifts the boat clear of the stack */
+  --hero-pos: 55% 80%;
   --pull-origin: 50% 46%;
 }
 
@@ -161,8 +161,10 @@
 @media (orientation: landscape) {
   .hero {
     background: var(--hero-ph-l, var(--navy));
-    --hero-pos: 63% 40%;
-    --pull-origin: 63% 40%;
+    /* v3 poster: the boat spans x 36.6–95.4%. 40% across keeps the bow clear of "from" on 16:10 screens
+       (24 px at 1440×900) for a 22 px trim of the stern; 16:9 and wider show the whole plate width */
+    --hero-pos: 40% 40%;
+    --pull-origin: 40% 40%;
   }
   .hero__scrim {
     background:

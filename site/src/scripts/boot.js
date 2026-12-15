@@ -3,7 +3,9 @@
 // hero or scenic plate starts the download of that scene's still at once. Minified by Base.astro; the CSP
 // hash is written into dist/_headers by integrations/csp-hash.mjs. Keep it under 1 KB.
 // The solar maths is a copy of src/lib/sun.ts (scripts/test-scene.mjs checks they agree).
-// P: 0, or [portrait media query, portrait srcset, portrait sizes, landscape srcset, landscape sizes].
+// P: 0, or [portrait media query, portrait srcset, portrait sizes, landscape srcset, landscape sizes], and on the
+// hero page also [SCENES, BORROW] from src/data/scenes.ts: then the still is the scene's poster ({s}, sceneFor's
+// rule, written to data-still for still.js); the band plates go by the time of day ({t}).
 (function (P) {
   var d = document,
     e = d.documentElement,
@@ -28,6 +30,10 @@
   } catch (x) {}
   e.dataset.time = t;
   e.dataset.scene = !k || k == 'clear' || (k == 'overcast' && t == 'night') ? t : k;
+  if (P && P[5]) {
+    w = (P[6][t] || t) + '-';
+    e.dataset.still = w + (P[5].indexOf(w + k) < 0 ? 'clear' : k);
+  }
   if (P) {
     i = matchMedia(P[0]).matches ? 1 : 3;
     w = d.createElement('link');
@@ -35,7 +41,7 @@
     w.as = 'image';
     w.type = 'image/avif';
     w.fetchPriority = 'high';
-    w.imageSrcset = P[i].replace(/\{t\}/g, t);
+    w.imageSrcset = P[i].replace(/\{t\}/g, t).replace(/\{s\}/g, e.dataset.still);
     w.imageSizes = P[i + 1];
     d.head.appendChild(w);
   }

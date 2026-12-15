@@ -5,6 +5,7 @@
 // reaches dist/ in CI or a deploy, and it is noindex besides. Words and layout here are stand-ins.
 import Base from '../../layouts/Base.astro';
 import { TRIPS } from '../../data/trips';
+import { sceneFor, STILL_VERSION, type Time } from '../../data/scenes';
 
 export function getStaticPaths() {
   return process.env.MOTION_LAB ? [{ params: { kit: 'motion' } }] : [];
@@ -15,7 +16,11 @@ const stats = [['60', 'ft', 'Length'], ['20', '', 'Bunks'], ['11', 'kn', 'Cruise
 const rows = ['What to bring', 'Fishing license', 'Parking', 'Food and drink', 'Tackle', 'Weather'];
 const specs = ['Length', 'Beam', 'Bunks', 'Cruise', 'Bait', 'Fish hold', 'Galley', 'Heads', 'Electronics', 'Engines', 'Fuel'];
 const words = ['Galley', 'Bunks', 'Showers', 'Bait tanks', 'Fish hold', 'Sonar', 'Sun deck', 'Rod racks'];
-const still = (n: string) => `/hero/${n}.v2.avif`;
+// stills by time of day and size, e.g. 'dusk-p720': the scene poster that time shows (sceneFor)
+const still = (n: string) => {
+  const [t, size] = n.split('-');
+  return `/hero/${sceneFor(t as Time, 'clear')}-${size}.${STILL_VERSION}.avif`;
+};
 ---
 <Base noindex title="Motion lab" description="Every scroll effect in the kit, on one page.">
   <main id="main" class="lab">

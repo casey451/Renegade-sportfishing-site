@@ -16,3 +16,6 @@ video/raw/
 .lighthouseci/
 # hero plates between make_plates.py and bake-stills.mjs (rebuilt from art/processed/)
 art/plates/
+# hero video loops: too big for git; they live on R2 (packet/hero-cinematic-plan.md §7). A local copy here is
+# only for `npm run dev` (site/public/hero/video/, see CLAUDE.md "Hero video").
+site/public/hero/video/

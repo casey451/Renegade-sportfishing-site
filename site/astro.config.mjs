@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync } fr
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sitemap from '@astrojs/sitemap';
+import { loadEnv } from 'vite';
 import cspHash from './integrations/csp-hash.mjs';
 
 // Stand-in gallery photos (public/gallery/stand-in/, 05 task 8) are for the lab route only: a normal build drops them.
@@ -53,6 +54,25 @@ const noDeadWeight = {
   },
 };
 
+// Hero loops (packet/hero-cinematic-plan.md §7): never in the repo, never in the Workers upload. They are read
+// from PUBLIC_MEDIA_BASE (env or .env; R2 once Casey has uploaded them, CLAUDE.md "Hero video"); without it
+// `npm run dev` reads the local, git-ignored copy in public/hero/video/ and a build has no clips (stills only).
+// src/data/scenes.ts reads the answer as __MEDIA_BASE__. A build drops the local copy from dist/ unless the
+// build itself points at it (a local preview); public/.assetsignore keeps it out of a deploy either way.
+const LOCAL_VIDEO = '/hero/video/';
+const mediaBaseFor = (mode, command) =>
+  process.env.PUBLIC_MEDIA_BASE ?? loadEnv(mode, process.cwd(), 'PUBLIC_').PUBLIC_MEDIA_BASE ?? (command === 'serve' ? LOCAL_VIDEO : '');
+const heroVideo = {
+  name: 'hero-video',
+  hooks: {
+    'astro:build:done': ({ dir, logger }) => {
+      const base = mediaBaseFor('production', 'build');
+      logger.info(base ? `hero clips from ${base}` : 'no PUBLIC_MEDIA_BASE: hero stills only, no clips');
+      if (base !== LOCAL_VIDEO) rmSync(fileURLToPath(new URL('hero/video/', dir)), { recursive: true, force: true });
+    },
+  },
+};
+
 // Static output. Bundled scripts are never inlined; the two hand-placed inline scripts that must run before
 // first paint (04 §3) are allowed by hash, which csp-hash writes into dist/_headers. No 'unsafe-inline' for scripts.
 export default defineConfig({
@@ -62,10 +82,14 @@ export default defineConfig({
     cspHash(),
     noStandIns,
     noDeadWeight,
+    heroVideo,
     sitemap({ filter: (page) => !page.includes('/lab/') && !page.endsWith('/404/') && !page.endsWith('/404.html') && !page.endsWith('/book/') }),
   ],
   site: 'https://renegadesportfishingsd.com',
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
-  vite: { build: { assetsInlineLimit: 0 } },
+  vite: {
+    build: { assetsInlineLimit: 0 },
+    plugins: [{ name: 'media-base', config: (_, { mode, command }) => ({ define: { __MEDIA_BASE__: JSON.stringify(mediaBaseFor(mode, command)) } }) }],
+  },
 });

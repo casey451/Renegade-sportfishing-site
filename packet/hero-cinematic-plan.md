@@ -2,6 +2,17 @@
 
 Written by Fable, December 14, 2026. Research only: nothing in the site was changed. Prices and model rankings were read today and move weekly; re-check section 2 on the day money is spent.
 
+## Status (Dec 14, 2026)
+
+**Wired into the site (steps 11 and 18, code side).** The four finished scenes (day clear, day overcast, dusk clear, night clear), landscape and phone, AV1 / HEVC / H.264, are in the home hero:
+
+- **Posters** (frame 1 of each loop, SSIM 0.983 to 0.988 against the decoded first frame) are the hero stills, `public/hero/{scene}-*.v3.*`, chosen before paint by time of day and the last known sky. Phone AVIF 59 to 115 KB (budget 120), desktop 141 to 145 KB (150).
+- **Dawn has no clip:** it shows dusk clear (both are low sun, section 3.5). The offline dawn regrade is still to do; when it exists, add `dawn-clear` to `SCENES` and drop `BORROW.dawn`. Overcast at dusk or night, fog and storm show that hour's clear scene under the weather tint, as before.
+- **Loading** as section 7: poster first; the loop is asked for only after the load event and idle, phone file on portrait screens, AV1 then HEVC then H.264 by `<source type>` with the codec strings read from the files; muted, looped, inline; 900 ms fade once playing; paused off screen and in a hidden tab; still only (with a play button) for reduced motion, Save-Data and 2G/3G links; a file that will not load leaves the poster and no button.
+- **Delivery: R2** (04 §1). The loops are not in git and not in the Workers upload; the site reads them from `PUBLIC_MEDIA_BASE` (CLAUDE.md, "Hero video"). **Not yet uploaded: step 18 needs Casey's yes** for the bucket, the custom domain and the deploy. Until then the live site shows the posters only.
+- **Gull shadows** still fly over the playing day-clear loop (`gull.ts`, unchanged). The retune for a stopped boat and the hull mask (step 16) are not done; `gull.ts` still places them from the old plate geometry.
+- Still open: steps 12 (Fable's full check of the finished clips), 13 (Casey on his phone), 16, 17 (Jimmy), 18 (upload, Casey's yes), 19 (real phones), 20 (Gate B, delete the code sea).
+
 ## Summary for Casey
 
 The code-drawn sea is retired. The hero becomes a short piece of real-looking video: the Renegade stopped and drifting, small chop slapping the hull, the boat gently rolling.

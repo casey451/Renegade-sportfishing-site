@@ -2,7 +2,7 @@
 
 Writes, from files already in public/ (nothing under mockup/ or source-images/ is read or written):
   public/og/share.v1.jpg        1200 x 630 Open Graph and Twitter card, cut from the day hero still
-                                (public/hero/day-l1920.v2.webp). A STAND-IN: replace with a share photo later.
+                                (public/hero/day-clear-l1920.v3.webp). A STAND-IN: replace with a share photo later.
   public/favicon-32.png         32 px PNG favicon
   public/apple-touch-icon.png   180 px apple-touch-icon (full bleed, navy)
   public/icon-192.png, public/icon-512.png   manifest icons (public/site.webmanifest)
@@ -22,7 +22,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.normpath(os.path.join(HERE, '..', '..', 'public'))
-STILL = os.path.join(PUBLIC, 'hero', 'day-l1920.v2.webp')
+STILL = os.path.join(PUBLIC, 'hero', 'day-clear-l1920.v3.webp')
 SVG = os.path.join(PUBLIC, 'favicon.svg')
 # Crop box in the 1920 x 1080 still: the boat and its wake, at the card's 1.905:1 shape (1360 x 714).
 CROP = (560, 0, 1920, 714)

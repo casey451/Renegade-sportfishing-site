@@ -1,8 +1,11 @@
 // Hero (04 §3, DESIGN-DECISIONS §2.3 and §4): the still is already painted by the time this runs. This file
-// adds, in order and only where allowed: the weather tint, the live readout, the moving sea (or a video clip,
-// if the sea is switched off and a clip exists) and the gull shadows.
+// adds, in order and only where allowed: the weather tint, the live readout, the hero loop (or the retired
+// moving sea, if SEA_LIVE were switched back on) and the gull shadows.
+// The still is the poster of the scene's loop (frame 1), so the loop fades in over its own first frame.
+// The loop is asked for only after the page has loaded (the poster, the LCP element, is in) and the browser is
+// idle; never with reduced motion, Save-Data or a slow link (a play button instead).
 // Every step fails to "the still stays"; nothing here can leave the hero broken or empty.
-import { clipFor, MEDIA_BASE, PORTRAIT, type Clip } from '../data/scenes';
+import { clipFor, MEDIA_BASE, PORTRAIT, sceneFor, type Clip } from '../data/scenes';
 import { GEO, lookFor, matteFor, SEA_LIVE } from '../data/sea';
 import { startScene, sunriseText, type Conditions, type Scene } from './scene';
 import type { Sea } from './sea';
@@ -20,6 +23,11 @@ if (hero) {
   const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const idle = (run: () => void) =>
     'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1000 }) : setTimeout(run, 200);
+  /** After the load event (the poster, the LCP element, is in), then idle: nothing competes with first paint. */
+  const afterLoad = (run: () => void) =>
+    document.readyState === 'complete' ? idle(run) : addEventListener('load', () => idle(run), { once: true });
+  /** Motion is off by default where it costs the visitor: reduced motion, Save-Data, a 2G or 3G link. */
+  const quiet = () => reduce.matches || !!net?.saveData || /2g|3g/.test(net?.effectiveType ?? '');
   const stored = () => {
     try {
       return localStorage.heroPaused === '1';
@@ -29,8 +37,9 @@ if (hero) {
   };
 
   let scene: Scene | undefined;
-  let time = document.documentElement.dataset.time;
+  let stillKey = document.documentElement.dataset.still || 'day-clear'; // boot.js chose it before paint
   let clipKey = '';
+  const broken = new Set<string>(); // clips that could not load or decode this visit: not asked for again
   let clip: Clip | undefined;
   let video: HTMLVideoElement | undefined;
   let playing = false; // the visitor (or autoplay) wants motion
@@ -152,10 +161,17 @@ if (hero) {
     v.setAttribute('aria-hidden', 'true');
     v.tabIndex = -1;
     v.disablePictureInPicture = true;
-    const fail = () => {
+    const key = clipKey;
+    /** `refused`: autoplay was not allowed (Low Power Mode, a data saver): leave a play button, not a broken
+     *  player. Otherwise the file could not load or decode: drop the clip for this visit, no button. */
+    const fail = (refused = false) => {
       if (v !== video) return;
       drop(v);
-      playing = false; // Low Power Mode and data savers refuse autoplay: leave a play button, not a broken player
+      playing = false;
+      if (!refused) {
+        broken.add(key);
+        clip = undefined;
+      }
       show();
       sync();
     };
@@ -165,7 +181,7 @@ if (hero) {
       source.type = file.type;
       v.append(source);
     }
-    v.lastElementChild?.addEventListener('error', fail);
+    v.lastElementChild?.addEventListener('error', () => fail()); // every source failed
     v.addEventListener(
       'playing',
       () => {
@@ -179,11 +195,13 @@ if (hero) {
     );
     media.append(v);
     old?.pause(); // one decoder at a time
-    v.play().catch((e: Error) => e.name === 'AbortError' || fail()); // an abort is our own pause, not a refusal
+    // an abort is our own pause, not a refusal
+    v.play().catch((e: Error) => e.name === 'AbortError' || fail(e.name === 'NotAllowedError'));
   };
 
   const setClip = () => {
-    const found = canSea ? (['sea'] as const) : scene && clipFor(scene.time, scene.sky);
+    let found = canSea ? (['sea'] as const) : scene && clipFor(scene.time, scene.sky);
+    if (found && broken.has(found[0])) found = undefined;
     if (found?.[0] === clipKey) return;
     clipKey = found?.[0] ?? '';
     clip = found?.[1];
@@ -191,8 +209,8 @@ if (hero) {
       drop();
       playing = false;
     } else {
-      // Autoplay only when nothing says not to: reduced motion, Save-Data, a 2G link, or the visitor's own earlier pause.
-      playing = !reduce.matches && !net?.saveData && !/2g/.test(net?.effectiveType ?? '') && !stored();
+      // Autoplay only when nothing says not to: quiet() or the visitor's own earlier pause.
+      playing = !quiet() && !stored();
       if (playing) return load(); // the button appears when the clip plays or is refused
     }
     show();
@@ -232,23 +250,33 @@ if (hero) {
   }).observe(hero);
   document.addEventListener('visibilitychange', sync);
   portrait.addEventListener('change', () => (video || sea) && load());
+  // reduced motion switched on while the page is open: stop (the visitor can still press play)
+  reduce.addEventListener('change', () => {
+    if (!reduce.matches) return;
+    playing = false;
+    show();
+    sync();
+  });
 
   startScene((next, conditions) => {
     scene = next;
-    // A sky the picture does not show (overcast over a clear still) is told by a tint over the media.
-    const [key] = clipFor(next.time, next.sky) ?? [];
+    // A sky the picture does not show (fog over a clear poster) is told by a tint over the media. A borrowed
+    // time (dawn shows dusk's poster) is already told by the page's own theme.
+    const key = sceneFor(next.time, next.sky);
     const shown = key === `${next.time}-${next.sky}` || next.theme === next.time;
     if (!shown) tint.dataset.scene = next.theme;
     tint.classList.toggle('is-on', !shown);
-    if (next.time !== time) {
-      // the hour moved on while the page was open: swap the still (the old one stays until the new one is ready)
-      time = next.time;
+    if (key !== stillKey) {
+      // the sky arrived, or the hour moved on: swap to that scene's poster (the old one stays until the new one
+      // is ready); its clip follows in setClip and fades in over it
+      stillKey = key;
+      document.documentElement.dataset.still = key;
       for (const el of hero.querySelectorAll<HTMLImageElement | HTMLSourceElement>('[data-srcset]'))
-        el.srcset = el.dataset.srcset!.replace(/\{t\}/g, time);
+        el.srcset = el.dataset.srcset!.replace(/\{s\}/g, key);
       if (sea) still.addEventListener('load', () => sea && load(), { once: true }); // the sea reads the new still
     }
     if (SEA_LIVE) sea?.look(lookFor(next.time, next.sky));
     fill(conditions);
-    idle(setClip);
+    afterLoad(setClip);
   });
 }

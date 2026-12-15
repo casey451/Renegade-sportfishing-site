@@ -9,6 +9,7 @@
 import Base from '../../../layouts/Base.astro';
 import Hero from '../../../components/Hero.astro';
 import { sun } from '../../../lib/sun';
+import { sceneFor, type Sky, type Time } from '../../../data/scenes';
 
 export function getStaticPaths() {
   return process.env.MOTION_LAB ? [{ params: { x: undefined } }] : [];
@@ -24,9 +25,14 @@ for (let ms = 0; ms < 864e5; ms += 3e5) {
   if (alt < -30) at.night ??= ms;
   if (alt > 30) at.day ??= ms;
 }
+// the poster each time and sky shows (sceneFor), so the still matches the asked-for scene before paint
+const still: Record<string, string> = {};
+for (const t of ['dawn', 'day', 'dusk', 'night'] as Time[])
+  for (const k of ['clear', 'overcast', 'fog', 'storm'] as Sky[]) still[t + k] = sceneFor(t, k);
 const lab = `(function(q,e,t,k,n,f,g){t=q.get('time');k=q.get('sky');
 if(t&&${JSON.stringify(at)}[t]!=null){n=Math.floor(Date.now()/864e5)*864e5+${JSON.stringify(at)}[t]-Date.now();f=Date.now;Date.now=function(){return f()+n};e.dataset.time=t;e.dataset.scene=t}
 if(k){g=window.fetch;window.fetch=function(u){return String(u).indexOf('conditions')>0?Promise.resolve(new Response(JSON.stringify({sky:k,waterF:64,swellFt:3,periodS:12}))):g.apply(this,arguments)};if(k!='clear'&&!(k=='overcast'&&t=='night'))e.dataset.scene=k}
+if(t)e.dataset.still=${JSON.stringify(still)}[t+(k||'clear')]
 })(new URLSearchParams(location.search),document.documentElement)`;
 ---
 <Base hero noindex title="Hero lab" description="The home hero with the code-drawn sea, at any hour.">
