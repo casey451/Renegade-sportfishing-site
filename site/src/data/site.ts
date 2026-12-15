@@ -29,6 +29,15 @@ export const BOOKING = {
  */
 export const SHOW_SAMPLE_PRICES = true;
 
+/**
+ * The May special's $199 (Fable, Gate B, Dec 15; DESIGN-DECISIONS F9). Off for the public launch: Book goes to
+ * H&M Landing, which adds a 3.5% processing fee to every order, so $199 is not the price paid (California's all-in
+ * pricing rule, CLAUDE.md "any price shown must include mandatory fees"), and no May date is on sale there yet.
+ * The chip, the May card and the May row keep their place and close up without the figure and its fee note.
+ * Turn on when the booking feed supplies the all-in price, or Jimmy confirms the fee is in the $199.
+ */
+export const SHOW_PROMO_PRICE = false;
+
 /** Promo chip (02 §7). Hidden by itself once `ends` passes: end of May 31, 2027 in San Diego. */
 export const PROMO = {
   parts: ['May', 'Overnight'],
@@ -64,7 +73,7 @@ export const EMAIL: { display: string; mailto: string } | undefined = undefined;
 export const INSTAGRAM: { href: string } | undefined = undefined;
 
 /** Date shown at the top of the privacy and accessibility pages. Update it whenever either page's text changes. */
-export const LEGAL_UPDATED = 'December 14, 2026';
+export const LEGAL_UPDATED = 'December 15, 2026';
 
 /** The landing, as the copy writes it (02 §7), and a maps link that opens Apple or Google Maps on phones. */
 export const ADDRESS = ['H&M Landing', '2803 Emerson St'] as const;

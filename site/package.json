@@ -26,7 +26,8 @@
     "hero:photo": "python3 -I scripts/hero/photo_stills.py",
     "hero:bake": "node scripts/hero/bake-stills.mjs",
     "hero:capture": "node scripts/hero/capture.mjs",
-    "deploy": "npm run build && wrangler deploy"
+    "build:prod": "PUBLIC_MEDIA_BASE=${PUBLIC_MEDIA_BASE:-https://media.renegadesportfishingsd.com/hero/renegade-hero-videos/} astro build",
+    "deploy": "npm run build:prod && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

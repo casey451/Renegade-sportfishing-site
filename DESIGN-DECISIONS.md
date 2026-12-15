@@ -589,3 +589,6 @@ No scroll listeners. No animation of layout properties except `open`. No `backdr
 ## Gate B
 
 Not yet signed off. Gate B (05 task 19) reviews the built site against this file and records the sign-off here.
+
+## Gate B: launch review (Fable, Dec 15, 2026)
+Signed off for the public launch on the production build, with the rulings in `notes.md` ("Dec 15, Gate B launch review"): site indexable, /book/ kept out of search, the $199 held back until it can be shown all-in (F9), chip to /trips/ while booking is off, Charter Rates as Casey decided, stand-in pictures kept without the tag, privacy text corrected, share card recut. Open after launch: H&M's charter figures differ from ours, the card-fee question on Charter Rates, Jimmy's phone, email, photos and vector logo, a real-device pass on iPhone and iPad, and the privacy rewrite before booking goes live.

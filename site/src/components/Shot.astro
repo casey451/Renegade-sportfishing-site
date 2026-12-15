@@ -15,6 +15,8 @@ const { shot, drift = false, settle = true } = Astro.props;
 const s = SHOTS[shot];
 const last = s.variants.at(-1)!;
 const Wrap = drift ? 'div' : Fragment;
+// The "Stand-in" tag is a build aid: it shows in `npm run dev` and the lab build, never on the public site (Gate B, Dec 15).
+const showTag = import.meta.env.DEV || !!process.env.MOTION_LAB;
 ---
 <Wrap {...(drift ? { 'data-drift': drift === 'wide' ? 'wide' : '', class: 'shot__drift' } : {})}>
   <picture class="shot">
@@ -27,4 +29,4 @@ const Wrap = drift ? 'div' : Fragment;
     <img class="shot__img" src={shotSrc(s, last)} alt={s.alt} width={last.w} height={last.h} loading="lazy" decoding="async" data-settle={settle ? '' : undefined} />
   </picture>
 </Wrap>
-{s.standIn && <span class="standin label" aria-hidden="true" data-budget-ignore>Stand-in</span>}
+{s.standIn && showTag && <span class="standin label" aria-hidden="true" data-budget-ignore>Stand-in</span>}

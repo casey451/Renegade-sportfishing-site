@@ -12,7 +12,7 @@ import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
 import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
-import { PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
+import { BOOKING, PROMO, SHOW_PROMO_PRICE } from '../data/site';
 import { bookLink, bookingPhone, scheduleHref } from '../scripts/booking';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
@@ -31,11 +31,13 @@ const ph = Object.entries(placeholders as Record<string, Record<'p' | 'l', [numb
 
 const promoLive = Date.now() < Date.parse(PROMO.ends); // build-time check; still.js checks again on every visit
 // The chip is a link to the trip it names (DESIGN-DECISIONS §5): the same Book link as the May card on home 01.
-const promoLink = bookLink({ trip: PROMO.trip, kind: 'open-party' });
+// Until booking is live no May date is on sale anywhere, so the chip opens our own Trips page (the May row and
+// "Dates coming soon") instead of sending the visitor to a schedule without that trip (Gate B, Dec 15).
+const promoLink = BOOKING.live ? bookLink({ trip: PROMO.trip, kind: 'open-party' }) : { href: '/trips/' };
 // The phone number sits with Book while booking goes elsewhere (BUILD-PLAN interim; task 9): only once PHONE is set,
 // and only where the header does not already show it (the header carries it from 1280 px).
 const phone = bookingPhone;
-const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_SAMPLE_PRICES ? [{ text: PROMO.price, sample: true }] : [])];
+const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_PROMO_PRICE ? [{ text: PROMO.price, sample: true }] : [])];
 ---
 <style is:inline set:html={ph}></style>
 <section class="hero" data-hero data-budget="hero">

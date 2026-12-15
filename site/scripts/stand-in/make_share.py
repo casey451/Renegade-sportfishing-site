@@ -24,8 +24,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.normpath(os.path.join(HERE, '..', '..', 'public'))
 STILL = os.path.join(PUBLIC, 'hero', 'day-clear-l1920.v3.webp')
 SVG = os.path.join(PUBLIC, 'favicon.svg')
-# Crop box in the 1920 x 1080 still: the boat and its wake, at the card's 1.905:1 shape (1360 x 714).
-CROP = (560, 0, 1920, 714)
+# Crop box in the 1920 x 1080 v3 still (the drifting boat: x 690-1848, antenna tips y 30, keel y 745): the whole
+# vessel and its reflection, at the card's 1.905:1 shape (1520 x 798).
+CROP = (400, 20, 1920, 818)
 CARD = (1200, 630)
 
 

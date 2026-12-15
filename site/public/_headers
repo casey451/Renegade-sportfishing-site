@@ -45,3 +45,7 @@
 /plates/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# /book/ is reached only from a chosen departure and shows "Dates coming soon" while booking is off: keep it out of search.
+/book/*
+  X-Robots-Tag: noindex

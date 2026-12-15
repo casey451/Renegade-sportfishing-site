@@ -13,13 +13,13 @@ import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
 import TripCards from '../components/TripCards.astro';
 import TripCalendar from '../components/TripCalendar.astro';
-import { PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
+import { PROMO, SHOW_PROMO_PRICE } from '../data/site';
 import { CARD_FEE_NOTE, TRIPS } from '../data/trips';
 import { ACTIVE_PROVIDER, bookLink } from '../scripts/booking';
 
 const promoTrip = TRIPS.find((t) => t.id === PROMO.trip)!;
 const promoLive = Date.now() < Date.parse(PROMO.ends);
-const price = SHOW_SAMPLE_PRICES ? PROMO.price : undefined;
+const price = SHOW_PROMO_PRICE ? PROMO.price : undefined;
 const CHECKOUT = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
 const STEPS = [
   ['Pick a date', 'Open Party or Private Charter.'],
