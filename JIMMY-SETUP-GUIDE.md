@@ -42,17 +42,21 @@ Cloudflare runs the website and makes it fast. The plan Casey uses is **free**.
 
 - ☐ Send Casey: "Cloudflare done, you're invited."
 
-## Account 3: Booking service (bookings and payments)
+## Account 3: Checkfront (bookings and payments)
 
-This is where customers book and pay, and where you add trip dates and change prices. **Don't sign up yet.** Casey is comparing three services, **FareHarbor, Checkfront and Xola**, on cost and on whether the booking pages can match the new website's look. He'll tell you which one to pick.
+Checkfront is where customers book and pay, and where you add trip dates and change prices. The website shows your trips and takes bookings in its own design; Checkfront holds the trips, seats, bookings and payments behind it. Cost: about **$99 a month plus 3% on each online booking** (no fee on bookings you enter yourself). Do this with Casey if you can: a call or sitting together is easiest.
 
-1. Casey sets up a short demo call with each service. Join the calls with him if you can (about 30 minutes each).
-2. Once Casey picks one, sign up for it in the business name: **Renegade Sportfishing**, H&M Landing, San Diego, your phone and email.
-3. Add Casey as a user with full access (or ask the service's support team to do it).
-4. The service pays your bookings into your bank account. **Enter the bank details yourself** inside the service. Never send them to Casey.
+1. Go to **checkfront.com** and choose **Book a demo** (or **Get started**). The free trial doesn't include the connection the website needs, so you'll be on the paid plan when the site goes live.
+2. Sign up in the business name: **Renegade Sportfishing**, H&M Landing, 2803 Emerson St, San Diego, CA 92106, your phone and business email.
+3. Pick your account address when it asks (something like **renegadesportfishing**.checkfront.com).
+4. Set up card payments inside Checkfront and **enter your bank details yourself**. Never send them to Casey.
+5. Add Casey as a staff user with full (administrator) access, using his own email. If you can't find where, ask Checkfront support to do it.
+6. Turn on two-step sign-in if Checkfront offers it.
 
-- ☐ Join the demo calls if you can
-- ☐ After Casey picks: send Casey "you're added as a user"
+Casey (with Claude's help) then sets up the trips, prices and website connection from his own login. You don't need to.
+
+- ☐ Send Casey: your Checkfront account address and "you're added as a user"
+- ☐ Tell Casey: do you want the 3% online booking fee absorbed (built into your prices) or added for the customer?
 
 ## Account 4: Business email
 
@@ -150,14 +154,14 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 ### Accounts (from the sections above)
 - ☐ GoDaddy: Casey invited
 - ☐ Cloudflare: Casey invited
-- ☐ Booking service (after Casey picks): Casey added
+- ☐ Checkfront: Casey added, plus your account address
 - ☐ Email: option picked
 - ☐ Google Business Profile: Casey added
 - ☐ Video tool: Casey invited (only if you're paying)
 
 ### Later (Casey will ask when it's time)
 - ☐ Watch the test videos for the top of the site and say if anything looks wrong for the boat or the water
-- ☐ A short call where Casey shows you how to add a trip date and change a price in the booking service
+- ☐ A short call where Casey shows you how to add a trip date and change a price in Checkfront
 - ☐ One test booking before launch
 
 **Don't have an answer yet?** Send what you have. The site can launch with a few rows left out and add them later.
