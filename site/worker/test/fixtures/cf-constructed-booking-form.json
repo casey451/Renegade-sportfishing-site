@@ -1,0 +1,206 @@
+{
+  "version": "3.0",
+  "account_id": 0,
+  "host_id": "renegade-test.checkfront.com",
+  "name": "Renegade Sportfishing (test)",
+  "locale": {
+    "id": "en_US",
+    "lang": "en",
+    "currency": "USD"
+  },
+  "request": {
+    "status": "OK"
+  },
+  "booking_form_ui": {
+    "msg": [],
+    "errors": 0,
+    "mode": "html",
+    "_cnf": [],
+    "customer_name": {
+      "value": "",
+      "define": {
+        "required": 1,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 1,
+            "required": 1
+          },
+          "sys": 0,
+          "lbl": "Name",
+          "type": "text"
+        }
+      }
+    },
+    "booking_policy": {
+      "body": "Trips depart <strong>on time</strong>.\nRefunds per the landing&#39;s policy &amp; weather calls.",
+      "fields": {
+        "customer_tos_agree": {
+          "value": 0,
+          "define": {
+            "required": 1,
+            "layout": {
+              "staff": {
+                "invoice": 1,
+                "form": 1,
+                "required": 0
+              },
+              "customer": {
+                "invoice": 1,
+                "form": 1,
+                "required": 1
+              },
+              "sys": 0,
+              "lbl": "I have read and agreed to the Terms of Service",
+              "type": "checkbox"
+            }
+          }
+        }
+      }
+    },
+    "customer_email": {
+      "value": "",
+      "define": {
+        "required": 1,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 1,
+            "required": 1
+          },
+          "sys": 0,
+          "lbl": "E-mail",
+          "type": "text"
+        },
+        "mask": "email"
+      }
+    },
+    "customer_phone": {
+      "value": "",
+      "define": {
+        "required": 0,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "sys": 0,
+          "lbl": "Phone",
+          "type": "text",
+          "customer_address": true
+        },
+        "mask": "simple"
+      }
+    },
+    "customer_country": {
+      "value": "US",
+      "define": {
+        "required": 0,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "sys": 0,
+          "lbl": "Country",
+          "type": "select",
+          "customer_address": true,
+          "options": {
+            "US": "United States",
+            "MX": "Mexico",
+            "CA": "Canada"
+          }
+        }
+      }
+    },
+    "passport": {
+      "value": "",
+      "define": {
+        "required": 1,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 1,
+            "required": 1
+          },
+          "sys": 0,
+          "lbl": "Passport for Mexico waters?",
+          "type": "select",
+          "options": {
+            "yes": "Yes",
+            "no": "No"
+          }
+        }
+      }
+    },
+    "staff_only": {
+      "value": "",
+      "define": {
+        "required": 0,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 0,
+            "required": 0
+          },
+          "sys": 0,
+          "lbl": "Internal",
+          "type": "text"
+        }
+      }
+    },
+    "note": {
+      "value": "",
+      "define": {
+        "required": 0,
+        "layout": {
+          "staff": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "customer": {
+            "invoice": 1,
+            "form": 1,
+            "required": 0
+          },
+          "sys": 1,
+          "lbl": "Note",
+          "type": "textarea"
+        }
+      }
+    }
+  }
+}

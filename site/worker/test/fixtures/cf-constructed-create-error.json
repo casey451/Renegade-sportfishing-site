@@ -1,0 +1,27 @@
+{
+  "version": "3.0",
+  "account_id": 0,
+  "host_id": "renegade-test.checkfront.com",
+  "name": "Renegade Sportfishing (test)",
+  "locale": {
+    "id": "en_US",
+    "lang": "en",
+    "currency": "USD"
+  },
+  "request": {
+    "status": "ERROR",
+    "resource": "booking",
+    "id": "create",
+    "records": 0,
+    "limit": 0,
+    "page": 1,
+    "pages": 1,
+    "time": 0.0101,
+    "method": "post",
+    "error": {
+      "title": "Missing information",
+      "details": "Please fill in <b>Passport for Mexico waters?</b>",
+      "id": "required"
+    }
+  }
+}

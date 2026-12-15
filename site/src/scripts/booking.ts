@@ -1,8 +1,9 @@
 // Booking facade (05 task 5; 03 Part A; BUILD-PLAN "Booking, end to end", Dec 14 update).
 //
-// The booking service is not chosen yet (FareHarbor, Checkfront or Xola, or our own on Stripe; notes.md,
-// Dec 14). Everything the site knows about booking goes through this one file, so changing service is:
-//   1. `BOOKING.provider` in src/data/site.ts (one line) plus that service's account ids beside it,
+// The service is Checkfront (Casey, Dec 14, 2026). Everything the site knows about booking goes through this one
+// file, so changing service is:
+//   1. `BOOKING.provider` in src/data/site.ts (one line) plus that service's account ids beside it, and
+//      `BOOKING.live` (the switch that puts the chosen service in front of visitors),
 //   2. per-trip item ids in src/data/trips.ts (`booking`),
 //   3. the domains listed in the adapter's `csp` added to public/_headers.
 //
@@ -13,11 +14,15 @@
 // and prices come only from our own Worker, `/api/trips.json`, in one shape whatever the service, so the
 // calendar never talks to a service directly (and the CSP's connect-src stays 'self').
 //
-// Active now: `interim`. Every Book link goes to H&M Landing's page for the boat, same tab, and no third-party
-// script is ever loaded. With `interim` this module ships no JavaScript at all (`needsScript` is false).
+// Checkfront has no Level 2 popup here: our own calendar (Level 3) and our own /book/ page take the visitor to the
+// Checkfront payment page, through our Worker (worker/checkfront.ts). So it ships no third-party script either.
+//
+// Chosen now: `checkfront`, NOT live (`BOOKING.live` false). Until it is, the active adapter is `interim`: every Book
+// link goes to H&M Landing's page for the boat, same tab, the calendar keeps its empty state, and this module ships
+// no JavaScript at all (`needsScript` is false). Flipping `BOOKING.live` switches all of it at once.
 
 import { BOOKING, PHONE } from '../data/site';
-import { CALENDAR_LIVE, TRIPS, type TripLength } from '../data/trips';
+import { TRIPS, type TripLength } from '../data/trips';
 
 export type BookingKind = 'open-party' | 'charter';
 export type BookingProvider = 'interim' | 'fareharbor' | 'checkfront' | 'xola';
@@ -37,10 +42,12 @@ export interface Availability {
   id: string;
   trip: TripLength;
   kind: BookingKind;
-  /** Departure and return, ISO with offset. */
+  /** Departure: an ISO date (`2027-05-01`) when the service gives only the day (Checkfront daily items), or a date-time
+   *  with offset when it gives a time. The calendar reads only the date part. Return likewise, when known. */
   start: string;
   end?: string;
-  /** Price the guest pays, USD, mandatory fees included (03, SB 478). Absent = not shown. */
+  /** Price the guest pays, USD, mandatory fees included (03, SB 478): per angler for open party, the whole boat for a
+   *  charter. Absent = not shown (the Worker leaves it out while the card-fee decision is not set). */
   price?: number;
   seatsOpen?: number;
   seatsMax?: number;
@@ -57,8 +64,11 @@ export interface BookingAdapter {
   csp?: Partial<Record<'script-src' | 'frame-src' | 'connect-src' | 'img-src' | 'style-src', string[]>>;
 }
 
+/** The service in front of visitors: the chosen one once `BOOKING.live`, otherwise the interim links. */
+export const ACTIVE_PROVIDER: BookingProvider = BOOKING.live ? BOOKING.provider : 'interim';
+
 const tripIds = (trip: TripLength | undefined, kind: BookingKind = 'open-party') => {
-  const ids = TRIPS.find((t) => t.id === trip)?.booking?.[BOOKING.provider as Exclude<BookingProvider, 'interim'>];
+  const ids = TRIPS.find((t) => t.id === trip)?.booking?.[ACTIVE_PROVIDER as Exclude<BookingProvider, 'interim'>];
   return kind === 'charter' ? ids?.charter : ids?.openParty;
 };
 
@@ -108,22 +118,17 @@ const fareharbor: BookingAdapter = {
   csp: { 'script-src': ['https://fareharbor.com'], 'frame-src': ['https://fareharbor.com'], 'connect-src': ['https://fareharbor.com'], 'img-src': ['https://fareharbor.com'] },
 };
 
-// Checkfront. TODO before switching on:
-// - Ids: `BOOKING.checkfront.host` (the account's `<name>.checkfront.com`) in site.ts; item ids per trip
-//   in trips.ts (`booking.checkfront`). Check the booking-page query names (item_id, start_date) on the demo.
-// - Popup: Checkfront's booking "droplet" is an iframe of the same host; if wanted, add a `prepare`/`open`
-//   like FareHarbor's. Until then Level 1 links (same tab) only, which need no CSP change.
-// - Live dates: the API key and secret go in Cloudflare secrets for the Worker (`/api/trips.json`), never here.
-// - CSP for a popup: script-src and frame-src `https://<host>.checkfront.com`.
+// Checkfront (chosen Dec 14; live once `BOOKING.live`). Our own pages all the way to payment:
+// - A departure (calendar row, with its availability id `<item_id>-<YYYYMMDD>`) opens our /book/ page, which asks our
+//   Worker for the all-in total and Checkfront's form, then sends the visitor to Checkfront's payment page.
+// - A general Book (header, hero, menu, trip cards) opens our own dates on /trips/ (#charter for a charter).
+// - No popup, no third-party script, no CSP change: the browser only talks to our Worker (connect-src 'self'); the
+//   payment page is a top-level navigation.
 const checkfront: BookingAdapter = {
-  href({ trip, kind, date }) {
-    const q = new URLSearchParams();
-    const item = tripIds(trip, kind);
-    if (item) q.set('item_id', String(item));
-    if (date) q.set('start_date', date.replaceAll('-', ''));
-    return `https://${BOOKING.checkfront.host}/reserve/${q.size ? `?${q}` : ''}`;
+  href({ kind, availabilityId }) {
+    if (availabilityId) return `/book/?id=${encodeURIComponent(availabilityId)}`;
+    return kind === 'charter' ? '/trips/#charter' : '/trips/#open';
   },
-  csp: { 'script-src': [`https://${BOOKING.checkfront.host}`], 'frame-src': [`https://${BOOKING.checkfront.host}`] },
 };
 
 // Xola. TODO before switching on:
@@ -144,13 +149,13 @@ const xola: BookingAdapter = {
 // Fallback, own booking on Stripe (notes.md, Dec 14): add an adapter whose href is our own `/book/…` page.
 
 const ADAPTERS: Record<BookingProvider, BookingAdapter> = { interim, fareharbor, checkfront, xola };
-const adapter = ADAPTERS[BOOKING.provider];
+const adapter = ADAPTERS[ACTIVE_PROVIDER];
 
 /** True when the active service needs the client script (Level 2). False for `interim`: no JS shipped. */
 export const needsScript = !!adapter.prepare;
 
 /** The phone number to show beside Book while booking goes elsewhere; the header and menu already show it. */
-export const bookingPhone = BOOKING.provider === 'interim' ? PHONE : undefined;
+export const bookingPhone = ACTIVE_PROVIDER === 'interim' ? PHONE : undefined;
 
 /** Level 1 link, built at build time: spread on an <a>. `{...bookLink({ trip: 'half', kind: 'charter' })}` */
 export function bookLink(req: BookingRequest = {}) {
@@ -165,16 +170,19 @@ export function bookLink(req: BookingRequest = {}) {
 }
 
 /** "Full Schedule": H&M's open trips while interim; our own /trips/ page once a service is live. */
-export const scheduleHref = BOOKING.provider === 'interim' ? BOOKING.interim.href : '/trips/#open';
+export const scheduleHref = ACTIVE_PROVIDER === 'interim' ? BOOKING.interim.href : '/trips/#open';
+
+/** Level 3 live dates: a service is live and its feed comes through our Worker. */
+export const calendarLive = ACTIVE_PROVIDER !== 'interim';
 
 /** Open booking from script (the calendar's date click). Popup if the service has one, else go to the link. */
 export function openBooking(req: BookingRequest) {
   if (!adapter.open?.(req)) location.assign(adapter.href(req));
 }
 
-/** Level 3: departures in [from, to] (ISO dates). Empty until a service feeds the Worker (`CALENDAR_LIVE`). */
+/** Level 3: departures in [from, to] (ISO dates). Empty until a service is live (`calendarLive`) and feeds the Worker. */
 export async function loadAvailability(range: { from: string; to: string }): Promise<Availability[]> {
-  if (!CALENDAR_LIVE) return [];
+  if (!calendarLive) return [];
   try {
     const res = await fetch('/api/trips.json');
     if (!res.ok) return [];

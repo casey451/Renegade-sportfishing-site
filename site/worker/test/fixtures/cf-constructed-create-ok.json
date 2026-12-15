@@ -1,0 +1,27 @@
+{
+  "version": "3.0",
+  "account_id": 0,
+  "host_id": "renegade-test.checkfront.com",
+  "name": "Renegade Sportfishing (test)",
+  "locale": {
+    "id": "en_US",
+    "lang": "en",
+    "currency": "USD"
+  },
+  "request": {
+    "status": "OK",
+    "resource": "booking",
+    "id": "create",
+    "records": 0,
+    "limit": 0,
+    "page": 1,
+    "pages": 1,
+    "time": 0.0101,
+    "method": "post",
+    "data": {
+      "booking_id": "RNGD-280501",
+      "customer_id": "4F2K9",
+      "url": "https://renegade-test.checkfront.com/reserve/booking/RNGD-280501?CFX=a1b2c3"
+    }
+  }
+}

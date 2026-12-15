@@ -11,5 +11,15 @@
     "not_found_handling": "404-page",
     // Only /api/* runs the Worker; everything else is served straight from the static assets.
     "run_worker_first": ["/api/*"]
+  },
+  // Checkfront (worker/checkfront.ts; packet/checkfront-setup.md). Plain settings, not secrets: names only here, values
+  // set at go-live. CHECKFRONT_PARAM: the account's guest-count parameter id (empty = "guests").
+  // CHECKFRONT_FEE_PERCENT: Casey's card-fee decision, "0" absorbed or "3" added for the customer (empty = no prices shown
+  // and online booking off).
+  // SECRETS, never in this file or the repo: CHECKFRONT_HOST, CHECKFRONT_KEY, CHECKFRONT_SECRET, set with
+  // `npx wrangler secret put <NAME>` (or the dashboard). Local dev reads them from .dev.vars (ignored; see .dev.vars.example).
+  "vars": {
+    "CHECKFRONT_PARAM": "",
+    "CHECKFRONT_FEE_PERCENT": ""
   }
 }

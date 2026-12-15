@@ -1,0 +1,386 @@
+{
+  "version": "3.0",
+  "account_id": 0,
+  "host_id": "renegade-test.checkfront.com",
+  "name": "Renegade Sportfishing (test)",
+  "locale": {
+    "id": "en_US",
+    "lang": "en",
+    "currency": "USD"
+  },
+  "request": {
+    "status": "OK",
+    "resource": "item",
+    "id": "",
+    "records": 3,
+    "limit": 0,
+    "page": 1,
+    "pages": 1,
+    "time": 0.0101,
+    "method": "get"
+  },
+  "query": {
+    "start_date": "20270501",
+    "end_date": "20270531",
+    "param": {
+      "guests": "1"
+    },
+    "local_start_date": "05/01/27",
+    "local_end_date": "05/31/27"
+  },
+  "items": {
+    "101": {
+      "unit": "D",
+      "item_id": 101,
+      "sku": "overnightopenparty",
+      "url": "",
+      "lock": 1,
+      "visibility": "*",
+      "name": "Overnight Open Party",
+      "pos": 0,
+      "summary": "",
+      "details": "",
+      "meta": {
+        "display_mode": "dropdown",
+        "item_package_rate": "",
+        "delay": 0,
+        "default_len": 1
+      },
+      "stock": 20,
+      "unlimited": 0,
+      "category_id": 1,
+      "rated": 1,
+      "type": "I",
+      "status": "A",
+      "alias_id": 0,
+      "len": 1,
+      "rules": "{}",
+      "category": "Trips",
+      "param": {
+        "guests": {
+          "price": 1,
+          "lbl": "Anglers",
+          "lock": 1,
+          "qty": 1,
+          "hide": 0,
+          "customer_hide": 0,
+          "req": 1,
+          "range": 1,
+          "def": 1,
+          "MIN": 1,
+          "MAX": 0
+        }
+      },
+      "qty": 1,
+      "rate": {
+        "status": "UNAVAILABLE",
+        "available": 9,
+        "slip": "101.20270501X1-guests.1",
+        "summary": {
+          "title": "9 Available",
+          "details": "<strong title='Anglers'>Anglers:</strong> 1 Day @ $199.00",
+          "price": {
+            "total": "$199.00",
+            "title": "$199.00",
+            "unit": "per day",
+            "param": {
+              "guests": "$199.00"
+            }
+          },
+          "date": "Sat May 1, 2027"
+        },
+        "sub_total": "199.00",
+        "event": [],
+        "start_date": "20270501",
+        "end_date": "20270531",
+        "dates": {
+          "20270419": {
+            "status": "A",
+            "price": {
+              "guests": 199
+            },
+            "dow": "6",
+            "stock": {
+              "T": 20,
+              "B": 2,
+              "A": 18,
+              "MinA": 18
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 199
+          },
+          "20270501": {
+            "status": "A",
+            "price": {
+              "guests": 199
+            },
+            "dow": "6",
+            "stock": {
+              "T": 20,
+              "B": 6,
+              "A": 14,
+              "MinA": 14
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 199
+          },
+          "20270502": {
+            "status": "A",
+            "price": {
+              "guests": 0
+            },
+            "dow": "6",
+            "stock": {
+              "T": 0,
+              "B": 0,
+              "A": 0,
+              "MinA": 0
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 0
+          },
+          "20270508": {
+            "status": "U",
+            "price": {
+              "guests": 199
+            },
+            "dow": "6",
+            "stock": {
+              "T": 20,
+              "B": 20,
+              "A": 0,
+              "MinA": 0
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 199
+          },
+          "20270515": {
+            "status": "A",
+            "price": {
+              "guests": 215
+            },
+            "dow": "6",
+            "stock": {
+              "T": 20,
+              "B": 0,
+              "A": 20,
+              "MinA": 20
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 215
+          }
+        }
+      },
+      "days": 1,
+      "discount": {
+        "amount": 0
+      },
+      "gprice": {},
+      "local_start_date": "05/01/27",
+      "local_end_date": "05/31/27"
+    },
+    "201": {
+      "unit": "D",
+      "item_id": 201,
+      "sku": "overnightcharter",
+      "url": "",
+      "lock": 1,
+      "visibility": "*",
+      "name": "Overnight Private Charter",
+      "pos": 0,
+      "summary": "",
+      "details": "",
+      "meta": {
+        "display_mode": "dropdown",
+        "item_package_rate": "",
+        "delay": 0,
+        "default_len": 1
+      },
+      "stock": 20,
+      "unlimited": 0,
+      "category_id": 1,
+      "rated": 1,
+      "type": "I",
+      "status": "A",
+      "alias_id": 0,
+      "len": 1,
+      "rules": "{}",
+      "category": "Trips",
+      "param": {
+        "guests": {
+          "price": 1,
+          "lbl": "Anglers",
+          "lock": 1,
+          "qty": 1,
+          "hide": 0,
+          "customer_hide": 0,
+          "req": 1,
+          "range": 1,
+          "def": 1,
+          "MIN": 1,
+          "MAX": 0
+        }
+      },
+      "qty": 1,
+      "rate": {
+        "status": "AVAILABLE",
+        "available": 1,
+        "slip": "201.20270509X1-guests.1",
+        "summary": {
+          "title": "1 Available",
+          "details": "<strong title='Anglers'>Anglers:</strong> 1 Day @ $199.00",
+          "price": {
+            "total": "$199.00",
+            "title": "$199.00",
+            "unit": "per day",
+            "param": {
+              "guests": "$199.00"
+            }
+          },
+          "date": "Sat May 1, 2027"
+        },
+        "sub_total": "8000.00",
+        "event": [],
+        "start_date": "20270501",
+        "end_date": "20270531",
+        "dates": {
+          "20270509": {
+            "status": "A",
+            "price": {
+              "guests": 8000
+            },
+            "dow": "6",
+            "stock": {
+              "T": 1,
+              "B": 0,
+              "A": 1,
+              "MinA": 1
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 8000
+          },
+          "20270516": {
+            "status": "U",
+            "price": {
+              "guests": 8000
+            },
+            "dow": "6",
+            "stock": {
+              "T": 1,
+              "B": 1,
+              "A": 0,
+              "MinA": 0
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 8000
+          }
+        }
+      },
+      "days": 1,
+      "discount": {
+        "amount": 0
+      },
+      "gprice": {},
+      "local_start_date": "05/01/27",
+      "local_end_date": "05/31/27"
+    },
+    "999": {
+      "unit": "D",
+      "item_id": 999,
+      "sku": "giftcard",
+      "url": "",
+      "lock": 1,
+      "visibility": "*",
+      "name": "Gift card",
+      "pos": 0,
+      "summary": "",
+      "details": "",
+      "meta": {
+        "display_mode": "dropdown",
+        "item_package_rate": "",
+        "delay": 0,
+        "default_len": 1
+      },
+      "stock": 20,
+      "unlimited": 0,
+      "category_id": 1,
+      "rated": 1,
+      "type": "I",
+      "status": "A",
+      "alias_id": 0,
+      "len": 1,
+      "rules": "{}",
+      "category": "Trips",
+      "param": {
+        "guests": {
+          "price": 1,
+          "lbl": "Anglers",
+          "lock": 1,
+          "qty": 1,
+          "hide": 0,
+          "customer_hide": 0,
+          "req": 1,
+          "range": 1,
+          "def": 1,
+          "MIN": 1,
+          "MAX": 0
+        }
+      },
+      "qty": 1,
+      "rate": {
+        "status": "AVAILABLE",
+        "available": 9,
+        "slip": "999.20270501X1-guests.1",
+        "summary": {
+          "title": "9 Available",
+          "details": "<strong title='Anglers'>Anglers:</strong> 1 Day @ $199.00",
+          "price": {
+            "total": "$199.00",
+            "title": "$199.00",
+            "unit": "per day",
+            "param": {
+              "guests": "$199.00"
+            }
+          },
+          "date": "Sat May 1, 2027"
+        },
+        "sub_total": "199.00",
+        "event": [],
+        "start_date": "20270501",
+        "end_date": "20270531",
+        "dates": {
+          "20270501": {
+            "status": "A",
+            "price": {
+              "guests": 50
+            },
+            "dow": "6",
+            "stock": {
+              "T": 100,
+              "B": 0,
+              "A": 100,
+              "MinA": 100
+            },
+            "rates": [],
+            "discount": [],
+            "sub_total": 50
+          }
+        }
+      },
+      "days": 1,
+      "discount": {
+        "amount": 0
+      },
+      "gprice": {},
+      "local_start_date": "05/01/27",
+      "local_end_date": "05/31/27"
+    }
+  }
+}

@@ -1,19 +1,22 @@
 // Site-wide facts that are not copy (04 §11).
 
 /**
- * Booking service (05 task 5; notes.md, Dec 14: not chosen yet). The facade is src/scripts/booking.ts; every
- * Book link on the site comes from it. To switch service, change `provider` (one line), fill in that
- * service's ids below and per trip in src/data/trips.ts, and add its domains to the CSP (see its adapter).
+ * Booking service (05 task 5; Casey, Dec 14: Checkfront). The facade is src/scripts/booking.ts; every Book link on the
+ * site comes from it. `provider` is the chosen service; `live` is the one switch that puts it in front of visitors.
+ * While `live` is false the site behaves exactly as interim: Book goes to H&M Landing, the calendar shows its empty
+ * state, no booking script ships. Flip `live` to true only when the Checkfront account, its items (ids per trip in
+ * src/data/trips.ts) and the Worker's secrets exist (packet/checkfront-setup.md, "Go-live").
  * Ids are public account names, never keys: API keys go in Cloudflare secrets for the Worker.
  */
 export const BOOKING = {
-  provider: 'interim' as 'interim' | 'fareharbor' | 'checkfront' | 'xola',
+  provider: 'checkfront' as 'interim' | 'fareharbor' | 'checkfront' | 'xola',
+  live: false,
   /** Until a service is live: H&M Landing's page for the boat, open-trips tab (checked Dec 14, 2026). */
   interim: { href: 'https://www.hmlanding.com/boat/daiwa-pacific#tab-open-trips' },
   /** TODO: shortname and flow ids from Jimmy's FareHarbor dashboard. */
   fareharbor: { shortname: '', flows: { openParty: '', charter: '' } },
-  /** TODO: the account's host, e.g. `<name>.checkfront.com`. */
-  checkfront: { host: '' },
+  /** Checkfront talks to our Worker only (host, key and secret are Cloudflare secrets); nothing needed here. */
+  checkfront: {},
   /** TODO: the seller id from Jimmy's Xola account. */
   xola: { seller: '' },
 };

@@ -126,7 +126,8 @@ export async function mount(root: HTMLElement) {
   const first = today.slice(0, 7);
   const last = addMonths(first, SPAN_MONTHS - 1);
   root.setAttribute('aria-busy', 'true');
-  const all = (await loadAvailability({ from: today, to: `${last}-${pad(daysIn(last))}` })).filter((a) => !!a.start);
+  const kind = root.dataset.kind || 'open-party';
+  const all = (await loadAvailability({ from: today, to: `${last}-${pad(daysIn(last))}` })).filter((a) => !!a.start && a.kind === kind);
   root.removeAttribute('aria-busy');
   if (!all.length) return; // the empty state stays
 

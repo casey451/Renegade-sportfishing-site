@@ -1,6 +1,6 @@
 // Trip types and interim prices (Casey, Dec 14, 2026).
 //
-// INTERIM: until a booking service is live and feeds dates and prices (05 task 16; service not chosen, notes.md Dec 14), prices are typed in here
+// INTERIM: until the booking service (Checkfront, Casey Dec 14) is live and feeds dates and prices, prices are typed in here
 // from Jimmy's private charter rate sheet. Once the API feed works, `/api/trips.json` supplies prices,
 // dates and seats, and the price fields below are deleted. Nothing else on the site holds a price.
 //
@@ -19,7 +19,8 @@ export interface TripType {
   charterMaxAnglers: number;
   /** Open party: price per angler, USD. null = not known yet (Jimmy, 07 Q9); the slot is not rendered. */
   openPartyPrice: number | null;
-  /** The booking service's item ids for this trip length, per service (src/scripts/booking.ts). Filled in once the account exists (03 Part A). */
+  /** The booking service's item ids for this trip length, per service (src/scripts/booking.ts). Filled in once the account exists
+   *  (03 Part A). Checkfront: the numeric item id from Manage > Inventory; the Worker sells only the items listed here. */
   booking?: Partial<Record<'fareharbor' | 'checkfront' | 'xola', { openParty?: string | number; charter?: string | number }>>;
 }
 
@@ -37,11 +38,10 @@ export const TRIPS: TripType[] = [
 export const CARD_FEE_PERCENT = 3.5;
 export const CARD_FEE_NOTE = '+3.5% card fee';
 
-/**
- * Trip calendar: the designed calendar renders with no dates until a booking service's feed exists.
- * Empty state copy and layout are Fable's (task 9). When the feed is live, dates, seats and per-date
- * prices come only from `/api/trips.json` (`loadAvailability` in src/scripts/booking.ts).
- */
-export const CALENDAR_LIVE = false;
+// Trip calendar: live dates follow `BOOKING.live` in src/data/site.ts (`calendarLive` in src/scripts/booking.ts). When
+// live, dates, seats and per-date prices come only from `/api/trips.json` (`loadAvailability`). This file has no
+// imports on purpose: the Worker reads TRIPS (and the Checkfront item ids) from it directly.
 
-export const usd = (n: number) => '$' + n.toLocaleString('en-US');
+/** Whole dollars as "$3,000"; a price with cents (an all-in price with the card fee in it) as "$204.97". */
+export const usd = (n: number) =>
+  '$' + n.toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });

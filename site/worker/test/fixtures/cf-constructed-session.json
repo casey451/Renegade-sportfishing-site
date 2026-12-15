@@ -1,0 +1,92 @@
+{
+  "version": "3.0",
+  "account_id": 0,
+  "host_id": "renegade-test.checkfront.com",
+  "name": "Renegade Sportfishing (test)",
+  "locale": {
+    "id": "en_US",
+    "lang": "en",
+    "currency": "USD"
+  },
+  "request": {
+    "status": "OK",
+    "resource": "booking",
+    "id": "session",
+    "records": 2,
+    "limit": 0,
+    "page": 1,
+    "pages": 1,
+    "time": 0.0101,
+    "method": "get"
+  },
+  "booking": {
+    "session": {
+      "id": "q4l8v2c0ab7k3m9n1p5r6s8t2u",
+      "age": 0,
+      "summary": "Overnight Open Party",
+      "start_date": 1809241200,
+      "end_date": 1809241200,
+      "date_desc": "Sat May 1, 2027",
+      "time_desc": "",
+      "account_id": 0,
+      "partner_id": 0,
+      "currency_id": "USD",
+      "sub_total": "597.00",
+      "tax_total": "0.00",
+      "tax_inc_total": "0.00",
+      "discount": "0.00",
+      "total": "597.00",
+      "due": "597.00",
+      "paid_total": "0.00",
+      "flat_discount": {
+        "total": 0,
+        "total_pretax": 0
+      },
+      "deposit": null,
+      "tax": [],
+      "qty": 1,
+      "item": {
+        "1": {
+          "sku": "overnightopenparty",
+          "item_id": 101,
+          "name": "Overnight Open Party",
+          "unit": "D",
+          "rate": {
+            "total": "597.00",
+            "item_total": "597.00",
+            "qty": 1,
+            "summary": "$597.00"
+          },
+          "date": {
+            "summary": "Sat May 1, 2027",
+            "start_date": 1809241200,
+            "end_date": 1809241200
+          },
+          "slip": "101.20270501X1-guests.3",
+          "available": 14
+        },
+        "1.1": {
+          "sku": "rodrental",
+          "item_id": 301,
+          "name": "Rod rental",
+          "unit": "D",
+          "rate": {
+            "total": "25.00",
+            "item_total": "0.00",
+            "qty": 1,
+            "summary": "$25.00"
+          },
+          "date": {
+            "summary": "Sat May 1, 2027",
+            "start_date": 1809241200,
+            "end_date": 1809241200
+          },
+          "slip": "301.20270501X1-1",
+          "available": 14,
+          "optin": "O",
+          "opt": "out"
+        }
+      }
+    }
+  }
+}

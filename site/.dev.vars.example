@@ -1,0 +1,8 @@
+# Copy to .dev.vars (ignored by git) for `npx wrangler dev`. Never commit real values.
+# No Checkfront account exists yet: leave these empty and /api/trips.json answers [] and the book routes 503.
+CHECKFRONT_HOST=
+CHECKFRONT_KEY=
+CHECKFRONT_SECRET=
+# Optional overrides of the plain settings in wrangler.jsonc:
+# CHECKFRONT_PARAM=guests
+# CHECKFRONT_FEE_PERCENT=0

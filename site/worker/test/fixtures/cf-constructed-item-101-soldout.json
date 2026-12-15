@@ -1,0 +1,122 @@
+{
+  "version": "3.0",
+  "account_id": 0,
+  "host_id": "renegade-test.checkfront.com",
+  "name": "Renegade Sportfishing (test)",
+  "locale": {
+    "id": "en_US",
+    "lang": "en",
+    "currency": "USD"
+  },
+  "request": {
+    "status": "OK",
+    "resource": "item",
+    "id": "101",
+    "records": 0,
+    "limit": 0,
+    "page": 1,
+    "pages": 1,
+    "time": 0.0101,
+    "method": "get"
+  },
+  "query": {
+    "start_date": "20270501",
+    "end_date": "20270501",
+    "param": {
+      "guests": "3"
+    },
+    "local_start_date": "05/01/27",
+    "local_end_date": "05/01/27"
+  },
+  "item": {
+    "unit": "D",
+    "item_id": 101,
+    "sku": "overnightopenparty",
+    "url": "",
+    "lock": 1,
+    "visibility": "*",
+    "name": "Overnight Open Party",
+    "pos": 0,
+    "summary": "",
+    "details": "",
+    "meta": {
+      "display_mode": "dropdown",
+      "item_package_rate": "",
+      "delay": 0,
+      "default_len": 1
+    },
+    "stock": 20,
+    "unlimited": 0,
+    "category_id": 1,
+    "rated": 1,
+    "type": "I",
+    "status": "A",
+    "alias_id": 0,
+    "len": 1,
+    "rules": "{}",
+    "category": "Trips",
+    "param": {
+      "guests": {
+        "price": 1,
+        "lbl": "Anglers",
+        "lock": 1,
+        "qty": 1,
+        "hide": 0,
+        "customer_hide": 0,
+        "req": 1,
+        "range": 1,
+        "def": 1,
+        "MIN": 1,
+        "MAX": 0
+      }
+    },
+    "qty": 1,
+    "rate": {
+      "status": "UNAVAILABLE",
+      "available": 0,
+      "slip": "",
+      "summary": {
+        "title": "14 Available",
+        "details": "<strong title='Anglers'>Anglers:</strong> 1 Day @ $199.00",
+        "price": {
+          "total": "$199.00",
+          "title": "$199.00",
+          "unit": "per day",
+          "param": {
+            "guests": "$199.00"
+          }
+        },
+        "date": "Sat May 1, 2027"
+      },
+      "sub_total": "597.00",
+      "event": [],
+      "start_date": "20270501",
+      "end_date": "20270501",
+      "dates": {
+        "20270501": {
+          "status": "U",
+          "price": {
+            "guests": 199
+          },
+          "dow": "6",
+          "stock": {
+            "T": 20,
+            "B": 20,
+            "A": 0,
+            "MinA": 0
+          },
+          "rates": [],
+          "discount": [],
+          "sub_total": 597
+        }
+      }
+    },
+    "days": 1,
+    "discount": {
+      "amount": 0
+    },
+    "gprice": {},
+    "local_start_date": "05/01/27",
+    "local_end_date": "05/31/27"
+  }
+}

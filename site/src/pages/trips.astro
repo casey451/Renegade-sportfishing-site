@@ -5,7 +5,7 @@
 // hides itself after its end date) and our own calendar, which is empty until a booking service feeds it
 // (notes.md, Dec 14). Other open-party prices are not rendered until Jimmy sends them.
 // "Prices include all fees." is not shown: it is not true while the card fee is charged on top.
-// Step 2 names whoever really takes the payment (BOOKING.provider): never a service that is not live.
+// Step 2 names whoever really takes the payment (ACTIVE_PROVIDER: interim until BOOKING.live): never a service that is not live.
 import '../styles/ui.css';
 import '../styles/page.css';
 import '../styles/motion.css';
@@ -13,14 +13,14 @@ import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
 import TripCards from '../components/TripCards.astro';
 import TripCalendar from '../components/TripCalendar.astro';
-import { BOOKING, PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
+import { PROMO, SHOW_SAMPLE_PRICES } from '../data/site';
 import { CARD_FEE_NOTE, TRIPS } from '../data/trips';
-import { bookLink } from '../scripts/booking';
+import { ACTIVE_PROVIDER, bookLink } from '../scripts/booking';
 
 const promoTrip = TRIPS.find((t) => t.id === PROMO.trip)!;
 const promoLive = Date.now() < Date.parse(PROMO.ends);
 const price = SHOW_SAMPLE_PRICES ? PROMO.price : undefined;
-const CHECKOUT = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[BOOKING.provider];
+const CHECKOUT = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
 const STEPS = [
   ['Pick a date', 'Open Party or Private Charter.'],
   ['Pay securely', `Checkout by ${CHECKOUT}.`],

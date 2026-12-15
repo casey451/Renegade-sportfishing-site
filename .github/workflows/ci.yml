@@ -34,6 +34,8 @@ jobs:
         run: npm run test:copy
       - name: axe (WCAG 2.2 AA + best practices)
         run: npm run test:axe
+      - name: /book/ in a browser (booking API mocked)
+        run: npm run test:book
       - name: Lighthouse CI (04 §2 budgets)
         run: npm run test:lhci
       - uses: actions/upload-artifact@v4

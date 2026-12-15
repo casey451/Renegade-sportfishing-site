@@ -21,11 +21,11 @@ const noStandIns = {
 // first paint (04 §3) are allowed by hash, which csp-hash writes into dist/_headers. No 'unsafe-inline' for scripts.
 export default defineConfig({
   output: 'static',
-  // sitemap-index.xml (04 §6): the lab routes and the 404 are left out (the lab is also noindex).
+  // sitemap-index.xml (04 §6): the lab routes, the 404 and /book/ (reached only from a chosen departure) are left out.
   integrations: [
     cspHash(),
     noStandIns,
-    sitemap({ filter: (page) => !page.includes('/lab/') && !page.endsWith('/404/') && !page.endsWith('/404.html') }),
+    sitemap({ filter: (page) => !page.includes('/lab/') && !page.endsWith('/404/') && !page.endsWith('/404.html') && !page.endsWith('/book/') }),
   ],
   site: 'https://renegadesportfishingsd.com',
   trailingSlash: 'always',

@@ -1,6 +1,6 @@
 ---
 // Trip calendar (05 task 7; notes.md Dec 14: the calendar is OUR design, never the booking service's embed).
-// Not live (`CALENDAR_LIVE` false in trips.ts, i.e. no provider feed yet): renders the designed empty state only,
+// Not live (`calendarLive` false in booking.ts: BOOKING.live is off, no provider feed yet): renders the designed empty state only,
 // "Dates coming soon" and one way on (DESIGN-DECISIONS §2.4: with no live dates the month and arrows are not
 // rendered). While booking is interim that way on is `Full Schedule →` to the landing's own schedule, where the
 // dates really are (task 9); once a service is live it is the Book a Trip button. Live: src/scripts/calendar.ts fills it from `loadAvailability()` (booking.ts), the same
@@ -12,7 +12,8 @@
 //         with a handful of departures a month fills a list and leaves a month grid mostly empty cells.
 //         'month' forces the grid (a real table); 'auto' is the grid from 768 px up and the list on phones.
 //   label the section's accessible name (default "Open Party dates"; make it unique if a page has two).
-//   live  default CALENDAR_LIVE; a page can force it for a test.
+//   live  default calendarLive; a page can force it for a test.
+//   kind  which departures it lists: 'open-party' (default) or 'charter'.
 // A11y: the grid is a real <table> (weekday column heads, `abbr` with the full name, one row per week); each
 // departure is a link named "Book Overnight, Saturday May 1" (or "Join Wait List, …"); the arrows are real
 // buttons with names, disabled at the ends; the month name is a polite live region; sold out keeps full
@@ -20,20 +21,19 @@
 // Effects by name: row (list rows), rise and line-draw (empty state), press (buttons).
 import '../styles/ui.css';
 import '../styles/motion.css';
-import { CALENDAR_LIVE } from '../data/trips';
 import Arrow from './Arrow.astro';
-import { BOOKING } from '../data/site';
-import { bookLink, scheduleHref } from '../scripts/booking';
+import { ACTIVE_PROVIDER, bookLink, calendarLive, scheduleHref, type BookingKind } from '../scripts/booking';
 
 interface Props {
   view?: 'auto' | 'month' | 'list';
   live?: boolean;
   label?: string;
+  kind?: BookingKind;
 }
-const { view = 'list', live = CALENDAR_LIVE, label = 'Open Party dates' } = Astro.props;
-const interim = BOOKING.provider === 'interim';
+const { view = 'list', live = calendarLive, label = 'Open Party dates', kind = 'open-party' } = Astro.props;
+const interim = ACTIVE_PROVIDER === 'interim';
 ---
-<section class="cal" data-calendar data-view={view} aria-label={label}>
+<section class="cal" data-calendar data-view={view} data-kind={kind} aria-label={label}>
   {live && (
     <>
       <div class="cal__bar" data-cal-bar hidden>
