@@ -14,3 +14,5 @@ dist/
 video/raw/
 .DS_Store
 .lighthouseci/
+# hero plates between make_plates.py and bake-stills.mjs (rebuilt from art/processed/)
+art/plates/

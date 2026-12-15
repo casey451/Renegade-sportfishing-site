@@ -1,7 +1,8 @@
 // Gull shadows (video-spec §12, DESIGN-DECISIONS `gull` and O10): now and then the shadow of a gull slides
 // over the water, across the hull and away. A plain dark shape moved with transform and opacity only: no
-// blend mode, no filter. Loaded by hero.ts only while a clip is playing in a sunny daytime scene, never with
-// reduced motion, and stopped by the pause button along with the video.
+// blend mode, no filter. Loaded by hero.ts only while the sea (or a clip) is moving in a sunny daytime scene,
+// never with reduced motion, and stopped by the pause button along with it.
+import { GEO } from '../data/sea';
 import type { Scene } from './scene';
 
 const SHAPE =
@@ -26,12 +27,13 @@ export function startGulls(media: HTMLElement, scene: () => Scene, portrait: Med
     const [ox, oy] = getComputedStyle(media).getPropertyValue('--hero-pos').split(' ').map((v) => parseFloat(v) / 100);
     const W = media.clientWidth;
     const H = media.clientHeight;
-    const ratio = p ? 9 / 16 : 16 / 9;
+    const geo = GEO[p ? 'p' : 'l'];
+    const ratio = geo.aspect;
     const h = Math.max(H, W / ratio);
     const w = h * ratio;
-    const hullX = (p ? 0.5 : 0.675) * w - (w - W) * (ox || 0.5);
-    const hullY = (p ? 0.47 : 0.44) * h - (h - H) * (oy || 0.5);
-    const boat = w * (p ? 0.77 : 0.455);
+    const hullX = ((geo.boat[0] + geo.boat[2]) / 2) * w - (w - W) * (ox || 0.5);
+    const hullY = (geo.water.c[0] - 0.045) * h - (h - H) * (oy || 0.5); // mid-topsides
+    const boat = w * (geo.boat[2] - geo.boat[0]);
 
     // A gull keeping pace with the boat: a slow pass along its length, slightly diagonal, never the same twice.
     side = Math.random() < 0.7 ? -side : side;

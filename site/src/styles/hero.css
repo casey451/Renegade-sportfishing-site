@@ -12,11 +12,14 @@
   isolation: isolate;
   color: var(--cream);
   background: var(--hero-ph-p, var(--navy)); /* scene-coloured gradient behind the still while it loads */
-  --hero-pos: 50% 80%; /* phones fit by height, so only tablets feel the 80%: it lifts the boat clear of the stack */
+  /* phones fit by height: 64% across centres the boat (it sits a little right of centre on the plate);
+     only tablets feel the 80% down, which lifts the boat clear of the stack */
+  --hero-pos: 64% 80%;
   --pull-origin: 50% 46%;
 }
 
-/* Media: still, then video, then gull, all in one wrapper so `pull-back` moves them as one layer. */
+/* Media: still, then the moving sea (a canvas; or a video clip), then gull, all in one wrapper so `pull-back`
+   moves them as one layer. The canvas is the plate's own shape and is cover-fitted exactly like the still. */
 .hero__media { position: absolute; inset: 0; }
 .hero__fill {
   position: absolute;
@@ -26,11 +29,11 @@
   object-fit: cover;
   object-position: var(--hero-pos);
 }
-.hero__video {
+.hero__video, .hero__sea {
   opacity: 0;
   transition: opacity var(--dur-video) linear;
 }
-.hero__video.is-on { opacity: 1; }
+.hero__video.is-on, .hero__sea.is-on { opacity: 1; }
 .hero__gull {
   position: absolute;
   top: 0;

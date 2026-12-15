@@ -84,7 +84,7 @@ This is what shows your hours, phone and reviews when someone searches "San Dieg
 
 ## Account 6: Video tool (only if you're paying for the videos)
 
-The moving video at the top of the website is made with an AI video tool. Costs run about $20 to $40 for a test, and roughly $60 to $80 for the first set of videos. **Casey decides first whether he pays or you do.** If it's you:
+**You may never need this one.** The moving water at the top of the website is now drawn by the website itself. Only if that doesn't look real enough will we use an AI video tool instead. Casey will tell you. Costs run about $20 to $40 for a test, and roughly $60 to $80 for the first set of videos. **Casey decides first whether he pays or you do.** If it's you:
 
 1. Casey sends you the tool's name and link (most likely Runway).
 2. Sign up, choose the plan or credits Casey tells you, and pay.
@@ -160,7 +160,8 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 - ☐ Video tool: Casey invited (only if you're paying)
 
 ### Later (Casey will ask when it's time)
-- ☐ Watch the test videos for the top of the site and say if anything looks wrong for the boat or the water
+- ☐ Look at the picture of the boat for the top of the site (Casey will send it) and say: does it look like your boat? Is anything wrong or missing? Is the name in the right place, and is black the right colour for it?
+- ☐ Watch the moving version of that picture and say if anything looks wrong for the boat or the water
 - ☐ A short call where Casey shows you how to add a trip date and change a price in Checkfront
 - ☐ One test booking before launch
 

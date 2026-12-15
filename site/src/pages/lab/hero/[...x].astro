@@ -1,0 +1,41 @@
+---
+// Hero lab (BUILD-PLAN 8a): the real home hero with the code-drawn sea, at any hour and in any weather, for
+// judging realism and for the frame captures (scripts/hero/capture.mjs). Built ONLY with MOTION_LAB=1
+// (`npm run build:lab`), never in a normal build or a deploy; noindex.
+//   /lab/hero/?time=dawn|day|dusk|night&sky=clear|overcast|fog|storm
+// The page moves the clock to an instant of the asked-for hour and answers the weather look-up itself; nothing
+// in the site's own code knows about it, except that the hero does not adapt or give up here (`data-lab`)
+// and leaves its sea on `window.sea` so a capture can step it frame by frame.
+import Base from '../../../layouts/Base.astro';
+import Hero from '../../../components/Hero.astro';
+import { sun } from '../../../lib/sun';
+
+export function getStaticPaths() {
+  return process.env.MOTION_LAB ? [{ params: { x: undefined } }] : [];
+}
+
+// An instant of each hour, as milliseconds after midnight UTC, found for the day of the build (it moves by a
+// minute or so a day, far inside each hour's span).
+const day0 = Math.floor(Date.now() / 864e5) * 864e5;
+const at: Record<string, number> = {};
+for (let ms = 0; ms < 864e5; ms += 3e5) {
+  const { alt, rising } = sun(day0 + ms);
+  if (alt > 2 && alt < 4) at[rising ? 'dawn' : 'dusk'] ??= ms;
+  if (alt < -30) at.night ??= ms;
+  if (alt > 30) at.day ??= ms;
+}
+const lab = `(function(q,e,t,k,n,f,g){t=q.get('time');k=q.get('sky');
+if(t&&${JSON.stringify(at)}[t]!=null){n=Math.floor(Date.now()/864e5)*864e5+${JSON.stringify(at)}[t]-Date.now();f=Date.now;Date.now=function(){return f()+n};e.dataset.time=t;e.dataset.scene=t}
+if(k){g=window.fetch;window.fetch=function(u){return String(u).indexOf('conditions')>0?Promise.resolve(new Response(JSON.stringify({sky:k,waterF:64,swellFt:3,periodS:12}))):g.apply(this,arguments)};if(k!='clear'&&!(k=='overcast'&&t=='night'))e.dataset.scene=k}
+})(new URLSearchParams(location.search),document.documentElement)`;
+---
+<Base hero noindex title="Hero lab" description="The home hero with the code-drawn sea, at any hour.">
+  <main id="main">
+    <script is:inline set:html={lab}></script>
+    <Hero />
+    <script is:inline>document.querySelector('[data-hero]').dataset.lab = '';</script>
+    <section style="padding: 6rem var(--gutter) 60svh">
+      <p class="label">Hero lab · lab only</p>
+    </section>
+  </main>
+</Base>

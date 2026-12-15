@@ -20,6 +20,10 @@
     "test:book": "node scripts/book-check.mjs",
     "test:lhci": "lhci autorun --config=lighthouserc.json",
     "test:trace": "node scripts/trace.mjs",
+    "hero:letter": "python3 -I scripts/hero/letter-hull.py",
+    "hero:plates": "python3 scripts/hero/make_plates.py",
+    "hero:bake": "node scripts/hero/bake-stills.mjs",
+    "hero:capture": "node scripts/hero/capture.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

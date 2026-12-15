@@ -11,9 +11,10 @@ export const PORTRAIT = '(orientation: portrait)';
 
 // ---- Stills ---------------------------------------------------------------------------------------
 // One still per time of day, in public/hero/ as {time}-{plate}{width}.{version}.{avif|webp}.
-// Current files are STAND-INS made from the approved rendering (scripts/stand-in/make_hero_stills.py).
-// To replace: encode the real stills to the same names, or add files under a new version and bump it here.
-export const STILL_VERSION = 'v1';
+// v2 (BUILD-PLAN 8a): the lettered master vessel images with the code-drawn sea baked in, one per time of day:
+// scripts/hero/letter-hull.py, make_plates.py, then bake-stills.mjs. src/data/sea.ts holds the live sea's side.
+// To replace: bake new stills under a new version and bump it here.
+export const STILL_VERSION = 'v2';
 
 export const STILLS: Record<Plate, { w: number; h: number; avif: number[]; webp: number[]; sizes: string }> = {
   // `sizes` is the drawn width of a cover-fitted plate in a 100svh hero (vh, because svh in `sizes` is newer)
