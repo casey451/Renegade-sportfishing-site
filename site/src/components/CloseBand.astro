@@ -1,0 +1,33 @@
+---
+// A closing picture (Dec 15): the full-bleed still that ends the home page and /info/ the way the wake ends
+// /trips/, sinking into the footer's ink. AI-made scenery (src/data/photos.ts CLOSERS): sea, sky and light, no
+// boat, no people. Decoration: empty alt text, no words. Lazy, so it costs the first screen nothing.
+// Effect by name (motion.css): drift (the picture slides in its frame as the band passes).
+import '../styles/page.css';
+import '../styles/motion.css';
+import { BAND_PORTRAIT, CLOSE, closeSet, type Closer } from '../data/photos';
+
+interface Props { name: Closer }
+const { name } = Astro.props;
+const { p, l } = CLOSE;
+---
+<div class="closer frame" data-budget-ignore>
+  <div class="shot__drift" data-drift>
+    <picture class="shot">
+      <source media={BAND_PORTRAIT} type="image/avif" srcset={closeSet(name, 'p', 'avif')} sizes={p.sizes} width={p.w} height={p.h} />
+      <source media={BAND_PORTRAIT} type="image/webp" srcset={closeSet(name, 'p', 'webp')} sizes={p.sizes} width={p.w} height={p.h} />
+      <source type="image/avif" srcset={closeSet(name, 'l', 'avif')} sizes={l.sizes} width={l.w} height={l.h} />
+      <img class="shot__img" src={closeSet(name, 'l', 'webp').split(' ')[0]} alt="" width={l.w} height={l.h} loading="lazy" decoding="async" />
+    </picture>
+  </div>
+  <div class="closer__shade" aria-hidden="true"></div>
+</div>
+
+<style>
+  /* The wake's shapes (WakeBand): 4:5 on phones, the plate's own; from tablet up 21:9, never over 72% of the screen. */
+  .closer { aspect-ratio: 4 / 5; }
+  .closer__shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgb(7 17 28 / 0) 68%, var(--ink)); }
+  @media (min-width: 48em) {
+    .closer { aspect-ratio: 21 / 9; max-height: 72svh; width: 100%; }
+  }
+</style>

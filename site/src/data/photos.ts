@@ -10,6 +10,7 @@
 //   caption them with a place name, and never use a generated picture for what a visitor would take as fact:
 //   the boat, her deck, cabins or gear, people, fish, a catch. Those wait for Jimmy's photos (SHOTS, gallery.ts).
 //   WAKE: the one moving scenery picture, the wake at first light that closes /trips/ (components/WakeBand.astro).
+//   CLOSERS: the still pictures that close the home page and /info/ the same way (components/CloseBand.astro).
 //
 // SHOTS: photos of the vessel on home 02 and /renegade/. Every one is a STAND-IN today: a close crop of the
 // lettered master picture (public/plates/stand-in/, scripts/stand-in/make_plates.py), never the hero's full view
@@ -67,6 +68,27 @@ export const wakeSet = (plate: 'p' | 'l', format: 'avif' | 'webp') =>
 /** The loop's encodes for a plate, best first; empty when the build has no clips (CI, Lighthouse). */
 export const wakeFiles = (plate: 'p' | 'l', base: string) =>
   base ? WAKE.codecs[plate].map(([codec, codecs]) => ({ src: `${base}${WAKE.dir}${WAKE.name}.${plate}.${WAKE.version}.${codec}.mp4`, type: `video/mp4; codecs="${codecs}"` })) : [];
+
+// ---- the closing pictures (home, /info/) ----------------------------------------------------------------
+// Stills that close a page the way the wake closes /trips/: full-bleed, one light each, sinking into the footer.
+// With the wake they run through one day on the water: first light astern (/trips/), a gull over the swell in
+// the afternoon (home, above the footer's own gull), the far coast at dusk on the way in (/info/, after "After
+// the trip"). AI-made scenery under the same rules as the plates above; the gull is the one living thing in any
+// of them, and it is scenery, not a promise. Masters ../art/scenery/close-{name}.webp; files
+// public/plates/close-{name}-{l|p}-{width}.v1.{avif|webp} by scripts/scenery/make_scenery.py.
+export const CLOSERS = {
+  /** Home: a gull low over a long swell, late afternoon. */
+  gull: { made: 'ai' },
+  /** /info/: looking toward a far, low coast just after sunset, the pink band over the earth's shadow. */
+  dusk: { made: 'ai' },
+} as const;
+export type Closer = keyof typeof CLOSERS;
+export const CLOSE = {
+  p: { w: 1080, h: 1350, avif: [720, 1080], webp: [1080], sizes: '100vw' },
+  l: { w: 1920, h: 823, avif: [1280, 1920], webp: [1920], sizes: '100vw' },
+} as const;
+export const closeSet = (name: Closer, plate: 'p' | 'l', format: 'avif' | 'webp') =>
+  CLOSE[plate][format].map((w) => `/plates/close-${name}-${plate}-${w}.${V}.${format} ${w}w`).join(', ');
 
 // ---- vessel photos --------------------------------------------------------------------------------------
 export interface Variant {

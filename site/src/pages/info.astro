@@ -10,6 +10,7 @@ import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
+import CloseBand from '../components/CloseBand.astro';
 import InfoRows from '../components/InfoRows.astro';
 import InfoMap from '../components/InfoMap.astro';
 import { INFO_GROUPS, shipped } from '../data/info';
@@ -38,6 +39,8 @@ const groups = INFO_GROUPS.filter((g) => g.rows.some((r) => shipped(r)));
         ))}
       </div>
     </div>
+
+    <CloseBand name="dusk" />
   </main>
 </Base>
 

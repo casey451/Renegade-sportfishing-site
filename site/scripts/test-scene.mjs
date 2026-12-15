@@ -7,14 +7,14 @@
 //     thresholds, which picture each time and sky borrows, and that every poster the data names is on disk.
 //  4. If the hero loops are present locally (public/hero/video/), every file named in scenes.ts exists and
 //     its `codecs` string matches the file's own av1C / hvcC / avcC box (the strings ffprobe's fields give).
-//  5. Scenery (src/data/photos.ts): every band plate (view × time × shape × width) and the wake's posters are on
+//  5. Scenery (src/data/photos.ts): every band plate (view × time × shape × width), the wake's posters and the closing pictures are on
 //     disk and carry the "generated" label; the wake loop's files match their codecs strings when present; wake.ts
 //     keeps the Safari rule.
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { sun, sunrise } from '../src/lib/sun.ts';
 import { CODECS, clipVersion, PICTURES, SCENES, SEA_CLIPS, SEA_CLIP_DIR, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
-import { SEA, VIEWS, WAKE, seaSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
+import { CLOSERS, SEA, VIEWS, WAKE, closeSet, seaSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
 import { PRESETS, T, seaOf, showsWx, weatherOf, wxOf } from '../src/data/weather.ts';
 
 let failed = false;
@@ -212,6 +212,7 @@ if (existsSync(videoDir)) {
   const names = [
     ...Object.keys(VIEWS).flatMap((view) => ['dawn', 'day', 'dusk', 'night'].flatMap((time) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => seaSet(view, plate, f, time))))),
     ...['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => wakeSet(plate, f))),
+    ...Object.keys(CLOSERS).flatMap((name) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => closeSet(name, plate, f)))),
   ].flatMap((set) => set.split(', ').map((entry) => entry.split(' ')[0]));
   let n = 0;
   for (const name of names) {
@@ -219,8 +220,8 @@ if (existsSync(videoDir)) {
     n++;
     if (!readFileSync(pub + name).includes('trainedAlgorithmicMedia')) fail(`${name} has no "generated" label (encode-images.py --ai)`);
   }
-  if (Object.values(VIEWS).some((v) => v.made !== 'ai') || WAKE.made !== 'ai' || !SEA.p) fail('photos.ts: scenery must be marked made: ai');
-  if (!failed) console.log(`ok   ${n} scenery plates and wake posters on disk, each labelled as generated`);
+  if ([...Object.values(VIEWS), ...Object.values(CLOSERS)].some((v) => v.made !== 'ai') || WAKE.made !== 'ai' || !SEA.p) fail('photos.ts: scenery must be marked made: ai');
+  if (!failed) console.log(`ok   ${n} scenery plates, wake posters and closing pictures on disk, each labelled as generated`);
   const wake = readFileSync(new URL('../src/scripts/wake.ts', import.meta.url), 'utf8').replace(/\/\/.*|\/\*[^]*?\*\//g, '');
   if (/preload\s*=\s*['"]none|createElement\(['"]source/.test(wake)) fail('wake.ts: preload="none" or <source> on the wake loop (breaks Safari)');
 }
