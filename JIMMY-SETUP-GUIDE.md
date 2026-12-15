@@ -1,8 +1,8 @@
 # Renegade website: setup guide for Jimmy
 
-**Version 2, Dec 14, 2026.** Claude Code updates this guide during the build as each account comes up.
+**Version 3, Dec 15, 2026.** Claude Code updates this guide during the build as each account comes up.
 
-This guide covers the accounts the new website needs and what to send Casey so he can finish the site. Most steps take 5 to 15 minutes. You can do them on a computer or a phone, but a computer is easier.
+This guide covers what the new website still needs from you. GoDaddy and Cloudflare are done (Casey's accounts), so what's left is Checkfront, email, Google, and what to send Casey so he can finish the site. Most steps take 5 to 15 minutes. You can do them on a computer or a phone, but a computer is easier.
 
 It comes with **Renegade-website-renderings.pdf**, pictures of how the site will look. Have a look and tell Casey if anything feels wrong for the boat.
 
@@ -16,47 +16,26 @@ Use one email for all of these, one you'll keep for years. The new business emai
 
 ---
 
-## Account 1: GoDaddy (the website address)
+## Account 1: GoDaddy (the website address): done, nothing for you to do
 
-You already have **renegadesportfishingsd.com** at GoDaddy. It stays there. You only need to make sure it doesn't expire, and let Casey point it at the new site.
+The address **renegadesportfishingsd.com** is in Casey's GoDaddy account, and Casey looks after it. You don't need to sign in, invite anyone or change anything.
 
-1. Sign in at godaddy.com.
-2. Open **My Products** and find **renegadesportfishingsd.com**.
-3. Make sure **Auto-renew** is **On**, and check the card on file is current. If the address expires, the website and email stop working.
-4. Give Casey access: open **Account Settings**, then **Delegate Access**, then **Invite to Access**. Enter Casey's email and pick the access level that lets him manage **products and domains** (not the one that lets him buy things).
-5. If you can't find Delegate Access, tell Casey. He can walk you through changing one setting (the "nameservers") on a call instead.
-
-- ☐ Send Casey: "Done, you're invited" (or tell him the domain is in someone else's GoDaddy account, and whose).
-- ☐ Send Casey: the date the address renews (shown in **My Products**).
 - ☐ Tell Casey if anyone already gets email at an **@renegadesportfishingsd.com** address. If so, it keeps working; he just needs to know.
 
-## Account 2: Cloudflare (where the website lives)
+## Account 2: Cloudflare (where the website lives): done, nothing for you to do
 
-Cloudflare runs the website and makes it fast. The plan Casey uses is **free**.
+The website and its video storage now run on Casey's Cloudflare account, and the site goes live today (Dec 15). You don't need to sign up for anything.
 
-1. Go to cloudflare.com and choose **Sign up**.
-2. Use your business email and a strong password. Pick the **Free** plan if it asks.
-3. Turn on two-step sign-in (under your profile, then **Authentication**).
-4. Invite Casey: open **Manage Account**, then **Members**, then **Invite**. Enter Casey's email and give him **Administrator** access.
-5. You don't need to add the website yourself. Casey does that part.
-
-- ☐ Send Casey: "Cloudflare done, you're invited."
+Until the booking calendar (Account 3) is set up, the site shows your trips and sends people to H&M Landing to book. Once Checkfront is ready, the site's own booking turns on.
 
 ## Account 3: Checkfront (bookings and payments)
 
-Checkfront is where customers book and pay, and where you add trip dates and change prices. The website shows your trips and takes bookings in its own design; Checkfront holds the trips, seats, bookings and payments behind it. Cost: about **$99 a month plus 3% on each online booking** (no fee on bookings you enter yourself). Do this with Casey if you can: a call or sitting together is easiest.
+Checkfront is where customers book and pay, and where you add trip dates and change prices. It costs about **$99 a month plus 3% on each online booking**.
 
-1. Go to **checkfront.com** and choose **Book a demo** (or **Get started**). The free trial doesn't include the connection the website needs, so you'll be on the paid plan when the site goes live.
-2. Sign up in the business name: **Renegade Sportfishing**, H&M Landing, 2803 Emerson St, San Diego, CA 92106, your phone and business email.
-3. Pick your account address when it asks (something like **renegadesportfishing**.checkfront.com).
-4. Set up card payments inside Checkfront and **enter your bank details yourself**. Never send them to Casey.
-5. Add Casey as a staff user with full (administrator) access, using his own email. If you can't find where, ask Checkfront support to do it.
-6. Turn on two-step sign-in if Checkfront offers it.
+**Your steps are on their own sheet: `Checkfront-setup.pdf`.** It is short and has everything: sign-up, payments, adding Casey, and the decisions we need from you. Do it with Casey if you can.
 
-Casey (with Claude's help) then sets up the trips, prices and website connection from his own login. You don't need to.
-
-- ☐ Send Casey: your Checkfront account address and "you're added as a user"
-- ☐ Tell Casey: do you want the 3% online booking fee absorbed (built into your prices) or added for the customer?
+- ☐ Send Casey: your Checkfront account address and "you're added as an administrator"
+- ☐ Tell Casey: absorb the 3% fee (built into your prices) or add it for the customer?
 
 ## Account 4: Business email
 
@@ -66,7 +45,7 @@ The website's Email button and booking emails need an address like **info@renega
 - **Option B (paid monthly):** a real Gmail inbox for the business through **Google Workspace**. You can send and reply as info@…. You sign up and pay; Casey adds the settings.
 - **Option C (paid monthly):** the same idea with **Microsoft 365** (Outlook).
 
-Casey's suggestion is Option A to start. You can move to B later. If you already have email on this address (see Account 1), keep it and skip this.
+Casey's suggestion is Option A to start. You can move to B later. If you already have email on this address, keep it and skip this.
 
 - ☐ Send Casey: which option, and for Option A, the inbox the mail should go to.
 
@@ -152,9 +131,7 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 - ☐ After the rename, ask H&M to change "Daiwa Pacific" to Renegade on their site and link to renegadesportfishingsd.com.
 
 ### Accounts (from the sections above)
-- ☐ GoDaddy: Casey invited
-- ☐ Cloudflare: Casey invited
-- ☐ Checkfront: Casey added, plus your account address
+- ☐ Checkfront: Casey added as administrator, plus your account address (see the Checkfront sheet)
 - ☐ Email: option picked
 - ☐ Google Business Profile: Casey added
 - ☐ Video tool: Casey invited (only if you're paying)
