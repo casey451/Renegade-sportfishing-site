@@ -73,14 +73,18 @@
                                      second is the target). motion.ts stops the jump, keeps `aria-current`
                                      on the active link and cross-fades the panels.
                                                     instant swap, thumb still slides | instant
-   glow        .round[data-glow]     a round control that invites one tap: the Music button while the song waits
-                                     (Header.astro; put on and taken off by sound.ts, Dec 17). A brass ring and
-                                     a soft brass halo, the control's ::before (the control must be positioned;
-                                     its ::after stays free). The halo fades in over 600 ms. `data-glow="pulse"`:
-                                     it then breathes six times, 2.8 s a breath (under 0.4 a second; nothing
-                                     flashes), and rests as the steady glow. Any other value: steady from the
-                                     start. Paints outside the box only: no layout moves.
-                                                              same | steady ring and halo at once, no pulse
+   glow        .round[data-glow]     a round control that must be noticed and tapped: the Music button while the
+                                     song waits (Header.astro; put on and taken off by sound.ts; Dec 17, made
+                                     loud at Casey's word: "needs some sort of pulsing glow so it gets people
+                                     attention"). The control fills with mustard (ink icon, 9.1:1) inside a soft
+                                     mustard halo, and a bright ring, its ::before, radiates from its edge to
+                                     twice its size and fades, like sonar, while the icon beats once with each
+                                     ring (the control must be positioned; its ::after stays free). One ring
+                                     every 1.6 s for the first 12 (about 19 s), then one every 3.2 s for as long
+                                     as the attribute is on: it never settles by itself. 0.63 rings a second at
+                                     most, a thin ring and not a flash of the screen (limit: 3 a second). Only
+                                     transform and opacity animate; it paints outside the box: no layout moves.
+                                               same | the lit control and a still ring around it, no movement
    press       [data-press]          any row or card: opacity .85 and scale .97 on :active.
                                      `data-press="row"` for wide rows (scale .99). Buttons and links in
                                      ui.css already have it.              same | opacity only (it is feedback)
@@ -150,20 +154,25 @@
   [data-swap-body]:not(:has(:target)) > [data-panel]:first-child { display: block; }
 }
 
-/* glow: the ring and the halo at rest. This is the whole effect with motion off. */
-.round[data-glow] { border-color: var(--gold); color: var(--gold-light); }
+/* glow: the lit control and a still ring a little way out. This is the whole effect with motion off. */
+.round[data-glow] {
+  border-color: var(--gold-light);
+  background: var(--gold);
+  color: var(--gold-ink);
+  box-shadow: 0 0 1.125rem 0.25rem rgb(239 198 90 / 0.5), 0 0 2.5rem 0.625rem rgb(214 171 60 / 0.28);
+}
+.round[data-glow] svg { stroke-width: 1.7; }
 .round[data-glow]::before {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: -0.4375rem;
+  border: 2px solid var(--gold-light);
   border-radius: 50%;
-  /* a fine ring, a bright near halo, a wide faint one, and a little light inside the button */
-  box-shadow: 0 0 0 1px rgb(233 201 110 / 0.4), 0 0 1rem 0.1875rem rgb(233 201 110 / 0.6), 0 0 2.25rem 0.5rem rgb(214 171 60 / 0.32), inset 0 0 0.75rem rgb(233 201 110 / 0.36);
-  opacity: 0.55;
+  box-shadow: 0 0 0.625rem 0.0625rem rgb(239 198 90 / 0.65), inset 0 0 0.5rem rgb(239 198 90 / 0.4);
   pointer-events: none;
 }
 @media (forced-colors: active) {
-  .round[data-glow] { border-color: Highlight; }
+  .round[data-glow], .round[data-glow]::before { border-color: Highlight; }
 }
 
 /* press: opacity always; the scale only with motion allowed */
@@ -173,14 +182,21 @@
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* glow: the halo comes up, breathes six times from its resting state and back, and stays there. */
-  .round[data-glow]::before { animation: glow-in 600ms var(--ease) backwards; }
-  .round[data-glow='pulse']::before { animation: glow-in 600ms var(--ease) backwards, glow 2800ms ease-in-out 600ms 6; }
-  @keyframes glow-in {
-    from { opacity: 0; }
+  /* glow: the ring leaves the control's edge, grows to twice its size and is gone; the icon beats as it leaves.
+     Twelve quick rings (19.2 s), then the slower rhythm takes over and runs until the attribute comes off. */
+  .round[data-glow]::before {
+    inset: -1px;
+    opacity: 0;
+    animation: glow-ring 1600ms cubic-bezier(0.2, 0.6, 0.35, 1) 12, glow-ring 3200ms cubic-bezier(0.2, 0.6, 0.35, 1) 19200ms infinite;
   }
-  @keyframes glow {
-    50% { opacity: 1; transform: scale(1.12); }
+  .round[data-glow] svg { animation: glow-beat 1600ms var(--ease) 12, glow-beat 3200ms var(--ease) 19200ms infinite; }
+  @keyframes glow-ring {
+    0% { opacity: 1; transform: scale(1); }
+    75%, 100% { opacity: 0; transform: scale(2.1); }
+  }
+  @keyframes glow-beat {
+    0%, 36%, 100% { transform: scale(1); }
+    12% { transform: scale(1.2); }
   }
 
   /* loop: the clip comes in over its poster */

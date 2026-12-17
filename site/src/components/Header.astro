@@ -54,7 +54,8 @@ const inMore = NAV_MORE.some(({ href }) => current(href));
     </nav>
     {PHONE && <a class="site-header__phone label" href={`tel:${PHONE.tel}`} data-budget-ignore>{PHONE.display}</a>}
     <!-- Music (Dec 17; src/scripts/sound.ts): pressed = the song is playing. Hidden until the script is there.
-         While the song is waiting for a tap, sound.ts puts the `glow` effect on it (data-glow; motion.css). -->
+         While the song is waiting for a tap, sound.ts puts the `glow` effect on it (data-glow; motion.css):
+         lit and pulsing until the song plays or the visitor mutes. A mute lasts for the visit only. -->
     <button class="sound round" type="button" data-sound aria-label="Music" aria-pressed="false" hidden data-budget-ignore>
       <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5.5h3.2L9 1.5v13l-4.8-4H1z" /><path class="sound__on" d="M12 5.2a4 4 0 0 1 0 5.6M14.4 2.8a7.4 7.4 0 0 1 0 10.4" /><path class="sound__off" d="M12.5 5.5l5 5M17.5 5.5l-5 5" /></svg>
     </button>

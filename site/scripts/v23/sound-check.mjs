@@ -1,12 +1,16 @@
 // The song (src/scripts/sound.ts), checked in Chrome or WebKit. Usage, after a build:
 //   node scripts/v23/sound-check.mjs [--engine webkit]
 // A first visit with sound refused until a gesture (the browsers' default for real visitors): nothing is fetched
-// on load; the first click starts it; the button shows it; the next page carries on from the saved second;
-// Mute stops it, is remembered, and nothing starts or is fetched again; the button plays it again on request.
-// The glow (the `glow` effect of motion.css on the Music button; it replaced the welcome card, Dec 17): on while
-// the song could play but is not playing; it breathes six times, slowly, once per visit, then rests; off the moment
-// a start goes ahead, on a mute and at the song's end; never for someone who has muted; still with reduced motion;
-// it moves no layout and changes neither the button's name nor its pressed state. No welcome card is left.
+// on load; the first click starts it; the button shows it; the next page carries on from the saved second.
+// A click on ANYTHING starts it (Casey, Dec 17, 15:47): the page, a button (Menu), a link (the next page plays).
+// Mute stops it FOR THIS VISIT: nothing starts, is fetched or glows on any page of the visit; the button plays it
+// again. A new visit (a new tab: fresh sessionStorage) glows and starts on a tap again. The old permanent flag
+// (localStorage rs-music = off) is ignored and deleted.
+// The glow (the `glow` effect of motion.css on the Music button): on while the song could play but is not playing;
+// lit mustard with a ring radiating, quick for about 19 s and slower after that, never settling, on every page;
+// off the moment a start goes ahead, on a mute and at the song's end; still (lit, a ring, no animation) with
+// reduced motion, where a tap on anything still starts the song; it moves no layout and changes neither the
+// button's name nor its pressed state. No welcome card is left.
 // A browser whose refused play() never answers (Samsung Internet): the button glows and the first tap still starts it.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -47,13 +51,16 @@ const glowState = (pg) => pg.evaluate(() => {
   const b = document.querySelector('[data-sound]');
   const h = getComputedStyle(b, '::before');
   const names = h.animationName.split(',').map((n) => n.trim());
-  const i = names.indexOf('glow');
-  const at = (prop) => h[prop].split(',').map((v) => v.trim())[i];
+  const list = (prop) => h[prop].split(',').map((v) => v.trim());
+  const ring = names.every((n) => n === 'glow-ring') && names.length === 2;
+  const seconds = ring ? list('animationDuration').map(parseFloat) : [];
   const r = b.getBoundingClientRect();
-  return { glow: b.getAttribute('data-glow'), halo: h.content !== 'none' && h.boxShadow !== 'none', opacity: +h.opacity, names: names.join('+'), pulse: i >= 0, seconds: i >= 0 ? parseFloat(at('animationDuration')) : 0, times: i >= 0 ? at('animationIterationCount') : '0',
+  return { glow: b.getAttribute('data-glow'), halo: h.content !== 'none' && parseFloat(h.borderTopWidth) >= 2, lit: getComputedStyle(b).backgroundColor, opacity: +h.opacity, names: names.join('+'), pulse: ring, seconds, times: ring ? list('animationIterationCount').join('+') : '0',
+    perSecond: ring ? 1 / Math.min(...seconds) : 0, running: b.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
     label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), box: [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','),
-    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, card: !!document.querySelector('[data-cue], .cue'), off: localStorage.getItem('rs-music') };
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, card: !!document.querySelector('[data-cue], .cue'), off: sessionStorage.getItem('rs-music-off'), old: localStorage.getItem('rs-music') };
 });
+const MUSTARD = 'rgb(214, 171, 60)';
 // Where everything in the header bar sits, with the glow and with it taken off: the two must be the same.
 const shift = (pg) => pg.evaluate(() => {
   const b = document.querySelector('[data-sound]');
@@ -65,14 +72,14 @@ const shift = (pg) => pg.evaluate(() => {
   if (g !== null) b.setAttribute('data-glow', g);
   return lit !== plain;
 });
-const state = () => page.evaluate(() => { const a = (window.__audios ?? [])[0]; const b = document.querySelector('[data-sound]'); return { pressed: b?.getAttribute('aria-pressed'), hidden: b?.hidden, label: b?.getAttribute('aria-label'), playing: !!a && !a.paused && a.src.startsWith('blob:'), t: a?.currentTime ?? 0, vol: a?.volume, off: localStorage.getItem('rs-music') }; });
+const state = () => page.evaluate(() => { const a = (window.__audios ?? [])[0]; const b = document.querySelector('[data-sound]'); return { pressed: b?.getAttribute('aria-pressed'), hidden: b?.hidden, label: b?.getAttribute('aria-label'), playing: !!a && !a.paused && a.src.startsWith('blob:'), t: a?.currentTime ?? 0, vol: a?.volume, off: sessionStorage.getItem('rs-music-off'), old: localStorage.getItem('rs-music') }; });
 
 await page.goto(base + '/', { waitUntil: 'load' });
 await page.waitForTimeout(1500);
 let s = await state();
 check(fetched === 0 && !s.playing && s.pressed === 'false' && !s.hidden && s.label === 'Music', `first visit: nothing fetched, silent, Music button shown, not pressed (${JSON.stringify(s)}, fetched ${fetched})`);
 let c = await glowState(page);
-check(c.glow === 'pulse' && c.halo && c.pulse && c.seconds >= 2 && c.times === '6' && c.label === 'Music' && c.pressed === 'false' && !c.wide && !c.card && !(await shift(page)), `first visit: the Music button glows; the halo breathes 6 times at ${c.seconds} s a breath (under 3 a second), then rests; name and pressed state unchanged; nothing in the bar moves; no sideways scroll; no welcome card (${JSON.stringify(c)})`);
+check(c.glow === '' && c.halo && c.lit === MUSTARD && c.pulse && c.times === '12+infinite' && c.perSecond < 1 && c.running >= 2 && c.label === 'Music' && c.pressed === 'false' && !c.wide && !c.card && !(await shift(page)), `first visit: the Music button is lit mustard and a ring radiates from it, 12 times at ${c.seconds[0]} s and then every ${c.seconds[1]} s without end (${c.perSecond.toFixed(2)} a second at most, limit 3); name and pressed state unchanged; nothing in the bar moves; no sideways scroll; no welcome card (${JSON.stringify(c)})`);
 
 await page.locator('h1').click(); // a click anywhere
 await page.waitForFunction(() => document.querySelector('[data-sound]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 }).catch(() => {});
@@ -97,7 +104,7 @@ await page.locator('[data-sound]').focus();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(300);
 s = await state();
-check(!s.playing && s.pressed === 'false' && s.off === 'off' && (await glowState(page)).glow === null, 'Mute (keyboard): stops, button not pressed, choice saved, no glow');
+check(!s.playing && s.pressed === 'false' && s.off === '1' && s.old === null && (await glowState(page)).glow === null, 'Mute (keyboard): stops, button not pressed, saved for this visit only (sessionStorage; nothing in localStorage), no glow');
 
 const before = fetched;
 await page.goto(base + '/renegade/', { waitUntil: 'load' });
@@ -105,7 +112,7 @@ await page.waitForTimeout(800);
 await page.locator('h1').click();
 await page.waitForTimeout(1200);
 s = await state();
-check(!s.playing && fetched === before && s.pressed === 'false' && (await glowState(page)).glow === null, 'after Mute: another page and a click start nothing, fetch nothing and show no glow');
+check(!s.playing && fetched === before && s.pressed === 'false' && (await glowState(page)).glow === null, 'after Mute, same visit: another page and a click start nothing, fetch nothing and show no glow');
 
 await page.locator('[data-sound]').click();
 await page.waitForFunction(() => document.querySelector('[data-sound]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 }).catch(() => {});
@@ -114,24 +121,52 @@ s = await state();
 check(s.playing && s.off === null && (await glowState(page)).glow === null, 'the button plays it again and clears the mute; no glow while it plays');
 await context.close();
 
-// Reduced motion: no self-start, even on a click elsewhere; the button still works
+// A mute is for the visit: the same browser, a new tab (fresh sessionStorage) glows and starts on a tap again.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const hook = () => { const A = window.Audio; window.Audio = function (...a) { const el = new A(...a); (window.__audios ??= []).push(el); return el; }; };
+  const isPlaying = (pg) => pg.waitForFunction(() => { const a = window.__audios?.[0]; return a && !a.paused && a.src.startsWith('blob:') && a.currentTime > 0.3; }, null, { timeout: 20000 }).then(() => true, () => false);
+  await ctx.addInitScript(hook);
+  await ctx.route('**/api/**', (r) => r.fulfill({ status: 503, body: '' }));
+  const a = await ctx.newPage();
+  await a.goto(base + '/', { waitUntil: 'load' });
+  await a.waitForTimeout(1500);
+  await a.locator('[data-sound]').click();
+  await isPlaying(a);
+  await a.waitForTimeout(450);
+  await a.locator('[data-sound]').click();
+  await a.waitForTimeout(300);
+  const muted = await glowState(a);
+  await a.close();
+  const b = await ctx.newPage();
+  let again = 0;
+  b.on('request', (r) => r.url().endsWith('.m4a') && again++);
+  await b.goto(base + '/', { waitUntil: 'load' });
+  await b.waitForTimeout(1600);
+  c = await glowState(b);
+  await b.locator('h1').first().click();
+  const ok = await isPlaying(b);
+  check(muted.off === '1' && muted.glow === null && c.off === null && c.glow === '' && c.pulse && ok && again === 1, `a mute lasts for the visit only: a new visit glows again and a tap starts the song (muted ${muted.off}, new visit glow ${JSON.stringify(c.glow)}, playing ${ok})`);
+  await ctx.close();
+}
+
+// Reduced motion: no self-start; the button is lit with a still ring, nothing animates; a click on anything starts it
 const calm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const p2 = await calm.newPage();
 let f2 = 0;
 p2.on('request', (r) => r.url().endsWith('.m4a') && f2++);
 await p2.route('**/api/**', (r) => r.fulfill({ status: 503, body: '' }));
+await p2.addInitScript(() => { const A = window.Audio; window.Audio = function (...a) { const el = new A(...a); (window.__audios ??= []).push(el); return el; }; });
 await p2.goto(base + '/story/', { waitUntil: 'load' });
-await p2.locator('h1').click();
-await p2.waitForTimeout(1000);
+await p2.waitForTimeout(1500);
 check(f2 === 0 && (await p2.locator('[data-sound]').getAttribute('aria-pressed')) === 'false', 'reduced motion: no self-start, nothing fetched');
-await p2.waitForTimeout(600);
 c = await glowState(p2);
-const stillA = c.opacity;
-await p2.waitForTimeout(900);
-const c2 = await glowState(p2);
-check(c.glow === 'rest' && c.halo && c.names === 'none' && !c.pulse && c.opacity > 0.45 && c2.opacity === stillA && c.label === 'Music' && c.pressed === 'false' && !(await shift(p2)), `reduced motion: the steady ring and halo, no animation at all, and a click elsewhere started nothing (${JSON.stringify(c)})`);
+check(c.glow === '' && c.halo && c.lit === MUSTARD && c.names === 'none' && !c.pulse && c.running === 0 && c.opacity === 1 && c.label === 'Music' && c.pressed === 'false' && !(await shift(p2)), `reduced motion: the lit button and a still ring, no animation at all (${JSON.stringify(c)})`);
 const box = await p2.evaluate(() => { const b = document.querySelector('[data-sound]').getBoundingClientRect(); const k = document.querySelector('.book--head').getBoundingClientRect(); const n = document.querySelector('.site-nav').getBoundingClientRect(); return { w: b.width, gapBook: k.left - b.right, gapNav: b.left - n.right }; });
 check(box.w >= 40 && box.gapBook >= 8 && box.gapNav >= 0, `desktop header: the button sits between the nav and Book Online (${JSON.stringify(box)})`);
+await p2.locator('h1').first().click();
+const calmPlays = await p2.waitForFunction(() => { const a = window.__audios?.[0]; return a && !a.paused && a.src.startsWith('blob:') && a.currentTime > 0.3; }, null, { timeout: 20000 }).then(() => true, () => false);
+check(calmPlays && f2 === 1 && (await glowState(p2)).glow === null, 'reduced motion: a click on anything starts the song and the glow goes out');
 await calm.close();
 
 // The glow by itself, on a fresh visitor, phone and desktop.
@@ -151,7 +186,7 @@ for (const width of [390, 1440]) {
   // the button itself starts the song and the glow stops with the press
   let v = await fresh(width);
   c = await v.open('/');
-  check(c.glow === 'pulse' && c.pulse && !c.wide && v.n.fetched === 0 && !(await shift(v.pg)), `${width}: first visit: glow on and breathing, nothing fetched, nothing moved, no sideways scroll`);
+  check(c.glow === '' && c.pulse && c.running >= 2 && !c.wide && v.n.fetched === 0 && !(await shift(v.pg)), `${width}: first visit: glow on and pulsing, nothing fetched, nothing moved, no sideways scroll`);
   await v.pg.locator('[data-sound]').click();
   const atPress = (await glowState(v.pg)).glow;
   const ok = await v.playing();
@@ -163,22 +198,45 @@ for (const width of [390, 1440]) {
   await v.pg.waitForTimeout(200);
   c = await glowState(v.pg);
   const next = await v.open('/trips/');
-  check(c.glow === null && c.pressed === 'false' && c.off === 'off' && next.glow === null, `${width}: after a mute the glow stays off, here and on the next page`);
+  check(c.glow === null && c.pressed === 'false' && c.off === '1' && next.glow === null, `${width}: after a mute the glow stays off, here and on the next page`);
   await v.ctx.close();
 
-  // not answered: the next page shows the steady glow, it does not breathe a second time
+  // not answered: the next page pulses again, and it is still pulsing a minute in
   v = await fresh(width);
   await v.open('/');
   c = await v.open('/trips/');
-  check(c.glow === 'rest' && c.halo && !c.pulse && v.n.fetched === 0, `${width}: a second page in the same visit: the steady glow, no second round of pulses (${c.glow}, ${c.names})`);
+  await v.pg.evaluate(() => document.querySelector('[data-sound]').getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 60000; }));
+  await v.pg.waitForTimeout(200);
+  const late = await glowState(v.pg);
+  check(c.glow === '' && c.pulse && late.glow === '' && late.running >= 2 && v.n.fetched === 0, `${width}: a second page in the same visit pulses again, and a minute in it has not settled (${late.running} animations running)`);
+  await v.ctx.close();
+
+  // a click on a button that is not the Music button (Menu on a phone, More on desktop) starts the song
+  v = await fresh(width);
+  await v.open('/');
+  await v.pg.locator(width < 1024 ? '[data-menu-btn]' : '[data-more] summary').click();
+  let ok2 = await v.playing();
+  const did = await v.pg.evaluate((phone) => (phone ? document.querySelector('[data-menu-btn]').getAttribute('aria-expanded') === 'true' : document.querySelector('[data-more]').open), width < 1024);
+  check(ok2 && did && v.n.fetched === 1 && (await glowState(v.pg)).glow === null, `${width}: a click on a button starts the song, and the button still does its own job (playing ${ok2}, opened ${did})`);
+  await v.ctx.close();
+
+  // a click on a link: the link goes, and the song is playing on the page it leads to
+  v = await fresh(width);
+  await v.open('/');
+  await Promise.all([v.pg.waitForURL('**/trips/**'), v.pg.locator(width < 1024 ? 'main a[href^="/trips/"]' : '.site-nav a[href="/trips/"]').first().click()]);
+  ok2 = await v.playing();
+  if (!ok2 && engine === 'webkit') { await v.pg.locator('h1').first().click(); ok2 = await v.playing(); console.log('     (webkit waited for a tap on the new page)'); }
+  check(ok2 && (await glowState(v.pg)).glow === null, `${width}: a click on a link starts the song: it plays on the page the link leads to (playing ${ok2})`);
   await v.ctx.close();
 }
-// Never after a mute or once the song has ended; Save-Data still starts on a tap; the breathing ends in the steady glow.
+// The old permanent mute is ignored and deleted; no glow once the song has ended; Save-Data still starts on a tap.
 {
   let v = await fresh(390);
-  await v.pg.addInitScript(() => localStorage.setItem('rs-music', 'off'));
+  await v.pg.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('rs-music', 'off'); } });
   c = await v.open('/');
-  check(c.glow === null && !c.halo, 'a visitor who muted before never sees the glow');
+  await v.pg.locator('h1').first().click();
+  const ok = await v.playing();
+  check(c.glow === '' && c.pulse && c.old === null && ok, `a visitor carrying the old permanent mute (localStorage rs-music = off): the flag is deleted, the glow shows and a tap starts the song (glow ${JSON.stringify(c.glow)}, flag ${c.old}, playing ${ok})`);
   await v.ctx.close();
   v = await fresh(390);
   await v.pg.addInitScript(() => sessionStorage.setItem('rs-music-at', 'end'));
@@ -189,15 +247,7 @@ for (const width of [390, 1440]) {
   await v.pg.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' }, configurable: true }));
   c = await v.open('/');
   await v.pg.locator('h1').first().click(); await v.pg.waitForTimeout(3000);
-  check(c.glow === 'pulse' && v.n.fetched > 0 && (await glowState(v.pg)).glow === null, 'Save-Data (Casey, Dec 17): the button glows and a tap still starts the song');
-  await v.ctx.close();
-  // the six breaths, run to their end by the clock of the animation itself
-  v = await fresh(390);
-  await v.open('/');
-  await v.pg.evaluate(() => document.querySelector('[data-sound]').getAnimations({ subtree: true }).forEach((a) => a.finish()));
-  await v.pg.waitForTimeout(300);
-  c = await glowState(v.pg);
-  check(c.glow === 'rest' && c.halo && !c.pulse && c.opacity > 0.45 && c.opacity < 0.7, `after the sixth breath it rests as a steady glow (${c.glow}, opacity ${c.opacity})`);
+  check(c.glow === '' && v.n.fetched > 0 && (await glowState(v.pg)).glow === null, 'Save-Data (Casey, Dec 17): the button glows and a tap still starts the song');
   await v.ctx.close();
 }
 // Samsung Internet (Dec 17): a refused play() that never answers. The button glows once the probe has timed out,
@@ -211,7 +261,7 @@ for (const width of [390, 1440]) {
   c = await v.open('/');
   await v.pg.locator('h1').first().click();
   const ok = await v.playing();
-  check(c.glow === 'pulse' && ok && (await glowState(v.pg)).glow === null, `a play() that never answers: the button glows after the probe times out and the first tap starts the song (${c.glow}, playing ${ok})`);
+  check(c.glow === '' && ok && (await glowState(v.pg)).glow === null, `a play() that never answers: the button glows after the probe times out and the first tap starts the song (${c.glow}, playing ${ok})`);
   await v.ctx.close();
 }
 await browser.close();

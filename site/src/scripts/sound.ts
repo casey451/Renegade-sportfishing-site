@@ -3,40 +3,55 @@
 //
 // RULES (Casey: "Make it auto start with option to mute"; Fable's design):
 //  - Starts by itself where the browser allows it, never before the page's load event. Where the browser refuses
-//    sound that nobody asked for (most first visits), it starts at the visitor's first click, tap or key press.
+//    sound that nobody asked for (most first visits), it starts at the visitor's first click, tap or key press
+//    ON ANYTHING (Casey, Dec 17, 15:47 MST: "have the music start when anyone clicks on anything"): the page, a
+//    link, a button, a form field; every page load where the song is not playing and has not been muted this visit.
+//    Only the Music button is left out, because it is the toggle. A tap on a link starts it and the next page
+//    carries it on (Chrome by itself; Safari at the next tap).
 //  - NOTHING is fetched before that: the 2.3 MB file is requested only once a start is really going ahead, so the
 //    first screen and every performance budget are untouched. The probe that asks "may I play?" is a tenth
 //    of a second of silence held in this file (no request).
 //  - The Music button (Header.astro) is on every page: pressed = playing. It satisfies WCAG 1.4.2 (a way to stop
-//    audio that runs over 3 seconds) and is near the start of the tab order. Its choice is remembered across pages
-//    and visits (localStorage, guarded). Once someone turns it off it never starts by itself again.
+//    audio that runs over 3 seconds) and is near the start of the tab order.
+//  - A MUTE LASTS FOR THIS VISIT ONLY (Dec 17, 15:47; sessionStorage, guarded). Until then it was kept for good in
+//    localStorage, and one mute while trying the site switched the glow and the tap-to-start off for ever (it
+//    happened to Casey). Within the visit a mute holds on every page: no self-start, no start on a tap, no glow;
+//    the button plays it again. A new visit (new tab or session) starts fresh. The old permanent flag is deleted
+//    on sight and never read.
 //  - Full page loads: the position is saved and the next page picks up from there. Chrome lets it carry on by
 //    itself; Safari waits for the first tap on the new page, then carries on from the same second. Never from the top.
 //  - Plays once per visit, not a loop (v23: Jimmy took a song off once because it got in the way). When it has
 //    ended it stays quiet until the button is pressed.
 //  - Modest volume (0.32) after a 1.6 s fade-in. Separate from the hero video's pause.
-//  - No self-start with reduced motion (a visitor who asked the page to stay still is not surprised with sound
-//    either); the button still plays it on request. Save-Data and 2G/3G do NOT hold it back (Casey, Dec 17).
-//  - THE GLOW (Dec 17; Casey: "That play music box is too intrusive. What about a pulsing glow on the mute icon to
-//    start the music"; Fable's design; it replaced the welcome card): while the song could play but is not playing
-//    (not started or not carried on, never muted, not finished this visit), the Music button wears a brass ring and
-//    a soft brass halo: the `glow` effect in motion.css, put on with `data-glow`. The first time in a visit the halo
-//    breathes six times (about 17 s) and then rests as a steady glow; on later pages it is steady from the start.
-//    It goes out the moment a start goes ahead, on a mute and when the song ends, and comes back only if a start
-//    failed. Never for someone who has muted. Reduced motion: the steady ring and halo, no pulse. It adds no words,
-//    no element and no request, and it changes neither the button's name nor its pressed state.
+//  - Reduced motion: the song does not start by itself before the visitor has touched anything (someone who asked
+//    the page to stay still is not surprised with sound either), but their tap on anything starts it like everyone
+//    else's (Dec 17, 15:47: "anyone"), and once started it carries on across pages. Save-Data and 2G/3G do NOT
+//    hold it back (Casey, Dec 17).
+//  - THE GLOW (Dec 17; Casey 13:11: "That play music box is too intrusive. What about a pulsing glow on the mute
+//    icon to start the music", then 15:47: "the volume speaker needs some sort of pulsing glow so it gets people
+//    attention"; Fable's design): while the song could play but is not playing (not started or not carried on,
+//    not muted this visit, not finished this visit), the Music button is lit: the `glow` effect in motion.css, put
+//    on with `data-glow`. The button fills with mustard, a ring radiates from it like sonar and the speaker beats
+//    with it, and it does not stop until the song plays or the visitor mutes (the rhythm eases after about 20 s on
+//    each page). It goes out the moment a start goes ahead, on a mute and when the song ends, and comes back if a
+//    start failed. Reduced motion: the lit button and a still ring, no movement. It adds no words, no element and
+//    no request, and it changes neither the button's name nor its pressed state.
 //  - The file is fetched whole and played from memory (a blob), so it does not depend on the host answering
 //    byte-range requests (Workers static assets do not; Safari wants them for streamed media: 04 §1).
 
 const SRC = '/audio/closer-to-the-sun.v1.m4a';
 const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='; // 0.1 s of silence
 const VOLUME = 0.32;
-const OFF = 'rs-music'; // localStorage: 'off' once the visitor has muted
+const OFF = 'rs-music-off'; // sessionStorage: '1' once the visitor has muted, for this visit only
 const AT = 'rs-music-at'; // sessionStorage: seconds played, or 'end'
-const GLOW = 'rs-music-glow'; // sessionStorage: the button's glow has pulsed once this visit
 
 const get = (s: 'local' | 'session', k: string) => { try { return window[`${s}Storage`].getItem(k); } catch { return null; } };
 const set = (s: 'local' | 'session', k: string, v: string | null) => { try { v === null ? window[`${s}Storage`].removeItem(k) : window[`${s}Storage`].setItem(k, v); } catch { /* private mode: the choice lasts for this page */ } };
+
+// Before Dec 17, 15:47 a mute was kept for good ('rs-music' in localStorage). It is never read again; clear it out,
+// with the retired welcome card's flag.
+set('local', 'rs-music', null);
+set('local', 'rs-music-cue', null);
 
 const button = document.querySelector<HTMLButtonElement>('[data-sound]');
 if (button && typeof Audio === 'function') {
@@ -53,16 +68,9 @@ if (button && typeof Audio === 'function') {
   let over = false; // muted or played to the end on this page (kept here too: storage can be refused)
 
   // ---- the glow: the button invites a tap while the song could play but is not playing ----
-  const can = () => !over && get('local', OFF) !== 'off' && get('session', AT) !== 'end';
-  const lit = (on: boolean) => {
-    if (!on || !asked || wanted || !can()) return button.removeAttribute('data-glow');
-    if (button.hasAttribute('data-glow')) return;
-    // It breathes once per visit; after that (a later page, a start that failed) it is the steady glow.
-    button.setAttribute('data-glow', quiet || get('session', GLOW) ? 'rest' : 'pulse');
-    set('session', GLOW, '1');
-  };
-  // Once the six breaths are done it is the steady glow, so nothing can set them off again (the bar re-showing it).
-  button.addEventListener('animationend', (e) => e.animationName === 'glow' && button.hasAttribute('data-glow') && button.setAttribute('data-glow', 'rest'));
+  const can = () => !over && get('session', OFF) !== '1' && get('session', AT) !== 'end';
+  // It pulses for as long as it is on (motion.css); nothing here ever settles it.
+  const lit = (on: boolean) => button.toggleAttribute('data-glow', on && asked && !wanted && can());
 
   const show = (on: boolean) => {
     button.setAttribute('aria-pressed', String(on));
@@ -102,7 +110,7 @@ if (button && typeof Audio === 'function') {
       } else if (audio.ended) audio.currentTime = 0;
       audio.volume = 0;
       await audio.play();
-      if (byHand) { set('local', OFF, null); over = false; }
+      if (byHand) { set('session', OFF, null); over = false; }
       set('session', AT, String(audio.currentTime));
       show(true);
       fade();
@@ -117,11 +125,12 @@ if (button && typeof Audio === 'function') {
   const stop = (byHand = false) => {
     wanted = false;
     audio.pause();
-    if (byHand) { set('local', OFF, 'off'); over = true; }
+    if (byHand) { set('session', OFF, '1'); over = true; disarm(); } // muted: no tap starts it again this visit
     show(false);
   };
 
-  // The first click, tap or key press anywhere starts it, where it could not start by itself.
+  // A click, tap or key press on anything starts it, where it could not start by itself: links, buttons and fields
+  // included. Nothing is prevented or stopped, so the link still goes and the button still does its job.
   const first = (e: Event) => {
     if (e.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Escape)$/.test((e as KeyboardEvent).key)) return;
     if (button.contains(e.target as Node)) return; // the button speaks for itself
@@ -139,7 +148,6 @@ if (button && typeof Audio === 'function') {
   button.addEventListener('click', () => {
     if (performance.now() - pressedAt < 400) return;
     pressedAt = performance.now();
-    disarm();
     wanted ? stop(true) : start(true);
   });
   audio.addEventListener('ended', () => { set('session', AT, 'end'); over = true; wanted = false; show(false); });
@@ -149,10 +157,11 @@ if (button && typeof Audio === 'function') {
 
   // Dec 17 (Casey: "The music doesnt start when I tap on anything on the screen"): Save-Data and 2G/3G no longer
   // hold the song back. His phone had data saver on, so taps did nothing. Only a mute (or reduced motion) does now.
-  const auto = can() && !quiet;
-  // After load: try to start; where the browser refuses, wait for the first gesture, and the button glows.
-  // Reduced motion: no self-start and no start on a stray tap; the button glows, still, and plays it on request.
+  // After load: listen for the first gesture on anything, and try to start; where the browser refuses, the button
+  // glows until that gesture comes. Reduced motion: no try before a gesture unless the song is already under way
+  // this visit; the button is lit, still, and a tap on anything starts it.
+  const auto = !quiet || !!get('session', AT);
   const invite = () => { asked = true; wanted || show(false); };
-  const go = () => (auto ? (arm(), start().then(invite)) : invite());
+  const go = () => { arm(); auto ? start().then(invite) : invite(); };
   if (can()) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }
