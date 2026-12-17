@@ -46,6 +46,7 @@ if (button && typeof Audio === 'function') {
   let wanted = false; // the visitor (or the auto start) wants it playing
   let ready = false; // the real file is on the element
   let pressedAt = 0;
+  let tapped = false; // a tap came while the load-time attempt was still waiting for an answer
 
   const show = (on: boolean) => {
     button.setAttribute('aria-pressed', String(on));
@@ -110,14 +111,16 @@ if (button && typeof Audio === 'function') {
   const load = () => (blob ??= fetch(SRC).then((r) => (r.ok ? r.blob() : Promise.reject())).then((b) => URL.createObjectURL(b)));
 
   // Start (or carry on). `byHand`: the visitor pressed the button, which also clears an earlier mute.
-  const start = async (byHand = false) => {
+  const start = async (byHand = false, gesture = false) => {
     if (wanted) return;
     wanted = true;
     try {
       if (!ready) {
         // 1. Ask with silence. If the browser refuses unasked sound this throws and nothing has been fetched.
         audio.src = SILENT;
-        await audio.play();
+        // Some phone browsers (Samsung Internet, Dec 17) never settle a refused play(): the promise just hangs, and
+        // while it hung every tap was ignored. A probe that has not answered in time counts as a no.
+        await Promise.race([audio.play(), new Promise((_, no) => setTimeout(() => no(new Error('no answer')), byHand || gesture ? 2500 : 700))]);
         // 2. Allowed: this element may now play. Fetch the song and put it on.
         const url = await load();
         if (!wanted) return;
@@ -135,7 +138,9 @@ if (button && typeof Audio === 'function') {
       disarm();
     } catch {
       wanted = false;
+      try { audio.pause(); } catch { /* nothing playing */ }
       show(false);
+      if (tapped && !gesture && !byHand) { tapped = false; start(false, true); } // that tap still counts
     }
   };
   const stop = (byHand = false) => {
@@ -149,11 +154,14 @@ if (button && typeof Audio === 'function') {
   const first = (e: Event) => {
     if (e.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Escape)$/.test((e as KeyboardEvent).key)) return;
     if (button.contains(e.target as Node) || cue?.contains(e.target as Node)) return; // the button and the cue speak for themselves
-    start();
+    if (wanted) { tapped = true; return; }
+    start(false, true);
   };
-  const EVENTS = ['click', 'touchend', 'keydown'] as const;
-  const arm = () => EVENTS.forEach((t) => document.addEventListener(t, first, { passive: true }));
-  const disarm = () => EVENTS.forEach((t) => document.removeEventListener(t, first));
+  // Capture phase on window, so no handler on the page can stop the tap reaching here; pointerup is the event a
+  // touch grants permission on in Chromium browsers, touchend in Safari, click and keydown everywhere.
+  const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
+  const arm = () => EVENTS.forEach((t) => addEventListener(t, first, { passive: true, capture: true }));
+  const disarm = () => EVENTS.forEach((t) => removeEventListener(t, first, { capture: true }));
 
   button.hidden = false;
   show(false);
@@ -175,6 +183,6 @@ if (button && typeof Audio === 'function') {
   const auto = get('local', OFF) !== 'off' && get('session', AT) !== 'end' && !quiet;
   // After load: try to start; where the browser refuses, wait for the first gesture and (first visit) offer the cue.
   // Reduced motion: no self-start and no start on a stray tap, but the cue may ask.
-  const go = () => (auto ? start().then(() => wanted || (arm(), fresh && invite())) : fresh && invite());
+  const go = () => (auto ? (arm(), start().then(() => wanted || (fresh && invite()))) : fresh && invite());
   if (auto || fresh) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }

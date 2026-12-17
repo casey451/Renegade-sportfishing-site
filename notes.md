@@ -657,3 +657,5 @@ Owner dashboard, master calendar, create-trip admin, demo checkout, localStorage
 
 
 - Dec 17, 12:40 MST (Casey: "The music doesnt start when I tap on anything on the screen"): his Android phone had data saver on, and sound.ts treated Save-Data and 2G/3G as "no start on a tap, no cue". Removed: now only a mute or reduced motion holds the song back; the cue shows with Save-Data too. sound-check updated; npm test passes.
+
+- Dec 17, 12:55 MST (Casey: "Only starts when I click unmute. Then mutes everytime I refresh the page"): on some phone browsers (Samsung Internet) a refused play() never settles; the load-time attempt hung with `wanted` set, so every tap was ignored. sound.ts: the probe now times out (0.7 s at load, 2.5 s on a tap) and counts as a no; the first-tap listeners are armed before the load-time attempt, on window in the capture phase, with pointerup added; a tap during a pending attempt is replayed. Simulated hang and reject both start on the first tap and again after a refresh. sound-check 26/26, npm test passes.
