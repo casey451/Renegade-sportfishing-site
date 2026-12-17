@@ -97,7 +97,7 @@ s = await state();
 check(s.playing && s.off === null, 'the button plays it again and clears the mute');
 await context.close();
 
-// Save-Data / reduced motion: no self-start, even on a click elsewhere; the button still works
+// Reduced motion: no self-start, even on a click elsewhere; the button still works
 const calm = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 const p2 = await calm.newPage();
 let f2 = 0;
@@ -173,7 +173,7 @@ for (const width of [390, 1440]) {
   check(a.focus === 'Play Music' && b.focus === 'No Sound' && out && !c.open && c.off === 'off' && c.focus === 'music' && v.n.fetched === 0, `keyboard: Tab from the Music button reaches Play Music, then No Sound, then leaves (no trap); Escape closes it as No Sound and focus returns to the Music button (${a.focus}, ${b.focus}, ${out}, ${JSON.stringify(c)})`);
   await v.ctx.close();
 }
-// Never after a mute; never with Save-Data; folds away once the first screen has scrolled by.
+// Never after a mute; Save-Data still starts on a tap; folds away once the first screen has scrolled by.
 {
   let v = await fresh(390);
   await v.pg.addInitScript(() => localStorage.setItem('rs-music', 'off'));
@@ -183,7 +183,8 @@ for (const width of [390, 1440]) {
   v = await fresh(390);
   await v.pg.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' }, configurable: true }));
   c = await v.open('/');
-  check(!c.open && v.n.fetched === 0, 'Save-Data: no cue, nothing fetched');
+  await v.pg.locator('h1').first().click(); await v.pg.waitForTimeout(3000);
+  check(v.n.fetched > 0, 'Save-Data (Casey, Dec 17): a tap still starts the song');
   await v.ctx.close();
   v = await fresh(390);
   await v.open('/');

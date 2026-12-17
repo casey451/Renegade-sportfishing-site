@@ -15,8 +15,8 @@
 //  - Plays once per visit, not a loop (v23: Jimmy took a song off once because it got in the way). When it has
 //    ended it stays quiet until the button is pressed.
 //  - Modest volume (0.32) after a 1.6 s fade-in. Separate from the hero video's pause.
-//  - No self-start with Save-Data, on 2G/3G, or with reduced motion (a visitor who asked the page to stay still
-//    is not surprised with sound either); the button still plays it on request.
+//  - No self-start with reduced motion (a visitor who asked the page to stay still is not surprised with sound
+//    either); the button still plays it on request. Save-Data and 2G/3G do NOT hold it back (Casey, Dec 17).
 //  - THE WELCOME CUE (Dec 17; Casey: "some sort of welcome pop up or something that when you click on starts the
 //    music"; Fable's design): on a first visit where the song could not start by itself, a small card drops from
 //    the Music button about a second after load: the song's name, "Play Music" and "No Sound". Not modal: it
@@ -24,8 +24,7 @@
 //    "No Sound" and Escape are the same as muting: remembered, and no later tap starts it. A tap anywhere else
 //    still starts the song, as before, and the card closes. It folds away once the first screen has scrolled by.
 //    Shown ONCE per visitor (localStorage, and the session as a fallback), never after a mute, never when the
-//    song started by itself or has already played, never with Save-Data or on 2G/3G (it would invite a 2.3 MB
-//    download). With reduced motion it IS shown, without movement: it asks, it does not surprise.
+//    song started by itself or has already played. With reduced motion it IS shown, without movement: it asks, it does not surprise.
 //  - The file is fetched whole and played from memory (a blob), so it does not depend on the host answering
 //    byte-range requests (Workers static assets do not; Safari wants them for streamed media: 04 §1).
 
@@ -169,13 +168,13 @@ if (button && typeof Audio === 'function') {
   audio.addEventListener('timeupdate', () => audio.currentTime % 5 < 0.3 && save());
   addEventListener('pagehide', save);
 
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const lean = conn?.saveData || /(^|-)[23]g$/.test(conn?.effectiveType ?? '');
-  const quiet = lean || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Dec 17 (Casey: "The music doesnt start when I tap on anything on the screen"): Save-Data and 2G/3G no longer
+  // hold the song back. His phone had data saver on, so taps did nothing. Only a mute (or reduced motion) does now.
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fresh = get('local', OFF) !== 'off' && get('session', AT) === null; // never muted, and not yet heard this visit
   const auto = get('local', OFF) !== 'off' && get('session', AT) !== 'end' && !quiet;
   // After load: try to start; where the browser refuses, wait for the first gesture and (first visit) offer the cue.
   // Reduced motion: no self-start and no start on a stray tap, but the cue may ask.
-  const go = () => (auto ? start().then(() => wanted || (arm(), fresh && invite())) : fresh && !lean && invite());
-  if (auto || (fresh && !lean)) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  const go = () => (auto ? start().then(() => wanted || (arm(), fresh && invite())) : fresh && invite());
+  if (auto || fresh) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }
