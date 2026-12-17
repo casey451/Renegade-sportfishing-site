@@ -17,14 +17,14 @@
 //  - Modest volume (0.32) after a 1.6 s fade-in. Separate from the hero video's pause.
 //  - No self-start with reduced motion (a visitor who asked the page to stay still is not surprised with sound
 //    either); the button still plays it on request. Save-Data and 2G/3G do NOT hold it back (Casey, Dec 17).
-//  - THE WELCOME CUE (Dec 17; Casey: "some sort of welcome pop up or something that when you click on starts the
-//    music"; Fable's design): on a first visit where the song could not start by itself, a small card drops from
-//    the Music button about a second after load: the song's name, "Play Music" and "No Sound". Not modal: it
-//    covers no control and traps nobody. "Play Music" goes through `start` below (the one way the song starts).
-//    "No Sound" and Escape are the same as muting: remembered, and no later tap starts it. A tap anywhere else
-//    still starts the song, as before, and the card closes. It folds away once the first screen has scrolled by.
-//    Shown ONCE per visitor (localStorage, and the session as a fallback), never after a mute, never when the
-//    song started by itself or has already played. With reduced motion it IS shown, without movement: it asks, it does not surprise.
+//  - THE GLOW (Dec 17; Casey: "That play music box is too intrusive. What about a pulsing glow on the mute icon to
+//    start the music"; Fable's design; it replaced the welcome card): while the song could play but is not playing
+//    (not started or not carried on, never muted, not finished this visit), the Music button wears a brass ring and
+//    a soft brass halo: the `glow` effect in motion.css, put on with `data-glow`. The first time in a visit the halo
+//    breathes six times (about 17 s) and then rests as a steady glow; on later pages it is steady from the start.
+//    It goes out the moment a start goes ahead, on a mute and when the song ends, and comes back only if a start
+//    failed. Never for someone who has muted. Reduced motion: the steady ring and halo, no pulse. It adds no words,
+//    no element and no request, and it changes neither the button's name nor its pressed state.
 //  - The file is fetched whole and played from memory (a blob), so it does not depend on the host answering
 //    byte-range requests (Workers static assets do not; Safari wants them for streamed media: 04 §1).
 
@@ -33,7 +33,7 @@ const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAA
 const VOLUME = 0.32;
 const OFF = 'rs-music'; // localStorage: 'off' once the visitor has muted
 const AT = 'rs-music-at'; // sessionStorage: seconds played, or 'end'
-const SEEN = 'rs-music-cue'; // localStorage (and sessionStorage): the welcome cue has been shown
+const GLOW = 'rs-music-glow'; // sessionStorage: the button's glow has pulsed once this visit
 
 const get = (s: 'local' | 'session', k: string) => { try { return window[`${s}Storage`].getItem(k); } catch { return null; } };
 const set = (s: 'local' | 'session', k: string, v: string | null) => { try { v === null ? window[`${s}Storage`].removeItem(k) : window[`${s}Storage`].setItem(k, v); } catch { /* private mode: the choice lasts for this page */ } };
@@ -48,57 +48,27 @@ if (button && typeof Audio === 'function') {
   let pressedAt = 0;
   let tapped = false; // a tap came while the load-time attempt was still waiting for an answer
 
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let asked = false; // the load-time attempt is over, so the button may invite
+  let over = false; // muted or played to the end on this page (kept here too: storage can be refused)
+
+  // ---- the glow: the button invites a tap while the song could play but is not playing ----
+  const can = () => !over && get('local', OFF) !== 'off' && get('session', AT) !== 'end';
+  const lit = (on: boolean) => {
+    if (!on || !asked || wanted || !can()) return button.removeAttribute('data-glow');
+    if (button.hasAttribute('data-glow')) return;
+    // It breathes once per visit; after that (a later page, a start that failed) it is the steady glow.
+    button.setAttribute('data-glow', quiet || get('session', GLOW) ? 'rest' : 'pulse');
+    set('session', GLOW, '1');
+  };
+  // Once the six breaths are done it is the steady glow, so nothing can set them off again (the bar re-showing it).
+  button.addEventListener('animationend', (e) => e.animationName === 'glow' && button.hasAttribute('data-glow') && button.setAttribute('data-glow', 'rest'));
+
   const show = (on: boolean) => {
     button.setAttribute('aria-pressed', String(on));
     button.title = on ? 'Mute music' : 'Play music';
-    if (on) closeCue();
+    lit(!on);
   };
-
-  // ---- the welcome cue ----
-  const cue = document.querySelector<HTMLElement>('[data-cue]');
-  let cueTimer = 0;
-  const place = () => {
-    if (!cue) return;
-    // Measured from where the card really lands (left 0, top 0), so it holds whatever box it is positioned in.
-    cue.style.setProperty('--cue-left', '0px');
-    cue.style.setProperty('--cue-top', '0px');
-    const o = cue.getBoundingClientRect();
-    const b = button.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    const left = Math.max(12, Math.min(b.right + 12 - o.width, vw - o.width - 12)); // right edge just past the button, inside the screen
-    cue.style.setProperty('--cue-left', `${Math.round(left - o.left)}px`);
-    cue.style.setProperty('--cue-top', `${Math.round(b.bottom + 12 - o.top)}px`);
-    cue.style.setProperty('--cue-notch', `${Math.round(b.left + b.width / 2 - left - 5)}px`);
-  };
-  const past = () => scrollY > innerHeight * 0.9 && closeCue();
-  // Escape answers the cue only when nothing else is open that Escape belongs to (the menu, More, a dialog).
-  const esc = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.menu-open, dialog[open], details[data-more][open]') && noSound();
-  function closeCue() {
-    clearTimeout(cueTimer);
-    if (!cue || cue.hidden) return;
-    const had = cue.contains(document.activeElement);
-    cue.classList.remove('is-open');
-    cue.hidden = true;
-    if (had) button.focus(); // focus goes to the control that now speaks for the song
-    removeEventListener('resize', place);
-    removeEventListener('scroll', past);
-    document.removeEventListener('keydown', esc);
-  }
-  const openCue = () => {
-    if (!cue || wanted || get('local', SEEN) || get('session', SEEN) || document.documentElement.classList.contains('menu-open')) return;
-    set('local', SEEN, '1');
-    set('session', SEEN, '1');
-    cue.hidden = false;
-    place();
-    requestAnimationFrame(() => requestAnimationFrame(() => cue.classList.add('is-open')));
-    addEventListener('resize', place);
-    addEventListener('scroll', past, { passive: true });
-    document.addEventListener('keydown', esc);
-  };
-  const invite = () => { cueTimer = window.setTimeout(openCue, 900); };
-  function noSound() { disarm(); stop(true); closeCue(); }
-  cue?.querySelector('[data-cue-play]')?.addEventListener('click', () => { disarm(); closeCue(); start(true); });
-  cue?.querySelector('[data-cue-no]')?.addEventListener('click', noSound);
   const fade = () => {
     const t0 = performance.now();
     const step = (t: number) => {
@@ -114,6 +84,7 @@ if (button && typeof Audio === 'function') {
   const start = async (byHand = false, gesture = false) => {
     if (wanted) return;
     wanted = true;
+    lit(false); // a start is going ahead: the invitation has been answered
     try {
       if (!ready) {
         // 1. Ask with silence. If the browser refuses unasked sound this throws and nothing has been fetched.
@@ -131,7 +102,7 @@ if (button && typeof Audio === 'function') {
       } else if (audio.ended) audio.currentTime = 0;
       audio.volume = 0;
       await audio.play();
-      if (byHand) set('local', OFF, null);
+      if (byHand) { set('local', OFF, null); over = false; }
       set('session', AT, String(audio.currentTime));
       show(true);
       fade();
@@ -146,14 +117,14 @@ if (button && typeof Audio === 'function') {
   const stop = (byHand = false) => {
     wanted = false;
     audio.pause();
-    if (byHand) set('local', OFF, 'off');
+    if (byHand) { set('local', OFF, 'off'); over = true; }
     show(false);
   };
 
   // The first click, tap or key press anywhere starts it, where it could not start by itself.
   const first = (e: Event) => {
     if (e.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Escape)$/.test((e as KeyboardEvent).key)) return;
-    if (button.contains(e.target as Node) || cue?.contains(e.target as Node)) return; // the button and the cue speak for themselves
+    if (button.contains(e.target as Node)) return; // the button speaks for itself
     if (wanted) { tapped = true; return; }
     start(false, true);
   };
@@ -171,18 +142,17 @@ if (button && typeof Audio === 'function') {
     disarm();
     wanted ? stop(true) : start(true);
   });
-  audio.addEventListener('ended', () => { set('session', AT, 'end'); wanted = false; show(false); });
+  audio.addEventListener('ended', () => { set('session', AT, 'end'); over = true; wanted = false; show(false); });
   const save = () => ready && !audio.ended && set('session', AT, String(audio.currentTime));
   audio.addEventListener('timeupdate', () => audio.currentTime % 5 < 0.3 && save());
   addEventListener('pagehide', save);
 
   // Dec 17 (Casey: "The music doesnt start when I tap on anything on the screen"): Save-Data and 2G/3G no longer
   // hold the song back. His phone had data saver on, so taps did nothing. Only a mute (or reduced motion) does now.
-  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fresh = get('local', OFF) !== 'off' && get('session', AT) === null; // never muted, and not yet heard this visit
-  const auto = get('local', OFF) !== 'off' && get('session', AT) !== 'end' && !quiet;
-  // After load: try to start; where the browser refuses, wait for the first gesture and (first visit) offer the cue.
-  // Reduced motion: no self-start and no start on a stray tap, but the cue may ask.
-  const go = () => (auto ? (arm(), start().then(() => wanted || (fresh && invite()))) : fresh && invite());
-  if (auto || fresh) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  const auto = can() && !quiet;
+  // After load: try to start; where the browser refuses, wait for the first gesture, and the button glows.
+  // Reduced motion: no self-start and no start on a stray tap; the button glows, still, and plays it on request.
+  const invite = () => { asked = true; wanted || show(false); };
+  const go = () => (auto ? (arm(), start().then(invite)) : invite());
+  if (can()) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }

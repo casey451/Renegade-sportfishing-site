@@ -3,10 +3,11 @@
 // A first visit with sound refused until a gesture (the browsers' default for real visitors): nothing is fetched
 // on load; the first click starts it; the button shows it; the next page carries on from the saved second;
 // Mute stops it, is remembered, and nothing starts or is fetched again; the button plays it again on request.
-// The welcome cue (the card under the Music button): shown on a first visit and only once, placed inside the
-// screen and clear of the headline and Book, closed by a start anywhere; Play Music starts the song; No Sound and
-// Escape mute for good with nothing fetched; never after a mute; shown, still, with reduced motion; folds away
-// when the first screen has scrolled by.
+// The glow (the `glow` effect of motion.css on the Music button; it replaced the welcome card, Dec 17): on while
+// the song could play but is not playing; it breathes six times, slowly, once per visit, then rests; off the moment
+// a start goes ahead, on a mute and at the song's end; never for someone who has muted; still with reduced motion;
+// it moves no layout and changes neither the button's name nor its pressed state. No welcome card is left.
+// A browser whose refused play() never answers (Samsung Internet): the button glows and the first tap still starts it.
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
@@ -42,13 +43,27 @@ await page.addInitScript(() => {
   const A = window.Audio;
   window.Audio = function (...a) { const el = new A(...a); (window.__audios ??= []).push(el); return el; };
 });
-const cueState = (pg) => pg.evaluate(() => {
-  const el = document.querySelector('[data-cue]');
-  const r = el.getBoundingClientRect();
-  const hit = (sel) => { const o = document.querySelector(sel)?.getBoundingClientRect(); return !!o && !el.hidden && r.left < o.right && o.left < r.right && r.top < o.bottom && o.top < r.bottom; };
-  return { open: !el.hidden && getComputedStyle(el).display !== 'none', role: el.getAttribute('role'), label: el.getAttribute('aria-label'), modal: el.getAttribute('aria-modal'), fixed: getComputedStyle(el).position === 'fixed',
-    buttons: [...el.querySelectorAll('button')].map((b) => b.textContent.trim()), inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.top >= 0 && r.bottom <= innerHeight,
-    covers: hit('h1') || hit('.hero .book') || hit('.book--head') || hit('[data-menu-btn]'), seen: localStorage.getItem('rs-music-cue'), off: localStorage.getItem('rs-music'), focus: document.activeElement?.matches('[data-sound]') ? 'music' : document.activeElement?.textContent?.trim().slice(0, 12) };
+const glowState = (pg) => pg.evaluate(() => {
+  const b = document.querySelector('[data-sound]');
+  const h = getComputedStyle(b, '::before');
+  const names = h.animationName.split(',').map((n) => n.trim());
+  const i = names.indexOf('glow');
+  const at = (prop) => h[prop].split(',').map((v) => v.trim())[i];
+  const r = b.getBoundingClientRect();
+  return { glow: b.getAttribute('data-glow'), halo: h.content !== 'none' && h.boxShadow !== 'none', opacity: +h.opacity, names: names.join('+'), pulse: i >= 0, seconds: i >= 0 ? parseFloat(at('animationDuration')) : 0, times: i >= 0 ? at('animationIterationCount') : '0',
+    label: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), box: [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','),
+    wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, card: !!document.querySelector('[data-cue], .cue'), off: localStorage.getItem('rs-music') };
+});
+// Where everything in the header bar sits, with the glow and with it taken off: the two must be the same.
+const shift = (pg) => pg.evaluate(() => {
+  const b = document.querySelector('[data-sound]');
+  const boxes = () => [...document.querySelectorAll('.site-header__bar > *, h1')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(','); }).join('|');
+  const g = b.getAttribute('data-glow');
+  const lit = boxes();
+  b.removeAttribute('data-glow');
+  const plain = boxes();
+  if (g !== null) b.setAttribute('data-glow', g);
+  return lit !== plain;
 });
 const state = () => page.evaluate(() => { const a = (window.__audios ?? [])[0]; const b = document.querySelector('[data-sound]'); return { pressed: b?.getAttribute('aria-pressed'), hidden: b?.hidden, label: b?.getAttribute('aria-label'), playing: !!a && !a.paused && a.src.startsWith('blob:'), t: a?.currentTime ?? 0, vol: a?.volume, off: localStorage.getItem('rs-music') }; });
 
@@ -56,15 +71,16 @@ await page.goto(base + '/', { waitUntil: 'load' });
 await page.waitForTimeout(1500);
 let s = await state();
 check(fetched === 0 && !s.playing && s.pressed === 'false' && !s.hidden && s.label === 'Music', `first visit: nothing fetched, silent, Music button shown, not pressed (${JSON.stringify(s)}, fetched ${fetched})`);
-let c = await cueState(page);
-check(c.open && c.role === 'dialog' && c.label === 'Music' && c.modal === null && c.fixed && c.buttons.join('|') === 'Play Music|No Sound' && c.inside && !c.covers, `first visit: the welcome cue is open, a labelled non-modal dialog, fixed, inside the screen, clear of the headline and Book (${JSON.stringify(c)})`);
+let c = await glowState(page);
+check(c.glow === 'pulse' && c.halo && c.pulse && c.seconds >= 2 && c.times === '6' && c.label === 'Music' && c.pressed === 'false' && !c.wide && !c.card && !(await shift(page)), `first visit: the Music button glows; the halo breathes 6 times at ${c.seconds} s a breath (under 3 a second), then rests; name and pressed state unchanged; nothing in the bar moves; no sideways scroll; no welcome card (${JSON.stringify(c)})`);
 
 await page.locator('h1').click(); // a click anywhere
 await page.waitForFunction(() => document.querySelector('[data-sound]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 }).catch(() => {});
 await page.waitForFunction(() => (window.__audios?.[0]?.currentTime ?? 0) > 2, null, { timeout: 20000 }).catch(() => {});
 s = await state();
 check(fetched === 1 && s.playing && s.pressed === 'true' && s.t > 1 && s.vol <= 0.33, `first click: fetched once, playing, button pressed, volume ${s.vol?.toFixed(2)} at ${s.t.toFixed(1)} s`);
-check(!(await cueState(page)).open, 'the cue closes when the song starts by a click elsewhere');
+c = await glowState(page);
+check(c.glow === null && !c.halo && c.pressed === 'true', `the glow is gone once the song plays (${JSON.stringify(c)})`);
 
 // keyboard: the button is reachable and is a toggle button
 const kb = await page.evaluate(() => { const b = document.querySelector('[data-sound]'); b.focus(); return document.activeElement === b && b.tagName === 'BUTTON'; });
@@ -75,12 +91,13 @@ await page.waitForTimeout(1200);
 s = await state();
 if (!s.playing) { await page.locator('h1').click(); await page.waitForFunction(() => { const a = window.__audios?.[0]; return a && !a.paused && a.src.startsWith('blob:') && a.currentTime > 0; }, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(800); s = await state(); console.log(`     (${engine} waited for a tap on the new page)`); }
 check(s.playing && s.t > 2.2, `next page: carries on from the saved second, not from the top (${s.t.toFixed(1)} s)`);
+check((await glowState(page)).glow === null, 'next page, playing: no glow');
 
 await page.locator('[data-sound]').focus();
 await page.keyboard.press('Enter');
 await page.waitForTimeout(300);
 s = await state();
-check(!s.playing && s.pressed === 'false' && s.off === 'off', 'Mute (keyboard): stops, button not pressed, choice saved');
+check(!s.playing && s.pressed === 'false' && s.off === 'off' && (await glowState(page)).glow === null, 'Mute (keyboard): stops, button not pressed, choice saved, no glow');
 
 const before = fetched;
 await page.goto(base + '/renegade/', { waitUntil: 'load' });
@@ -88,13 +105,13 @@ await page.waitForTimeout(800);
 await page.locator('h1').click();
 await page.waitForTimeout(1200);
 s = await state();
-check(!s.playing && fetched === before && s.pressed === 'false', 'after Mute: another page and a click start nothing and fetch nothing');
+check(!s.playing && fetched === before && s.pressed === 'false' && (await glowState(page)).glow === null, 'after Mute: another page and a click start nothing, fetch nothing and show no glow');
 
 await page.locator('[data-sound]').click();
 await page.waitForFunction(() => document.querySelector('[data-sound]').getAttribute('aria-pressed') === 'true', null, { timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(600);
 s = await state();
-check(s.playing && s.off === null, 'the button plays it again and clears the mute');
+check(s.playing && s.off === null && (await glowState(page)).glow === null, 'the button plays it again and clears the mute; no glow while it plays');
 await context.close();
 
 // Reduced motion: no self-start, even on a click elsewhere; the button still works
@@ -108,14 +125,16 @@ await p2.locator('h1').click();
 await p2.waitForTimeout(1000);
 check(f2 === 0 && (await p2.locator('[data-sound]').getAttribute('aria-pressed')) === 'false', 'reduced motion: no self-start, nothing fetched');
 await p2.waitForTimeout(600);
-c = await cueState(p2);
-const still = await p2.evaluate(() => { const st = getComputedStyle(document.querySelector('[data-cue]')); return st.transitionDuration.split(',').every((d) => parseFloat(d) < 0.001) && st.opacity === '1' && st.transform === 'none'; });
-check(c.open && c.inside && !c.covers && still, `reduced motion: the cue is shown, without movement, and a click elsewhere started nothing (${JSON.stringify(c)})`);
+c = await glowState(p2);
+const stillA = c.opacity;
+await p2.waitForTimeout(900);
+const c2 = await glowState(p2);
+check(c.glow === 'rest' && c.halo && c.names === 'none' && !c.pulse && c.opacity > 0.45 && c2.opacity === stillA && c.label === 'Music' && c.pressed === 'false' && !(await shift(p2)), `reduced motion: the steady ring and halo, no animation at all, and a click elsewhere started nothing (${JSON.stringify(c)})`);
 const box = await p2.evaluate(() => { const b = document.querySelector('[data-sound]').getBoundingClientRect(); const k = document.querySelector('.book--head').getBoundingClientRect(); const n = document.querySelector('.site-nav').getBoundingClientRect(); return { w: b.width, gapBook: k.left - b.right, gapNav: b.left - n.right }; });
 check(box.w >= 40 && box.gapBook >= 8 && box.gapNav >= 0, `desktop header: the button sits between the nav and Book Online (${JSON.stringify(box)})`);
 await calm.close();
 
-// The welcome cue by itself: each answer on a fresh visitor, phone and desktop.
+// The glow by itself, on a fresh visitor, phone and desktop.
 const fresh = async (width, opts = {}) => {
   const ctx = await browser.newContext({ viewport: { width, height: width < 500 ? 844 : 900 }, ...opts });
   const pg = await ctx.newPage();
@@ -124,74 +143,75 @@ const fresh = async (width, opts = {}) => {
   pg.on('pageerror', (e) => check(false, `script error: ${e.message}`));
   await pg.route('**/api/**', (r) => r.fulfill({ status: 503, body: '' }));
   await pg.addInitScript(() => { const A = window.Audio; window.Audio = function (...a) { const el = new A(...a); (window.__audios ??= []).push(el); return el; }; });
-  const open = async (path) => { await pg.goto(base + path, { waitUntil: 'load' }); await pg.waitForTimeout(1600); return cueState(pg); };
-  return { ctx, pg, n, open };
+  const open = async (path) => { await pg.goto(base + path, { waitUntil: 'load' }); await pg.waitForTimeout(1600); return glowState(pg); };
+  const playing = () => pg.waitForFunction(() => { const a = window.__audios?.[0]; return a && !a.paused && a.src.startsWith('blob:') && a.currentTime > 0.3; }, null, { timeout: 20000 }).then(() => true, () => false);
+  return { ctx, pg, n, open, playing };
 };
 for (const width of [390, 1440]) {
-  // Play Music
+  // the button itself starts the song and the glow stops with the press
   let v = await fresh(width);
   c = await v.open('/');
-  check(c.open && c.inside && !c.covers && v.n.fetched === 0, `${width}: cue open on a first visit, inside the screen, covering no headline or button, nothing fetched`);
-  await v.pg.locator('[data-cue-play]').click();
-  await v.pg.waitForFunction(() => { const a = window.__audios?.[0]; return a && !a.paused && a.src.startsWith('blob:') && a.currentTime > 0.3; }, null, { timeout: 20000 }).catch(() => {});
-  c = await cueState(v.pg);
-  check(!c.open && v.n.fetched === 1 && c.off === null && (await v.pg.locator('[data-sound]').getAttribute('aria-pressed')) === 'true', `${width}: Play Music starts the song through the Music button's own start (fetched once, button pressed), cue closed`);
-  c = await v.open('/trips/');
-  check(!c.open && c.seen === '1', `${width}: not shown a second time`);
+  check(c.glow === 'pulse' && c.pulse && !c.wide && v.n.fetched === 0 && !(await shift(v.pg)), `${width}: first visit: glow on and breathing, nothing fetched, nothing moved, no sideways scroll`);
+  await v.pg.locator('[data-sound]').click();
+  const atPress = (await glowState(v.pg)).glow;
+  const ok = await v.playing();
+  c = await glowState(v.pg);
+  check(atPress === null && ok && c.glow === null && c.pressed === 'true' && v.n.fetched === 1 && c.off === null, `${width}: pressing the glowing button puts the glow out at once and starts the song (fetched once, button pressed)`);
+  // mute: no glow now, none on the next page
+  await v.pg.waitForTimeout(450);
+  await v.pg.locator('[data-sound]').click();
+  await v.pg.waitForTimeout(200);
+  c = await glowState(v.pg);
+  const next = await v.open('/trips/');
+  check(c.glow === null && c.pressed === 'false' && c.off === 'off' && next.glow === null, `${width}: after a mute the glow stays off, here and on the next page`);
   await v.ctx.close();
 
-  // No Sound
+  // not answered: the next page shows the steady glow, it does not breathe a second time
   v = await fresh(width);
   await v.open('/');
-  await v.pg.locator('[data-cue-no]').click();
-  await v.pg.waitForTimeout(300);
-  c = await cueState(v.pg);
-  check(!c.open && c.off === 'off' && v.n.fetched === 0, `${width}: No Sound closes it, the mute is saved, nothing fetched`);
-  await v.pg.locator('h1').click();
-  await v.pg.waitForTimeout(900);
-  c = await v.open('/renegade/');
-  await v.pg.locator('h1').click();
-  await v.pg.waitForTimeout(700);
-  check(!c.open && v.n.fetched === 0, `${width}: after No Sound, taps and another page start nothing and show no cue`);
+  c = await v.open('/trips/');
+  check(c.glow === 'rest' && c.halo && !c.pulse && v.n.fetched === 0, `${width}: a second page in the same visit: the steady glow, no second round of pulses (${c.glow}, ${c.names})`);
   await v.ctx.close();
 }
-// Keyboard: the cue follows the Music button in the tab order, traps nobody, and Escape answers No Sound.
-{
-  const v = await fresh(1440);
-  await v.open('/');
-  await v.pg.locator('[data-sound]').focus();
-  await v.pg.keyboard.press('Tab');
-  const a = await cueState(v.pg);
-  await v.pg.keyboard.press('Tab');
-  const b = await cueState(v.pg);
-  await v.pg.keyboard.press('Tab');
-  const out = await v.pg.evaluate(() => !document.querySelector('[data-cue]').contains(document.activeElement));
-  await v.pg.keyboard.press('Shift+Tab');
-  await v.pg.keyboard.press('Escape');
-  await v.pg.waitForTimeout(200);
-  c = await cueState(v.pg);
-  check(a.focus === 'Play Music' && b.focus === 'No Sound' && out && !c.open && c.off === 'off' && c.focus === 'music' && v.n.fetched === 0, `keyboard: Tab from the Music button reaches Play Music, then No Sound, then leaves (no trap); Escape closes it as No Sound and focus returns to the Music button (${a.focus}, ${b.focus}, ${out}, ${JSON.stringify(c)})`);
-  await v.ctx.close();
-}
-// Never after a mute; Save-Data still starts on a tap; folds away once the first screen has scrolled by.
+// Never after a mute or once the song has ended; Save-Data still starts on a tap; the breathing ends in the steady glow.
 {
   let v = await fresh(390);
   await v.pg.addInitScript(() => localStorage.setItem('rs-music', 'off'));
   c = await v.open('/');
-  check(!c.open && c.seen === null, 'a visitor who muted before is never shown the cue');
+  check(c.glow === null && !c.halo, 'a visitor who muted before never sees the glow');
+  await v.ctx.close();
+  v = await fresh(390);
+  await v.pg.addInitScript(() => sessionStorage.setItem('rs-music-at', 'end'));
+  c = await v.open('/');
+  check(c.glow === null && v.n.fetched === 0, 'once the song has played to its end this visit: no glow, nothing fetched');
   await v.ctx.close();
   v = await fresh(390);
   await v.pg.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' }, configurable: true }));
   c = await v.open('/');
   await v.pg.locator('h1').first().click(); await v.pg.waitForTimeout(3000);
-  check(v.n.fetched > 0, 'Save-Data (Casey, Dec 17): a tap still starts the song');
+  check(c.glow === 'pulse' && v.n.fetched > 0 && (await glowState(v.pg)).glow === null, 'Save-Data (Casey, Dec 17): the button glows and a tap still starts the song');
   await v.ctx.close();
+  // the six breaths, run to their end by the clock of the animation itself
   v = await fresh(390);
   await v.open('/');
-  await v.pg.evaluate(() => scrollTo(0, innerHeight * 1.2));
-  await v.pg.waitForTimeout(400);
-  c = await cueState(v.pg);
-  check(!c.open && c.off === null, 'the cue folds away once the first screen has scrolled by (no mute set)');
+  await v.pg.evaluate(() => document.querySelector('[data-sound]').getAnimations({ subtree: true }).forEach((a) => a.finish()));
+  await v.pg.waitForTimeout(300);
+  c = await glowState(v.pg);
+  check(c.glow === 'rest' && c.halo && !c.pulse && c.opacity > 0.45 && c.opacity < 0.7, `after the sixth breath it rests as a steady glow (${c.glow}, opacity ${c.opacity})`);
+  await v.ctx.close();
+}
+// Samsung Internet (Dec 17): a refused play() that never answers. The button glows once the probe has timed out,
+// and the first tap anywhere still starts the song.
+{
+  const v = await fresh(390);
+  await v.pg.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { return navigator.userActivation?.hasBeenActive ? play.call(this) : new Promise(() => {}); };
+  });
+  c = await v.open('/');
+  await v.pg.locator('h1').first().click();
+  const ok = await v.playing();
+  check(c.glow === 'pulse' && ok && (await glowState(v.pg)).glow === null, `a play() that never answers: the button glows after the probe times out and the first tap starts the song (${c.glow}, playing ${ok})`);
   await v.ctx.close();
 }
 await browser.close();
