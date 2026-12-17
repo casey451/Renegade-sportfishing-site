@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { sun, sunrise } from '../src/lib/sun.ts';
 import { CODECS, clipVersion, PICTURES, SCENES, SEA_CLIPS, SEA_CLIP_DIR, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
-import { CLOSERS, SEA, VIEWS, WAKE, closeSet, seaSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
+import { CLOSERS, OURS, PICS, SEA, SHOTS, VIEWS, WAKE, closeSet, picSet, seaSet, shotSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
 import { PRESETS, T, seaOf, showsWx, weatherOf, wxOf } from '../src/data/weather.ts';
 
 let failed = false;
@@ -213,6 +213,9 @@ if (existsSync(videoDir)) {
     ...Object.keys(VIEWS).flatMap((view) => ['dawn', 'day', 'dusk', 'night'].flatMap((time) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => seaSet(view, plate, f, time))))),
     ...['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => wakeSet(plate, f))),
     ...Object.keys(CLOSERS).flatMap((name) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => closeSet(name, plate, f)))),
+    // our pictures of the boat (Dec 17): AI-made like the hero loop they come from
+    ...Object.values(OURS).flatMap((p) => ['avif', 'webp'].map((f) => picSet(p, f))),
+    ...Object.values(SHOTS).flatMap((s) => s.variants.flatMap((v) => ['avif', 'webp'].map((f) => shotSet(s, v, f)))),
   ].flatMap((set) => set.split(', ').map((entry) => entry.split(' ')[0]));
   let n = 0;
   for (const name of names) {
@@ -221,7 +224,9 @@ if (existsSync(videoDir)) {
     if (!readFileSync(pub + name).includes('trainedAlgorithmicMedia')) fail(`${name} has no "generated" label (encode-images.py --ai)`);
   }
   if ([...Object.values(VIEWS), ...Object.values(CLOSERS)].some((v) => v.made !== 'ai') || WAKE.made !== 'ai' || !SEA.p) fail('photos.ts: scenery must be marked made: ai');
-  if (!failed) console.log(`ok   ${n} scenery plates, wake posters and closing pictures on disk, each labelled as generated`);
+  if ([...Object.values(OURS), ...Object.values(SHOTS)].some((p) => p.made !== 'ai' || !p.rendering)) fail('photos.ts: our boat pictures must be made: ai and rendering: true (the page prints "Rendering")');
+  if (Object.values(PICS).some((p) => p.made !== 'supplied')) fail('photos.ts: PICS holds only Jimmy\'s supplied pictures');
+  if (!failed) console.log(`ok   ${n} scenery plates, wake posters, closing pictures and boat pictures on disk, each labelled as generated`);
   const wake = readFileSync(new URL('../src/scripts/wake.ts', import.meta.url), 'utf8').replace(/\/\/.*|\/\*[^]*?\*\//g, '');
   if (/preload\s*=\s*['"]none|createElement\(['"]source/.test(wake)) fail('wake.ts: preload="none" or <source> on the wake loop (breaks Safari)');
 }

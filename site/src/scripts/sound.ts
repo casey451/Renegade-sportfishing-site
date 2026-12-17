@@ -17,6 +17,15 @@
 //  - Modest volume (0.32) after a 1.6 s fade-in. Separate from the hero video's pause.
 //  - No self-start with Save-Data, on 2G/3G, or with reduced motion (a visitor who asked the page to stay still
 //    is not surprised with sound either); the button still plays it on request.
+//  - THE WELCOME CUE (Dec 17; Casey: "some sort of welcome pop up or something that when you click on starts the
+//    music"; Fable's design): on a first visit where the song could not start by itself, a small card drops from
+//    the Music button about a second after load: the song's name, "Play Music" and "No Sound". Not modal: it
+//    covers no control and traps nobody. "Play Music" goes through `start` below (the one way the song starts).
+//    "No Sound" and Escape are the same as muting: remembered, and no later tap starts it. A tap anywhere else
+//    still starts the song, as before, and the card closes. It folds away once the first screen has scrolled by.
+//    Shown ONCE per visitor (localStorage, and the session as a fallback), never after a mute, never when the
+//    song started by itself or has already played, never with Save-Data or on 2G/3G (it would invite a 2.3 MB
+//    download). With reduced motion it IS shown, without movement: it asks, it does not surprise.
 //  - The file is fetched whole and played from memory (a blob), so it does not depend on the host answering
 //    byte-range requests (Workers static assets do not; Safari wants them for streamed media: 04 §1).
 
@@ -25,6 +34,7 @@ const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAA
 const VOLUME = 0.32;
 const OFF = 'rs-music'; // localStorage: 'off' once the visitor has muted
 const AT = 'rs-music-at'; // sessionStorage: seconds played, or 'end'
+const SEEN = 'rs-music-cue'; // localStorage (and sessionStorage): the welcome cue has been shown
 
 const get = (s: 'local' | 'session', k: string) => { try { return window[`${s}Storage`].getItem(k); } catch { return null; } };
 const set = (s: 'local' | 'session', k: string, v: string | null) => { try { v === null ? window[`${s}Storage`].removeItem(k) : window[`${s}Storage`].setItem(k, v); } catch { /* private mode: the choice lasts for this page */ } };
@@ -41,7 +51,54 @@ if (button && typeof Audio === 'function') {
   const show = (on: boolean) => {
     button.setAttribute('aria-pressed', String(on));
     button.title = on ? 'Mute music' : 'Play music';
+    if (on) closeCue();
   };
+
+  // ---- the welcome cue ----
+  const cue = document.querySelector<HTMLElement>('[data-cue]');
+  let cueTimer = 0;
+  const place = () => {
+    if (!cue) return;
+    // Measured from where the card really lands (left 0, top 0), so it holds whatever box it is positioned in.
+    cue.style.setProperty('--cue-left', '0px');
+    cue.style.setProperty('--cue-top', '0px');
+    const o = cue.getBoundingClientRect();
+    const b = button.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const left = Math.max(12, Math.min(b.right + 12 - o.width, vw - o.width - 12)); // right edge just past the button, inside the screen
+    cue.style.setProperty('--cue-left', `${Math.round(left - o.left)}px`);
+    cue.style.setProperty('--cue-top', `${Math.round(b.bottom + 12 - o.top)}px`);
+    cue.style.setProperty('--cue-notch', `${Math.round(b.left + b.width / 2 - left - 5)}px`);
+  };
+  const past = () => scrollY > innerHeight * 0.9 && closeCue();
+  // Escape answers the cue only when nothing else is open that Escape belongs to (the menu, More, a dialog).
+  const esc = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.menu-open, dialog[open], details[data-more][open]') && noSound();
+  function closeCue() {
+    clearTimeout(cueTimer);
+    if (!cue || cue.hidden) return;
+    const had = cue.contains(document.activeElement);
+    cue.classList.remove('is-open');
+    cue.hidden = true;
+    if (had) button.focus(); // focus goes to the control that now speaks for the song
+    removeEventListener('resize', place);
+    removeEventListener('scroll', past);
+    document.removeEventListener('keydown', esc);
+  }
+  const openCue = () => {
+    if (!cue || wanted || get('local', SEEN) || get('session', SEEN) || document.documentElement.classList.contains('menu-open')) return;
+    set('local', SEEN, '1');
+    set('session', SEEN, '1');
+    cue.hidden = false;
+    place();
+    requestAnimationFrame(() => requestAnimationFrame(() => cue.classList.add('is-open')));
+    addEventListener('resize', place);
+    addEventListener('scroll', past, { passive: true });
+    document.addEventListener('keydown', esc);
+  };
+  const invite = () => { cueTimer = window.setTimeout(openCue, 900); };
+  function noSound() { disarm(); stop(true); closeCue(); }
+  cue?.querySelector('[data-cue-play]')?.addEventListener('click', () => { disarm(); closeCue(); start(true); });
+  cue?.querySelector('[data-cue-no]')?.addEventListener('click', noSound);
   const fade = () => {
     const t0 = performance.now();
     const step = (t: number) => {
@@ -92,7 +149,7 @@ if (button && typeof Audio === 'function') {
   // The first click, tap or key press anywhere starts it, where it could not start by itself.
   const first = (e: Event) => {
     if (e.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Escape)$/.test((e as KeyboardEvent).key)) return;
-    if (button.contains(e.target as Node)) return; // the button speaks for itself
+    if (button.contains(e.target as Node) || cue?.contains(e.target as Node)) return; // the button and the cue speak for themselves
     start();
   };
   const EVENTS = ['click', 'touchend', 'keydown'] as const;
@@ -113,10 +170,12 @@ if (button && typeof Audio === 'function') {
   addEventListener('pagehide', save);
 
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const quiet = conn?.saveData || /(^|-)[23]g$/.test(conn?.effectiveType ?? '') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lean = conn?.saveData || /(^|-)[23]g$/.test(conn?.effectiveType ?? '');
+  const quiet = lean || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fresh = get('local', OFF) !== 'off' && get('session', AT) === null; // never muted, and not yet heard this visit
   const auto = get('local', OFF) !== 'off' && get('session', AT) !== 'end' && !quiet;
-  if (auto) {
-    const go = () => start().then(() => wanted || arm());
-    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
-  }
+  // After load: try to start; where the browser refuses, wait for the first gesture and (first visit) offer the cue.
+  // Reduced motion: no self-start and no start on a stray tap, but the cue may ask.
+  const go = () => (auto ? start().then(() => wanted || (arm(), fresh && invite())) : fresh && !lean && invite());
+  if (auto || (fresh && !lean)) document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
 }

@@ -1,5 +1,5 @@
 ---
-// /story/ (Dec 17; v23 02A "Our Story"): scenic band → "A dream turned reality." → the boat rendering beside the
+// /story/ (Dec 17; v23 02A "Our Story"): scenic band → "A dream turned reality." → the boat underway (our picture, photos.ts OURS) beside the
 // mission → the closing line → on to Where It Started and the crew. The family photo and the tribute are NOT
 // here: they live on /where-it-started/ only (v23). Copy: src/data/content.ts STORY (packet/12).
 // Effects by name: arrive (band), rise (heading, picture, paragraphs, closing line), line-draw (page end).
@@ -18,7 +18,7 @@ import { STORY } from '../data/content';
       <div class="wrap">
         <h2 class="slogan story__title" data-rise>{STORY.title}</h2>
         <div class="duo duo--wide story__duo">
-          <div data-rise><Pic pic="boat" sizes="(min-width: 64em) 56vw, (min-width: 48em) 46vw, 100vw" /></div>
+          <div data-rise><Pic pic="underway" sizes="(min-width: 64em) 56vw, (min-width: 48em) 46vw, 100vw" /></div>
           <div class="prose">
             {STORY.parts.map((text) => <p data-rise>{text}</p>)}
           </div>

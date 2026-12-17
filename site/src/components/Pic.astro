@@ -1,5 +1,6 @@
 ---
-// One of Jimmy's real pictures (src/data/photos.ts PICS; Dec 17): ALWAYS the whole picture at its own shape.
+// One of Jimmy's real pictures (src/data/photos.ts PICS; Dec 17), or one of our own pictures of the boat (OURS,
+// AI-made, cut to the shape it is shown at): ALWAYS the whole picture at its own shape.
 // The frame takes the picture's aspect ratio, so nothing is ever cropped at any width: faces, both people, the
 // bow, the stern and the rail stay in. No drift and no settle here on purpose: both would slide or scale the
 // picture inside its frame and cut its edges while they run. The figure may `rise` (the caller's data-rise).
@@ -7,10 +8,10 @@
 // Props: pic (name in PICS), sizes, caption (optional figcaption), eager (above the fold), label (false hides the tag
 // where a caption already says it).
 import '../styles/page.css';
-import { PICS, picSet, picSrc, type PicName } from '../data/photos';
+import { OURS, PICS, picSet, picSrc, type OurName, type Pic, type PicName } from '../data/photos';
 
 interface Props {
-  pic: PicName;
+  pic: PicName | OurName;
   sizes: string;
   caption?: string;
   eager?: boolean;
@@ -18,7 +19,7 @@ interface Props {
   class?: string;
 }
 const { pic, sizes, caption, eager = false, label = true, class: cls } = Astro.props;
-const p = PICS[pic];
+const p: Pic = { ...PICS, ...OURS }[pic];
 ---
 <figure class:list={['pic', cls]} style={`--ar:${p.w}/${p.h}`}>
   <div class="pic__frame">
@@ -26,7 +27,7 @@ const p = PICS[pic];
       <source type="image/avif" srcset={picSet(p, 'avif')} sizes={sizes} />
       <img src={picSrc(p)} srcset={picSet(p, 'webp')} sizes={sizes} alt={p.alt} width={p.w} height={p.h} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
     </picture>
-    {'rendering' in p && p.rendering && label && <span class="pic__tag label">Rendering</span>}
+    {p.rendering && label && <span class="pic__tag label">Rendering</span>}
   </div>
   {caption && <figcaption class="pic__cap">{caption}</figcaption>}
 </figure>

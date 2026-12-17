@@ -57,6 +57,17 @@ const inMore = NAV_MORE.some(({ href }) => current(href));
     <button class="sound round" type="button" data-sound aria-label="Music" aria-pressed="false" hidden data-budget-ignore>
       <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5.5h3.2L9 1.5v13l-4.8-4H1z" /><path class="sound__on" d="M12 5.2a4 4 0 0 1 0 5.6M14.4 2.8a7.4 7.4 0 0 1 0 10.4" /><path class="sound__off" d="M12.5 5.5l5 5M17.5 5.5l-5 5" /></svg>
     </button>
+    <!-- The welcome cue (Dec 17; Casey: "some sort of welcome pop up or something that when you click on starts the
+         music"). A small card that drops from the Music button on a first visit, where the browser would not let
+         the song start by itself. Not modal: nothing is covered or trapped. sound.ts shows and closes it. -->
+    <div class="cue" role="dialog" aria-label="Music" data-cue hidden data-budget-ignore>
+      <p class="cue__title serif" data-cue-title>Closer to the Sun</p>
+      <p class="cue__by label">Slightly Stoopid</p>
+      <div class="cue__acts">
+        <button class="book cue__play" type="button" data-cue-play>Play Music</button>
+        <button class="quiet cue__no" type="button" data-cue-no>No Sound</button>
+      </div>
+    </div>
     <a class="book book--head" {...bookLink()}><span>Book<span class="site-header__wide"> Online</span></span></a>
     <button class="menu-btn label" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" data-budget-ignore>
       <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>

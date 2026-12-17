@@ -8,13 +8,18 @@
 //   THEY ARE AI-MADE SCENERY, NOT PHOTOGRAPHS and not stand-ins for anything real: `made: 'ai'` below, the IPTC
 //   "generated" label inside every file, and empty alt text (they are decoration). Never call them photos, never
 //   caption them with a place name, and never use a generated picture for what a visitor would take as fact:
-//   the boat, her deck, cabins or gear, people, fish, a catch. Those are Jimmy's own pictures only (PICS below, gallery.ts).
+//   her deck, cabins or gear, people, fish, a catch. Those are Jimmy's own pictures only (PICS below, gallery.ts).
+//   THE ONE EXCEPTION is the boat's outside (Casey, Dec 17): the hero's AI boat, as the hero loop and as the three
+//   stills in SHOTS and OURS below, each labelled "Rendering" on the page. No new boat is generated for them.
 //   WAKE: the one moving scenery picture, the wake at first light that closes /trips/ (components/WakeBand.astro).
 //   CLOSERS: the still pictures that close the home page and /info/ the same way (components/CloseBand.astro).
 //
-// PICS (Dec 17): the real pictures from Jimmy's Version 23 handoff: the boat, galley and bunk-room renderings, the
-// people, the 1970s family photo. They replaced the stand-in vessel crops (the old SHOTS list and
-// public/plates/stand-in/, cut from the AI hero picture, are gone). Rules are with the list below.
+// PICS (Dec 17): the real pictures from Jimmy's Version 23 handoff: the galley and bunk-room renderings, the
+// people, the 1970s family photo. Rules are with the list below.
+// SHOTS and OURS (Dec 17, later the same day): the boat's outside on home 02, /renegade/ and /story/ is OUR
+// picture of her, cut from the pictures the hero was made from. Jimmy's exterior rendering was on those pages
+// for an hour; Casey: "Dont use this. Use the images we made. This one looks cheap". It is on no page now
+// (the original stays in ../art/v23/boat.webp, untouched).
 
 const V = 'v1';
 
@@ -89,27 +94,28 @@ export const closeSet = (name: Closer, plate: 'p' | 'l', format: 'avif' | 'webp'
   CLOSE[plate][format].map((w) => `/plates/close-${name}-${plate}-${w}.${V}.${format} ${w}w`).join(', ');
 
 // ---- real pictures (Jimmy's Version 23 handoff, Dec 17 2026) -------------------------------------------
-// The boat, the galley, the bunk room, the people and the 1970s family photo, exactly as Jimmy supplied them
+// The galley, the bunk room, the people and the 1970s family photo, exactly as Jimmy supplied them
 // (originals untouched in ../art/v23/; files public/v23/{name}-{width}.v1.{avif|webp} by scripts/v23/make_v23.py).
 // RULES (v23 guide "Image and identity rules"; Casey, Dec 17):
 //   - Scaled in proportion only. Never cropped: components/Pic.astro always shows the whole picture at its own
 //     shape (faces, both people, the bow, the stern and the rail stay in frame). No grain, no vignette, no AI edits.
-//   - `rendering: true` (the boat, the galley, the bunk room): designs of the planned remodel, not photographs.
+//   - `rendering: true` (the galley, the bunk room): designs of the planned remodel, not photographs.
 //     Pic prints the label "Rendering" on them until post-remodel photos replace them; then set it to false.
 //   - `family-1970s` is used on /where-it-started/ ONLY (scripts/test-scene.mjs checks no other page loads it).
-//   - These replaced the stand-in vessel crops (public/plates/stand-in/, deleted Dec 17): `made` is 'supplied',
-//     never 'ai', and nothing here is a stand-in.
+//   - `made` is 'supplied', never 'ai'. Jimmy's exterior rendering of the boat (art/v23/boat.webp) is NOT in this
+//     list and on no page (Casey, Dec 17); `npm run test:v23` fails if a page asks for it.
 export interface Pic {
   name: string;
   w: number;
   h: number;
   widths: number[];
   alt: string;
-  made: 'supplied';
+  made: 'supplied' | 'ai';
   rendering?: boolean;
+  /** Folder under public/ (default /v23/). */
+  dir?: string;
 }
 export const PICS = {
-  boat: { name: 'boat', w: 1448, h: 1086, widths: [720, 1080, 1448], alt: 'Rendering of the Renegade at the harbor, her name on the bow', made: 'supplied', rendering: true },
   galley: { name: 'galley', w: 1132, h: 1390, widths: [600, 900, 1132], alt: 'Rendering of the planned galley: dark walnut table, booth seating, counter stools and a television', made: 'supplied', rendering: true },
   bunks: { name: 'bunks', w: 1536, h: 1024, widths: [720, 1080, 1536], alt: 'Rendering of the planned bunk room: lit bunks on both sides of a centre aisle', made: 'supplied', rendering: true },
   jimmy: { name: 'jimmy', w: 1206, h: 1509, widths: [480, 800, 1206], alt: 'Jimmy Wilkie with his daughter', made: 'supplied' },
@@ -118,5 +124,41 @@ export const PICS = {
   family: { name: 'family-1970s', w: 1206, h: 1062, widths: [600, 900, 1206], alt: 'My mother in a yellow jacket and Uncle Burnt in a plaid shirt fishing side by side at the rail', made: 'supplied' },
 } satisfies Record<string, Pic>;
 export type PicName = keyof typeof PICS;
-export const picSet = (p: Pic, format: 'avif' | 'webp') => p.widths.map((w) => `/v23/${p.name}-${w}.${V}.${format} ${w}w`).join(', ');
-export const picSrc = (p: Pic) => `/v23/${p.name}-${p.widths[Math.min(1, p.widths.length - 1)]}.${V}.webp`;
+export const picSet = (p: Pic, format: 'avif' | 'webp') => p.widths.map((w) => `${p.dir ?? '/v23/'}${p.name}-${w}.${V}.${format} ${w}w`).join(', ');
+export const picSrc = (p: Pic) => `${p.dir ?? '/v23/'}${p.name}-${p.widths[Math.min(1, p.widths.length - 1)]}.${V}.webp`;
+
+// ---- our pictures of the boat (Dec 17) ------------------------------------------------------------------
+// The boat's outside, wherever a page shows her below the hero. AI-MADE, like the hero loop they come from
+// (`made: 'ai'`, the IPTC "generated" label in every file, checked by scripts/test-scene.mjs) and labelled
+// "Rendering" on the page: never call one a photo. Files public/boat/, made by scripts/boat/make_boat.py from the
+// lettered master (../art/processed/) and the dusk loop's start frame (../art/boat/). They are cut to the shape
+// they are shown at, so Pic shows OURS whole like any other picture. When real photographs of the finished boat
+// arrive, they replace these.
+const BOAT_DIR = '/boat/';
+export const OURS = {
+  /** /renegade/: the whole boat lying to at golden hour, the city far off (the hero's dusk picture). */
+  rest: { name: 'at-rest', dir: BOAT_DIR, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade lying to on calm water at golden hour, the San Diego skyline far off', made: 'ai', rendering: true },
+  /** /story/: the whole boat underway in daylight. */
+  underway: { name: 'underway', dir: BOAT_DIR, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade underway offshore, her name on the bow', made: 'ai', rendering: true },
+} satisfies Record<string, Pic>;
+export type OurName = keyof typeof OURS;
+
+/** A full-bleed picture with a crop per breakpoint (components/Shot.astro). */
+interface Variant { media?: string; name: string; widths: number[]; w: number; h: number; sizes: string }
+export interface Shot { alt: string; made: 'ai'; rendering: boolean; dir: string; variants: Variant[] }
+export const SHOTS = {
+  /** Home 02: the bow quarter underway, her name large. Phone and tablet 3:4 (held full-screen), desktop 21:9. */
+  bow: {
+    alt: 'Rendering of the bow of the Renegade underway, her name on the hull',
+    made: 'ai',
+    rendering: true,
+    dir: BOAT_DIR,
+    variants: [
+      { media: '(min-width: 64em)', name: 'bow-l-', widths: [1280, 1920], w: 1920, h: 823, sizes: 'max(100vw, 206vh)' },
+      { name: 'bow-p-', widths: [810], w: 810, h: 1080, sizes: 'max(100vw, 75vh)' },
+    ],
+  },
+} satisfies Record<string, Shot>;
+export const shotSet = (s: Shot, v: Variant, format: 'avif' | 'webp') =>
+  (format === 'avif' ? v.widths : v.widths.slice(-1)).map((w) => `${s.dir}${v.name}${w}.${V}.${format} ${w}w`).join(', ');
+export const shotSrc = (s: Shot, v: Variant) => `${s.dir}${v.name}${v.widths.at(-1)}.${V}.webp`;

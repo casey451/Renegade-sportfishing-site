@@ -1,10 +1,13 @@
 ---
 // /renegade/ (05 task 9; DESIGN-DECISIONS §2.5, §4.4; Dec 17: Version 23 "The Boat"). Scenic band → the two
-// lines → Jimmy's rendering of the boat, whole → what she is built for → specs beside the bunk-room rendering →
+// lines → the boat, whole, at golden hour (our picture) → what she is built for → specs beside the bunk-room rendering →
 // galley, bunks, deck and amenities as rows beside the galley rendering → amenity words → on to the rest.
 // The page keeps its name, "The Renegade" (02 §9: a one-boat operator names the page after the boat).
-// PICTURES: Jimmy's own renderings of the planned remodel (src/data/photos.ts PICS), each shown whole and
-// labelled "Rendering", with v23's sentence saying photographs follow the remodel. The stand-in crops are gone.
+// PICTURES: the boat's outside is OUR picture (photos.ts OURS `rest`: the hero's dusk picture, AI-made; Casey,
+// Dec 17: "Use the images we made"). The bunk room and the galley are Jimmy's own renderings of the planned
+// remodel (PICS). All three are shown whole and labelled "Rendering". v23's sentence saying photographs follow the
+// remodel sits under the bunk room, the first of the SUPPLIED renderings: it says "supplied", which the boat
+// picture is not.
 // The Starlink sentence is exact, inside "Onboard amenities" (content.ts WIFI).
 // The gallery still waits for six real photographs (src/data/gallery.ts); three renderings are not a gallery.
 import '../styles/page.css';
@@ -29,13 +32,13 @@ const AMENITIES = ['Galley', 'A/C', 'Bedding', 'Pillows', 'Towels', 'Hygiene kit
     </div>
 
     <div class="wrap boat">
-      <div data-rise><Pic pic="boat" sizes="(min-width: 64em) 62vw, 92vw" caption={RENEGADE.renderings} /></div>
+      <div data-rise><Pic pic="rest" sizes="(min-width: 64em) 62vw, 92vw" /></div>
       <p class="prose boat__about" data-rise>{RENEGADE.about}</p>
     </div>
 
     <section class="sec" aria-label="Specifications">
       <div class="wrap specs">
-        <div class="specs__photo" data-rise><Pic pic="bunks" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="specs__photo" data-rise><Pic pic="bunks" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" caption={RENEGADE.renderings} /></div>
         <div class="specs__list"><Stats variant="rows" /></div>
       </div>
     </section>
@@ -95,7 +98,7 @@ const AMENITIES = ['Galley', 'A/C', 'Bedding', 'Pillows', 'Towels', 'Hygiene kit
     .boat { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
     .boat { align-items: end; }
     .boat > :first-child { grid-column: 1 / span 8; }
-    .boat__about { grid-column: 9 / -1; padding-bottom: var(--space-8); }
+    .boat__about { grid-column: 9 / -1; padding-bottom: var(--space-6); }
     .specs { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .specs__photo { grid-column: 1 / span 5; }
     .specs__list { grid-column: 7 / -1; padding-left: 0; }

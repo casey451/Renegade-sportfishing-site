@@ -8,7 +8,9 @@
 //  6. /maxxn/ has 17 tiles, three hat views, no gray reference hat, no price.
 //  7. /innovation/ has no picture in its content; the drone range keeps every condition.
 //  8. The launch special's card total is the amount plus trips.ts CARD_FEE_PERCENT; no phone or email on /contact/.
-//  9. No page uses the stand-in vessel crops or the old drawn logo files.
+//  9. No page uses the old stand-in files or the old drawn logo files.
+// 10. Jimmy's exterior boat rendering is on no page and not in public/ (Casey, Dec 17: "Dont use this. Use the
+//     images we made."); home 02, /renegade/ and /story/ each show our own boat picture, labelled "Rendering".
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -57,7 +59,7 @@ const main = (html) => /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
 // 3
 let files = 0;
 for (const [page, html] of Object.entries(pages)) {
-  for (const [url] of html.matchAll(/\/(?:v23|brand|og)\/[\w.-]+\.(?:avif|webp|png|jpg)/g)) {
+  for (const [url] of html.matchAll(/\/(?:v23|brand|og|boat)\/[\w.-]+\.(?:avif|webp|png|jpg)/g)) {
     files++;
     if (!existsSync(join(root, 'public', url))) fail(`${page} asks for ${url}, which is not in public/`);
   }
@@ -92,6 +94,15 @@ if (PROMO.ends !== '2027-06-01T07:00:00Z') fail('launch special must end with Ma
 if (!PHONE && !EMAIL && /href="(?:tel|mailto):/.test(pages['/contact/'])) fail('/contact/: a phone or email is shown before Jimmy verified one');
 // 9
 for (const [page, html] of Object.entries(pages)) if (/plates\/stand-in|logo-compact|logo-full\.v1|favicon\.svg|share\.v1/.test(html)) fail(`${page}: still uses a stand-in vessel crop or an old logo file`);
+// 10
+for (const [page, html] of Object.entries(pages)) if (/\/v23\/boat-/.test(html)) fail(`${page}: shows Jimmy's exterior boat rendering, which Casey took off the site (Dec 17)`);
+if (readdirSync(join(root, 'public/v23')).some((f) => f.startsWith('boat-'))) fail('public/v23/ still holds the exterior boat rendering (boat-*): delete it, the original stays in art/v23/');
+for (const [page, file] of [['/', '/boat/bow-p-'], ['/renegade/', '/boat/at-rest-'], ['/story/', '/boat/underway-']]) {
+  const at = pages[page].indexOf(file);
+  if (at < 0) { fail(`${page}: our boat picture (${file}*) is missing`); continue; }
+  if (!/>Rendering</.test(pages[page].slice(at, at + 4000))) fail(`${page}: our boat picture must carry the label "Rendering" (it is AI-made, never a photo)`);
+}
+if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/ and /story/, each labelled Rendering; the supplied exterior rendering on no page');
 
 if (!failed) ok(`v23 content: family photo on one page, Starlink sentence exact on 4 pages, 17 MAXXN tiles, text-only Innovation, launch special ${PROMO_PRICE.price} (${PROMO_PRICE.note}), ${Object.keys(pages).length} pages`);
 process.exit(failed ? 1 : 0);

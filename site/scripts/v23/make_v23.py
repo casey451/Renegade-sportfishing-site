@@ -36,8 +36,9 @@ ENC = os.path.join(SITE, 'scripts', 'encode-images.py')
 INK = (7, 17, 28)
 
 # name: (original, widths, AVIF budget in KB for the widest, WebP budget)
+# The exterior boat rendering (boat.webp) is NOT made: it is on no page (Casey, Dec 17: "Dont use this. Use the
+# images we made."). The boat's outside is our own picture, scripts/boat/make_boat.py. The original stays in art/v23/.
 PICTURES = {
-    'boat': ('boat.webp', [720, 1080, 1448], 120, 190),
     'galley': ('galley.webp', [600, 900, 1132], 110, 170),
     'bunks': ('interior.webp', [720, 1080, 1536], 110, 180),
     'jimmy': ('owner.webp', [480, 800, 1206], 110, 170),

@@ -16,7 +16,7 @@ So v23 is now an **approved copy source**, beside `02-design-system.md` §7 and 
 ## Pages
 | v23 page | Our page | Notes |
 |---|---|---|
-| Home | `/` | Hero unchanged. Launch special under it. 02 shows the real boat rendering. New 03 "Join the Renegade family." |
+| Home | `/` | Hero unchanged. Launch special under it. 02 shows our own picture of the bow (Casey, Dec 17, later: the supplied exterior rendering is not used; notes.md). New 03 "Join the Renegade family." |
 | Our Story | `/story/` | |
 | Where It Started | `/where-it-started/` | The only page with the 1970s photo, the tackle-shop account and the tribute |
 | The Renegade Experience | `/experience/` | Eight benefits |
@@ -59,7 +59,7 @@ The Starlink sentence is exactly **"Starlink Wi-Fi is available on board. Fees m
 ## Words added that are not v23's (kept to the minimum)
 - "Proposed schedule", "Proposed", "{n} proposed" on the schedule (v23's CSV says "Proposed only, times TBA").
 - "Prices are per angler. By card, a 3.5% card fee is added; each date shows both." and "$205.97 by card (3.5% card fee)": the card-fee disclosure.
-- "Rendering" on the boat, galley and bunk-room pictures (v23 asks for the label).
+- "Rendering" on the galley and bunk-room pictures (v23 asks for the label), and on our own AI-made pictures of the boat.
 - Picture descriptions (alt text) for five MAXXN products v23 left without one.
 - **Fable's policy defaults** where v23 said "pending" (Casey, Dec 17: "Any questions for Jimmy, ask fable to come up with the best option"): customer cancellations, weather or mechanical cancellations, the fuel-surcharge sentence, and "Departure and return times are announced before each trip". They are defaults for Jimmy to confirm, not his decisions: `../notes.md`, "Fable's defaults to confirm later".
 - Page-end link labels ("Questions", "Meet the Crew").
