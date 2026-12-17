@@ -1,0 +1,89 @@
+---
+// /crew/ (Dec 17; v23 07 "Meet the Owner & Crew"): Jimmy and his daughter first, in his own words (exact:
+// verbatim.json), with the way on to Where It Started; the bird holds the place of the Captain and the Second
+// Captain until Jimmy approves their introductions; then Fred and Jason. Every photo is shown whole (Pic).
+// Effects by name: arrive, rise (each picture and text block), line-draw (between people).
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import Pic from '../components/Pic.astro';
+import Arrow from '../components/Arrow.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { CREW } from '../data/content';
+import { BIRD } from '../data/site';
+import type { PicName } from '../data/photos';
+
+const SIZES = '(min-width: 64em) 34vw, (min-width: 48em) 44vw, 100vw';
+const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
+  { who: CREW.fred, pic: 'fred', flip: true },
+  { who: CREW.jason, pic: 'jason', flip: false },
+];
+---
+<Base band="out" title="Meet the Owner & Crew | Renegade Sportfishing" description="The people behind the Renegade: owner Jimmy Wilkie, chef Fred Redick and Jason, Lead Deckhand & Deck Boss.">
+  <main id="main">
+    <ScenicBand view="out" long eyebrow={CREW.line.replace('.', '')} title={['Owner', '& Crew']} x={0.85} y={60} />
+
+    <section class="sec crew">
+      <div class="wrap">
+        <article class="duo person">
+          <div class="person__pic" data-rise><Pic pic="jimmy" sizes={SIZES} /></div>
+          <div class="duo__text person__text">
+            <p class="kicker label" data-rise>{CREW.jimmy.role}</p>
+            <h2 class="sec__title" data-rise>{CREW.jimmy.name}</h2>
+            <p class="lede" data-rise>{CREW.jimmy.text}</p>
+            <p data-rise><a class="quiet" href="/where-it-started/">Where It Started <Arrow /></a></p>
+          </div>
+        </article>
+
+        <ul class="pending">
+          {CREW.pending.map((role) => (
+            <li class="pending__cell" data-line="both" data-rise>
+              <picture>
+                <source type="image/avif" srcset={BIRD.avif} sizes="10rem" />
+                <img class="pending__bird" src={BIRD.src} srcset={BIRD.webp} sizes="10rem" width={BIRD.w} height={BIRD.h} alt="" loading="lazy" decoding="async" />
+              </picture>
+              <h2 class="h-serif">{role}</h2>
+              <p class="pending__line">{CREW.pendingLine}</p>
+            </li>
+          ))}
+        </ul>
+
+        {people.map(({ who, pic, flip }) => (
+          <article class:list={['duo person', flip && 'duo--flip']}>
+            <div class="person__pic" data-rise><Pic pic={pic} sizes={SIZES} /></div>
+            <div class="duo__text person__text">
+              <p class="kicker label" data-rise>{who.role}</p>
+              <h2 class="sec__title" data-rise>{who.name}</h2>
+              <p class="prose" data-rise>{who.text}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+    <PageEnd links={[['/story/', 'Our Story'], ['/trips/', 'Trips']]} />
+  </main>
+</Base>
+
+<style>
+  .person { align-items: center; }
+  .person + .person, .pending + .person { margin-top: var(--space-9); }
+  .person__pic { width: 100%; max-width: 26rem; }
+  .person .kicker { margin: 0; }
+  .pending { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: var(--space-9); }
+  .pending__cell { display: grid; justify-items: start; gap: var(--space-4); padding-block: var(--space-7); }
+  .pending__cell + .pending__cell::before { content: none; } /* one line between the two, not two */
+  .pending__bird { display: block; width: 10rem; height: auto; opacity: 0.9; }
+  .pending__line { color: var(--cream-2); }
+  @media (min-width: 48em) {
+    .pending { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .pending__cell + .pending__cell::before { content: ''; }
+    .person__pic { max-width: none; }
+  }
+  @media (min-width: 64em) {
+    .person > .person__pic { grid-column: 2 / span 4; }
+    .person.duo--flip > .person__pic { grid-column: 8 / span 4; }
+    .person.duo--flip > .person__text { grid-column: 1 / span 6; }
+  }
+</style>

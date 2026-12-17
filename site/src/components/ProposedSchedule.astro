@@ -1,0 +1,148 @@
+---
+// The proposed 2027 open-party dates (Jimmy's Version 23; src/data/schedule.ts: 96 departures), in OUR calendar's
+// own list rows (TripCalendar's `.cal__row`), shown only while the booking feed is off. Every screen of it says
+// what it is: PROPOSED dates, times to be announced, nothing on sale. No row has a Book link, because no seat
+// can be bought yet; once Checkfront is live the real TripCalendar takes this component's place (trips.astro).
+// Months: buttons for All and each month (v23: "skip directly to later trips"). With no script the buttons stay
+// hidden and every month is simply listed. With script the list opens on the first month that still has dates.
+// It keeps itself current with no rebuild: a date that has passed is left out by the build and hidden on every
+// visit after it (the small script below); the May group carries the special's `data-ends`.
+// Prices: v23's per-angler figures; the line under each is the card total (site.ts PROMO.cardFee, notes.md Dec 17).
+// A11y: month buttons are real buttons with aria-pressed in a labelled group; each month is a section with its
+// own heading; a polite live line says how many dates are showing. Keyboard: plain Tab order.
+// Effects by name: row (each date steps in), rise (the note and the month heads), press (buttons).
+import '../styles/ui.css';
+import '../styles/motion.css';
+import { MONTHS, PROPOSED, ROTATION, type Proposed } from '../data/schedule';
+import { OPEN_PARTY } from '../data/content';
+import { PROMO, PROMO_PRICE } from '../data/site';
+import { CARD_FEE_PERCENT, usd } from '../data/trips';
+
+const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10); // Pacific, near enough for a build
+const promoLive = Date.now() < Date.parse(PROMO.ends);
+const upcoming = PROPOSED.filter((p) => p.departs >= today && (!p.special || promoLive));
+const groups = MONTHS.map((m) => ({ ...m, id: `dates-${m.name.toLowerCase()}`, rows: upcoming.filter((p) => +p.departs.slice(5, 7) === m.n) })).filter((g) => g.rows.length);
+
+const at = (d: string) => new Date(d + 'T12:00:00Z');
+const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(at(d));
+const card = (n: number) => usd(Math.round(n * (100 + CARD_FEE_PERCENT)) / 100);
+const cost = (p: Proposed) =>
+  PROMO.cardFee === 'card-only' ? { price: card(p.price), note: '' } : PROMO.cardFee === 'included' ? { price: usd(p.price), note: '' } : { price: usd(p.price), note: `${card(p.price)} by card` };
+const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' : `Returns ${fmt(p.returns, { weekday: 'short', month: 'short', day: 'numeric' })}`);
+---
+{groups.length > 0 && (
+  <section class="ps" aria-labelledby="ps-title" data-proposed>
+    <div class="ps__head" data-rise>
+      <p class="ps__tag label">Proposed schedule</p>
+      <h2 class="ps__title serif" id="ps-title">May–October 2027</h2>
+      <p class="ps__note">{OPEN_PARTY.fee} {OPEN_PARTY.times}</p>
+      <ul class="ps__rot label">
+        {ROTATION.map((r) => <li><span>{r.when}</span> {r.label} · {r.place} · {cost({ price: r.price } as Proposed).price}</li>)}
+      </ul>
+      {PROMO_PRICE.note && PROMO.cardFee === 'on-top' && <p class="ps__fee">Prices are per angler. By card, a 3.5% card fee is added; each date shows both.</p>}
+    </div>
+
+    <div class="ps__months" role="group" aria-label="Show a month" data-ps-months hidden>
+      <button class="ps__m label" type="button" data-m="" aria-pressed="false">All</button>
+      {groups.map((g) => <button class="ps__m label" type="button" data-m={g.n} aria-pressed="false">{g.name}</button>)}
+    </div>
+    <p class="sr-only" aria-live="polite" data-ps-live></p>
+
+    {groups.map((g) => (
+      <section class="ps__group" id={g.id} data-g={g.n} aria-labelledby={`${g.id}-h`} data-ends={g.n === 5 ? PROMO.ends : undefined}>
+        <h3 class="ps__month serif" id={`${g.id}-h`} data-rise>{g.name} <span class="ps__count label">{g.rows.length} proposed</span></h3>
+        <ul class="cal__list">
+          {g.rows.map((p, i) => (
+            <li class="cal__row ps__row" data-row={i === g.rows.length - 1 ? 'last' : ''} data-d={p.departs}>
+              <div class="cal__when">
+                <span class="cal__wk label">{fmt(p.departs, { weekday: 'short' })}</span>
+                <span class="cal__num serif">{fmt(p.departs, { day: 'numeric' })}</span>
+                <span class="ps__mon label">{fmt(p.departs, { month: 'short' })}</span>
+              </div>
+              <div class="cal__what">
+                <span class="cal__name serif">{p.label}</span>
+                <span class="ps__place label">{p.place}</span>
+                <span class="cal__spots label ps__meta"><span>{returns(p)}</span><span>Limited load {p.max}</span></span>
+              </div>
+              <div class="ps__go">
+                <span class="cal__price" data-sample>{cost(p).price}</span>
+                {cost(p).note && <span class="ps__card">{cost(p).note}</span>}
+                <span class="ps__state label">Proposed</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </section>
+)}
+
+{groups.length > 0 && (
+  <script>
+    // Month buttons and past dates. Without this the whole list is simply there.
+    for (const root of document.querySelectorAll<HTMLElement>('[data-proposed]')) {
+      const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date()); // YYYY-MM-DD in San Diego
+      for (const row of root.querySelectorAll<HTMLElement>('[data-d]')) if (row.dataset.d! < now) row.hidden = true;
+      const groups = [...root.querySelectorAll<HTMLElement>('[data-g]')].filter((g) => !g.hidden && g.querySelector('[data-d]:not([hidden])'));
+      for (const g of root.querySelectorAll<HTMLElement>('[data-g]')) if (!groups.includes(g)) g.hidden = true;
+      const bar = root.querySelector<HTMLElement>('[data-ps-months]')!;
+      const live = root.querySelector<HTMLElement>('[data-ps-live]')!;
+      const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+      for (const b of buttons) if (b.dataset.m && !groups.some((g) => g.dataset.g === b.dataset.m)) b.hidden = true;
+      const show = (m: string, say = true) => {
+        let n = 0;
+        for (const g of groups) {
+          g.hidden = !!m && g.dataset.g !== m;
+          if (!g.hidden) n += g.querySelectorAll('[data-d]:not([hidden])').length;
+        }
+        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.m === m));
+        if (say) live.textContent = `${n} proposed dates showing`;
+      };
+      if (groups.length > 1) {
+        bar.hidden = false;
+        for (const b of buttons) b.addEventListener('click', () => show(b.dataset.m!));
+        show(groups[0].dataset.g!, false);
+      }
+    }
+  </script>
+)}
+
+<style>
+  .ps { display: grid; gap: var(--space-6); padding-top: var(--space-8); }
+  .ps [hidden] { display: none; }
+  .ps__head { display: grid; gap: var(--space-4); }
+  .ps__tag { justify-self: start; padding: 0.5rem 0.75rem 0.4375rem; border: 1px solid rgb(198 161 91 / 0.7); border-radius: var(--radius); color: var(--brass-light); line-height: 1; }
+  .ps__title { font-size: var(--fs-stat); line-height: var(--lh-display); white-space: nowrap; }
+  .ps__note, .ps__fee { max-width: 40em; color: var(--cream-2); font-size: var(--fs-body); line-height: var(--lh-body); }
+  .ps__fee { color: var(--cream); }
+  .ps__rot { display: grid; gap: var(--space-2); color: var(--cream); line-height: 1.5; }
+  .ps__rot span { color: var(--accent-soft); margin-right: 0.5em; }
+
+  /* Month buttons: a row of pills that scrolls sideways on a narrow phone, never the page. */
+  .ps__months { display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter); overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--header-h); z-index: 2; background: rgb(12 29 46 / 0.94); padding-block: var(--space-3); }
+  .ps__months::-webkit-scrollbar { display: none; }
+  .ps__m { flex: none; min-height: var(--tap); padding: 0 1.125rem; border: 1px solid var(--line); border-radius: 2.75rem; color: var(--cream); letter-spacing: 0.14em; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  .ps__m[aria-pressed='true'] { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+  .ps__m:active { opacity: 0.85; }
+  @media (prefers-reduced-motion: no-preference) { .ps__m:active { transform: scale(0.97); } }
+  @media (forced-colors: active) { .ps__m[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+
+  .ps__group { display: grid; gap: var(--space-4); scroll-margin-top: calc(var(--header-h) + 5rem); }
+  .ps__group + .ps__group { margin-top: var(--space-7); }
+  .ps__month { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); font-size: var(--fs-stat); line-height: 1; }
+  .ps__count { color: var(--cream-2); }
+  .ps__row { min-height: 0; padding-block: var(--space-5); align-items: start; }
+  .ps__mon, .ps__place { color: var(--accent-soft); }
+  .ps__place { line-height: 1.4; }
+  .ps__meta { display: grid; gap: 0.25rem; line-height: 1.4; }
+  .ps__go { display: grid; justify-items: end; gap: var(--space-1); text-align: end; }
+  .ps__card { color: var(--cream-2); font-size: var(--fs-small); line-height: 1.3; white-space: nowrap; }
+  .ps__state { margin-top: var(--space-2); color: var(--cream-2); }
+  @media (min-width: 48em) {
+    .ps__meta { display: flex; gap: 0; }
+    .ps__meta span + span::before { content: '·'; margin-inline: 0.6em; }
+    .ps__row { align-items: center; padding-block: var(--space-4); min-height: 6.5rem; }
+    .ps__rot { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .ps__months { position: static; margin: 0; padding: 0; background: none; overflow: visible; flex-wrap: wrap; }
+  }
+</style>

@@ -5,7 +5,7 @@
 // or with no script by its own :target. Copy is 02 §7, word for word: the menu is a closed overlay, so its
 // words are not counted on the page (data-budget-ignore), the same way a closed <details> body is not.
 // Call appears only once the site has a phone number (07 Q7); until then Directions takes the whole row.
-import { ADDRESS, DIRECTIONS_HREF, NAV, PHONE } from '../data/site';
+import { ADDRESS, DIRECTIONS_HREF, NAV, NAV_MORE, PHONE } from '../data/site';
 import { bookLink } from '../scripts/booking';
 
 interface Props {
@@ -26,15 +26,21 @@ const { current } = Astro.props;
           </li>
         ))}
       </ol>
+      <!-- The rest of the site (Dec 17): a second, smaller list, two across. -->
+      <ul class="menu__more" style={`--i:${NAV.length}`}>
+        {NAV_MORE.map(({ href, label }) => (
+          <li><a class="menu__sub label" href={href} aria-current={current(href) ? 'page' : undefined}>{label}</a></li>
+        ))}
+      </ul>
     </nav>
-    <div class="menu__actions" style={`--i:${NAV.length}`}>
+    <div class="menu__actions" style={`--i:${NAV.length + 1}`}>
       <a class="book book--xl" {...bookLink()}>Book a Trip</a>
       <div class="menu__pair">
         {PHONE && <a class="outline label" href={`tel:${PHONE.tel}`}>Call</a>}
         <a class="outline label" href={DIRECTIONS_HREF}>Directions</a>
       </div>
     </div>
-    <div class="menu__foot" style={`--i:${NAV.length + 1}`}>
+    <div class="menu__foot" style={`--i:${NAV.length + 2}`}>
       <p class="menu__addr label">{ADDRESS.join(' · ')}</p>
       <p class="menu__slogan">Founded on Old Testament Values</p>
     </div>

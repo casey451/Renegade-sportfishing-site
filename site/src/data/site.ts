@@ -30,28 +30,76 @@ export const BOOKING = {
 export const SHOW_SAMPLE_PRICES = true;
 
 /**
- * The May special's $199 (Fable, Gate B, Dec 15; DESIGN-DECISIONS F9). Off for the public launch: Book goes to
- * H&M Landing, which adds a 3.5% processing fee to every order, so $199 is not the price paid (California's all-in
- * pricing rule, CLAUDE.md "any price shown must include mandatory fees"), and no May date is on sale there yet.
- * The chip, the May card and the May row keep their place and close up without the figure and its fee note.
- * Turn on when the booking feed supplies the all-in price, or Jimmy confirms the fee is in the $199.
+ * The May special's $199. Off at Gate B (Dec 15, F9); ON since Dec 17: Jimmy's Version 23 handoff makes the $199
+ * launch special approved content and Casey asked for it near the top of home and above the schedule.
+ * How the 3.5% card fee is shown with it is `PROMO.cardFee` below (notes.md, "Dec 17, Version 23", Prices).
  */
-export const SHOW_PROMO_PRICE = false;
+export const SHOW_PROMO_PRICE = true;
 
-/** Promo chip (02 §7). Hidden by itself once `ends` passes: end of May 31, 2027 in San Diego. */
+/**
+ * The May 2027 launch special (v23 guide, Home 3 and Open Party): the hero chip, the launch band on home and above
+ * the schedule, the May card and the May row. Every one of them carries `data-ends` and is also left out of any
+ * build made after `ends`, so the special retires by itself at the end of May 31, 2027 in San Diego and is never
+ * rolled forward (v23: "Never roll the promotion forward automatically"). Wording is v23's, word for word.
+ *
+ * `cardFee` says how the 3.5% card fee (trips.ts CARD_FEE_PERCENT) stands to the $199. California's all-in price
+ * rule: the listed price must be the full price a buyer has to pay; a card fee counts only when it cannot be
+ * avoided by paying another way (Attorney General's SB 478 guidance, oag.ca.gov/hiddenfees; not legal advice).
+ *   'on-top'    $199 is the price without a card; the card total ($205.97) is printed beside it. Right only if
+ *               a seat can really be bought with no card fee (cash at the landing). THE DEFAULT UNTIL JIMMY SAYS.
+ *   'card-only' a card is the only way to pay: the price shown becomes the card total, $205.97, everywhere.
+ *   'included'  Jimmy absorbs the fee: $199 is what a card is charged. Shows "Card fee included".
+ */
 export const PROMO = {
   parts: ['May', 'Overnight'],
   /** The trip the May card and chip are for (a `TripLength` in trips.ts); the card's "Limited load" comes from it. */
   trip: 'overnight' as const,
-  price: '$199',
+  /** USD per angler, before any card fee. */
+  amount: 199,
+  cardFee: 'on-top' as 'on-top' | 'card-only' | 'included',
+  kicker: 'May 2027 · Official launch',
+  title: ['The Renegade', 'Launch Special'],
+  lines: ['Overnight fishing · May 1–31', 'Daily departures · Only 20 anglers per trip'],
+  unit: 'Per angler',
+  cta: 'Book May Special',
   ends: '2027-06-01T07:00:00Z',
 };
+const promoCard = Math.round(PROMO.amount * 103.5) / 100; // trips.ts CARD_FEE_PERCENT; kept in step by scripts/test-scene.mjs
+const money = (n: number) => '$' + n.toLocaleString('en-US', Number.isInteger(n) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** What the special's price reads as, by `PROMO.cardFee`: the headline figure and the one line under it. */
+export const PROMO_PRICE =
+  PROMO.cardFee === 'card-only'
+    ? { price: money(promoCard), note: `${money(PROMO.amount)} + 3.5% card fee` }
+    : PROMO.cardFee === 'included'
+      ? { price: money(PROMO.amount), note: 'Card fee included' }
+      : { price: money(PROMO.amount), note: `${money(promoCard)} by card (3.5% card fee)` };
 
 /** Header and menu (08 §1, DESIGN-DECISIONS §5). Menu links open pages; the order is the menu's order. */
 export const NAV = [
   { href: '/trips/', label: 'Trips' },
   { href: '/renegade/', label: 'The Renegade' },
+  { href: '/experience/', label: 'Experience' },
+  { href: '/crew/', label: 'Crew' },
   { href: '/info/', label: 'Trip Info' },
+] as const;
+/**
+ * The rest of the site (Dec 17, Version 23 pages). Desktop: under More (08 §1: five items, then More). Phone and
+ * tablet menu: a second, smaller list under the numbered five. Footer: grouped as v23 asks (Explore, Plan a Trip).
+ */
+export const NAV_MORE = [
+  { href: '/story/', label: 'Our Story' },
+  { href: '/where-it-started/', label: 'Where It Started' },
+  { href: '/galley/', label: 'Galley' },
+  { href: '/innovation/', label: 'Innovation' },
+  { href: '/reports/', label: 'Fish Counts' },
+  { href: '/maxxn/', label: 'MAXXN' },
+  { href: '/faq/', label: 'FAQ' },
+  { href: '/policies/', label: 'Policies' },
+  { href: '/contact/', label: 'Contact' },
+] as const;
+export const FOOTER_NAV = [
+  { label: 'Explore', links: [['/story/', 'Our Story'], ['/where-it-started/', 'Where It Started'], ['/experience/', 'Experience'], ['/innovation/', 'Innovation'], ['/galley/', 'Galley'], ['/crew/', 'Crew'], ['/maxxn/', 'MAXXN']] },
+  { label: 'Plan a Trip', links: [['/trips/#open', 'Open Party'], ['/trips/#charter', 'Private Charter'], ['/info/', 'Trip Info'], ['/faq/', 'FAQ'], ['/policies/', 'Policies'], ['/reports/', 'Fish Counts'], ['/contact/', 'Contact']] },
 ] as const;
 
 /**
@@ -77,18 +125,29 @@ export const LEGAL_UPDATED = 'December 15, 2026';
 
 /** The landing, as the copy writes it (02 §7), and a maps link that opens Apple or Google Maps on phones. */
 export const ADDRESS = ['H&M Landing', '2803 Emerson St'] as const;
+/** v23 Contact & Directions: at least this long before departure, everywhere arrival is mentioned. */
+export const ARRIVE_MINUTES = 30;
 export const DIRECTIONS_HREF = 'https://www.google.com/maps/search/?api=1&query=H%26M+Landing%2C+2803+Emerson+St%2C+San+Diego%2C+CA+92106';
 
-/** Header logo. A stand-in lifted from Jimmy's logo card (scripts/stand-in/make_logo.py) until the vector logo arrives (07 Q20). */
-export const LOGO = { avif: '/brand/logo-compact.v1.avif', webp: '/brand/logo-compact.v1.webp', w: 228, h: 108 };
-/** Footer logo, with the COAST TO COAST line (02 §7). Also a stand-in from the same card, at the card's own size (no upscaling). */
-export const LOGO_FULL = { avif: '/brand/logo-full.v1.avif', webp: '/brand/logo-full.v1.webp', w: 644, h: 336 };
+/**
+ * Logos (Dec 17): Jimmy's official artwork from the Version 23 handoff, scaled in proportion, the black field it
+ * was supplied on keyed to transparency and nothing else (scripts/v23/make_v23.py; originals in ../art/v23/).
+ * LOGO: the compact lockup (renegade-lockup.webp), header. LOGO_FULL: the full mark with COAST TO COAST and the
+ * faith line (renegade-official.webp), footer and share card. `set` is a srcset; w and h are the larger file's.
+ */
+const logoSet = (name: string, widths: number[], ext: string) => widths.map((w) => `/brand/${name}-${w}.v2.${ext} ${w}w`).join(', ');
+export const LOGO = { avif: logoSet('logo', [200, 400], 'avif'), webp: logoSet('logo', [200, 400], 'webp'), src: '/brand/logo-400.v2.webp', w: 400, h: 208 };
+export const LOGO_FULL = { avif: logoSet('logo-full', [440, 880], 'avif'), webp: logoSet('logo-full', [440, 880], 'webp'), src: '/brand/logo-full-880.v2.webp', w: 880, h: 395 };
+/** MAXXN's official mark (maxxn-official.webp), on /maxxn/ only: each brand's line stays with its own artwork (v23). */
+export const LOGO_MAXXN = { avif: logoSet('maxxn', [480, 960], 'avif'), webp: logoSet('maxxn', [480, 960], 'webp'), src: '/brand/maxxn-960.v2.webp', w: 960, h: 534 };
+/** The bird (bird.png, supplied with its own transparency): pending crew and Fish Counts. */
+export const BIRD = { avif: logoSet('bird', [160, 320, 459], 'avif'), webp: logoSet('bird', [160, 320, 459], 'webp'), src: '/brand/bird-320.v2.webp', w: 459, h: 132 };
 
 /**
- * Share card (04 §6): the 1200 × 630 image for Open Graph and Twitter, on every page. Made from the hero's day still
- * until a real share photo exists (scripts/stand-in/make_share.py; a stand-in, so it is not the final card).
+ * Share card (04 §6): the 1200 × 630 image for Open Graph and Twitter, on every page. Dec 17: the full official
+ * logo on the site's ink (scripts/v23/make_v23.py --only share), in place of the card cut from the AI hero still.
  */
-export const SHARE = { src: '/og/share.v1.jpg', w: 1200, h: 630, alt: 'Renegade Sportfishing' };
+export const SHARE = { src: '/og/share.v2.jpg', w: 1200, h: 630, alt: 'Renegade Sportfishing, Coast to Coast. Founded on Old Testament Values' };
 
 /** The landing's postal address in parts, for JSON-LD (04 §6). Same place as ADDRESS and DIRECTIONS_HREF. */
 export const LANDING = { street: '2803 Emerson St', locality: 'San Diego', region: 'CA', postalCode: '92106', country: 'US' };

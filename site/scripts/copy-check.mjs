@@ -5,6 +5,17 @@
 // Rules are regular expressions over the decoded text. Two kinds are looser than the words themselves:
 //   - "experience" is flagged only where it reads as a verb (to / you / we experience, experience the …).
 //   - Instead-of names ("The Boat", "The Ship") are matched case-sensitively, so "the boat" in a sentence passes.
+// VERBATIM (Dec 17, Version 23): Jimmy's own first-person words and the tribute to Uncle Burnt stay exactly as he
+// wrote them. They are listed per page in src/data/verbatim.json. For each such page this check (1) FAILS if any
+// of those strings is not in the built page word for word, and (2) leaves them out of the banned-word rules, so a
+// rule can never force an edit to them. Nothing else is exempt.
+const VERBATIM = Object.fromEntries(
+  Object.entries(JSON.parse(readFileSync(new URL('../src/data/verbatim.json', import.meta.url), 'utf8')))
+    .filter(([k]) => k.startsWith('/'))
+    .map(([page, v]) => [page, Object.values(v).flat()]),
+);
+const squash = (t) => t.replace(/\s+/g, ' ');
+
 // Known hits that are waiting on a copy decision are listed in KNOWN below, with a count per page. A new hit, or
 // one more than the count, fails the check. Remove an entry once its copy is fixed; the check says when one is stale.
 //
@@ -108,7 +119,14 @@ for (const file of htmlFiles(dist)) {
   const page = rel === 'index.html' ? '/' : rel.endsWith('/index.html') ? '/' + rel.slice(0, -'index.html'.length) : '/' + rel;
   pagesSeen.add(page);
   // Unique strings only: the same sentence in the meta description and og:description counts once.
-  const text = [...new Set(copyStrings(readFileSync(file, 'utf8')))].join('\n');
+  let text = [...new Set(copyStrings(readFileSync(file, 'utf8')))].join('\n');
+  if (VERBATIM[page]) {
+    text = squash(text);
+    for (const exact of VERBATIM[page]) {
+      if (!text.includes(exact)) hits.push({ page, file: rel, id: 'verbatim-missing', src: 'src/data/verbatim.json', match: exact.slice(0, 40) + '…', snippet: 'Jimmy\'s exact words are missing or altered on this page' });
+      text = text.split(exact).join(' ');
+    }
+  }
   for (const rule of RULES) {
     for (const m of text.matchAll(rule.re)) {
       const at = m.index ?? 0;

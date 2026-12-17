@@ -366,7 +366,7 @@
   @starting-style {
     .menu.is-open { opacity: 0; }
   }
-  .menu.is-open :is(.menu__item, .menu__actions, .menu__foot) {
+  .menu.is-open :is(.menu__item, .menu__more, .menu__actions, .menu__foot) {
     animation: menu-rise 500ms var(--ease) calc(60ms + var(--i, 0) * 40ms) backwards;
   }
   .menu.is-open .menu__list::before,

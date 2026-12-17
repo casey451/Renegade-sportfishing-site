@@ -67,6 +67,19 @@ if (header) {
   }
 }
 
+// More (desktop nav): a native <details>; here it only learns to close (Escape, a click outside, focus leaving).
+const more = document.querySelector<HTMLDetailsElement>('[data-more]');
+if (more) {
+  const shut = (refocus = false) => {
+    if (!more.open) return;
+    more.open = false;
+    if (refocus) more.querySelector('summary')!.focus();
+  };
+  document.addEventListener('click', (e) => more.contains(e.target as Node) || shut());
+  more.addEventListener('keydown', (e) => e.key === 'Escape' && shut(true));
+  more.addEventListener('focusout', (e) => e.relatedTarget && !more.contains(e.relatedTarget as Node) && shut());
+}
+
 // iOS Safari only shows :active (`press`) if the document has a touch listener (08 §3).
 document.addEventListener('touchstart', () => {}, { passive: true });
 

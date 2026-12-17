@@ -9,7 +9,7 @@
   Cache-Control: public, max-age=0, must-revalidate
   # The INLINE hash token in script-src is replaced at build time with the hashes of the inline scripts (integrations/csp-hash.mjs).
   # Draft CSP per 04 §9. Task 5 (booking facade) must test the Lightframe under it and may widen it.
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-INLINE' https://fareharbor.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://media.renegadesportfishingsd.com https://fareharbor.com; media-src 'self' https://media.renegadesportfishingsd.com; font-src 'self'; connect-src 'self' https://fareharbor.com https://cloudflareinsights.com; frame-src https://fareharbor.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-INLINE' https://fareharbor.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://media.renegadesportfishingsd.com https://fareharbor.com; media-src 'self' blob: data: https://media.renegadesportfishingsd.com; font-src 'self'; connect-src 'self' https://fareharbor.com https://cloudflareinsights.com; frame-src https://fareharbor.com; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'
 
 # Every rule that matches a path adds its headers, and a header set twice is joined with a comma
 # ("max-age=0, must-revalidate, …, max-age=31536000, immutable": checked with wrangler dev, Dec 14). So each
@@ -28,6 +28,16 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /brand/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# The song (src/scripts/sound.ts) carries a version in its name.
+/audio/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Jimmy's pictures (Version 23, Dec 17) carry a version in their names (src/data/photos.ts PICS, content.ts).
+/v23/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 

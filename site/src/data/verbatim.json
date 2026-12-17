@@ -1,0 +1,21 @@
+{
+  "_note": "Words that stay EXACTLY as Jimmy wrote them (Version 23 handoff, Dec 17 2026): his first-person account and the tribute to Uncle Burnt on /where-it-started/, and his own line on /crew/. scripts/copy-check.mjs leaves these strings out of the banned-word check and FAILS if any of them is missing from its page, so nobody can edit them by accident.",
+  "/where-it-started/": {
+    "caption": "My mother and my Uncle Burnt fishing our local waters off Southern California in the 1970s.",
+    "account": [
+      "In the 1970s, my mother and Uncle Burnt co-owned a tackle shop where they built custom fishing rods. They fished the same Southern California waters we call home today.",
+      "I grew up fishing alongside Uncle Burnt. Somewhere along the way, I started dreaming of the day I’d have a sportfishing boat of my own.",
+      "We’re a family of sea dwellers. Renegade is how I get to carry that tradition forward."
+    ],
+    "tributeTitle": "In loving memory of Uncle Burnt",
+    "tribute": [
+      "Uncle Burnt, I wish you could stand at the rail of Renegade with me. My hope is that every kid who comes aboard with someone they love gets to feel what I felt fishing beside you.",
+      "Thank you for those days on the water. I’ll carry them with me every time we leave the dock."
+    ],
+    "farewell": "Fair winds and following seas, Uncle Burnt.",
+    "signature": "With love, Jimmy"
+  },
+  "/crew/": {
+    "jimmy": "I started Renegade to bring back the kind of fishing I grew up with in Southern California, where the crew knows your name and there’s always room at the rail."
+  }
+}

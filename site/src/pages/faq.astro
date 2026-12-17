@@ -1,0 +1,54 @@
+---
+// /faq/ (Dec 17; v23 13): the 17 questions from v23's `faqs`, in its four groups, as the same hairline rows as
+// Trip Info (InfoRows: native <details>, closed at load). The Wi-Fi answer is the exact Starlink sentence.
+// Phones and tablets: group labels stick under the header, as on /info/. Ends on Policies and Contact (v23).
+// Effects by name: arrive, row + open (InfoRows), rise (group labels), line-draw (page end).
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import InfoRows from '../components/InfoRows.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { FAQ_GROUPS } from '../data/content';
+
+let n = 0;
+const groups = FAQ_GROUPS.map((g) => ({ ...g, rows: g.rows.map(([label, text]) => ({ id: `q${++n}`, label, parts: [{ text }] })) }));
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_GROUPS.flatMap((g) => g.rows).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
+---
+<Base band="kelp" title="Frequently Asked Questions | Renegade Sportfishing" description="What to bring, licenses, meals, bunks, parking, fees and cancellations for trips on the Renegade, San Diego." jsonld={faqLd}>
+  <main id="main" class="faq-page">
+    <ScenicBand view="kelp" eyebrow="Frequently asked" title="Questions" long x={0.6} y={76} />
+    <div class="wrap faq">
+      {groups.map((g) => (
+        <section class="faq__group" id={g.id} aria-labelledby={`g-${g.id}`}>
+          <h2 class="faq__label label" id={`g-${g.id}`}><span data-rise>{g.label}</span></h2>
+          <InfoRows variant="page" rows={g.rows} />
+        </section>
+      ))}
+    </div>
+    <PageEnd links={[['/policies/', 'Booking Policies'], ['/contact/', 'Contact & Directions'], ['/info/', 'Trip Info']]} />
+  </main>
+</Base>
+
+<style>
+  .faq { padding-block: var(--space-5) var(--section-pad); }
+  .faq__group { scroll-margin-top: var(--header-h); }
+  .faq__group + .faq__group { margin-top: var(--space-8); }
+  .faq__label { position: sticky; top: var(--header-h); z-index: 2; display: flex; align-items: center; min-height: 2.5rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); background: rgb(7 17 28 / 0.92); color: var(--accent-soft); }
+  @media (max-width: 63.99em) {
+    :global(html:has(.faq-page)) { scroll-padding-top: calc(var(--header-h) + 2.5rem); }
+    .faq :global(.info details) { scroll-margin-top: calc(var(--header-h) + 2.5rem + var(--space-2)); }
+  }
+  @media (min-width: 64em) {
+    .faq { padding-top: var(--space-8); }
+    .faq__group { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
+    .faq__group + .faq__group { margin-top: var(--space-9); }
+    .faq__label { grid-column: 1 / span 3; position: sticky; top: calc(var(--header-h) + var(--space-7)); min-height: var(--row-h); margin: 0; padding: 0; background: none; }
+    .faq__group > :global(.info) { grid-column: 5 / span 8; }
+  }
+</style>

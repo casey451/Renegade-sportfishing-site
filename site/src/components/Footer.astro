@@ -1,15 +1,15 @@
 ---
-// Site footer, every page (05 task 7; DESIGN-DECISIONS §2.3 Footer, §5 Footer, O16). Lives in Base.astro.
-// Copy is 02 §7 plus O16: logo · Built on Good Times · H&M Landing · 2803 Emerson St · Directions ·
-// Book Online · Instagram · Privacy · Accessibility · © {year} Renegade Sportfishing (25 words allowed, about 18 used).
-// Instagram appears once INSTAGRAM is set in site.ts (the handle is not confirmed). The year is the build year
-// in the HTML and the visitor's current year once motion.ts runs (04 §10), so Jan 1 needs no rebuild.
-// The logo is a stand-in lifted from Jimmy's logo card, with its COAST TO COAST line, at the card's own 644 px
-// (site.ts LOGO_FULL; task 9): shown 220 / 320 px wide it is never upscaled. The vector logo replaces it (07 Q20).
-// Effects by name: rise (logo, then slogan), line-draw (the hairline above the meta).
+// Site footer, every page (05 task 7; DESIGN-DECISIONS §2.3 Footer, §5 Footer, O16; Dec 17: Version 23).
+// The FULL official logo (Jimmy's artwork: RENEGADE SPORTFISHING, the bird, COAST TO COAST and the faith line,
+// "Founded on Old Testament Values", all inside the artwork), then two groups of links as v23 asks (Explore, Plan a
+// Trip), then the meta line. Dec 17: the text line "Built on Good Times" left the footer. It is MAXXN's line and
+// v23 keeps each phrase with its own artwork; it now lives on /maxxn/ inside MAXXN's own logo.
+// Instagram appears once INSTAGRAM is set in site.ts. The year is the build year in the HTML and the visitor's
+// current year once motion.ts runs (04 §10).
+// Effects by name: rise (logo, the groups), line-draw (the hairline above the meta).
 import '../styles/ui.css';
 import '../styles/motion.css';
-import { ADDRESS, DIRECTIONS_HREF, INSTAGRAM, LOGO_FULL as LOGO } from '../data/site';
+import { ADDRESS, DIRECTIONS_HREF, FOOTER_NAV, INSTAGRAM, LOGO_FULL as LOGO } from '../data/site';
 import { bookLink } from '../scripts/booking';
 
 const year = new Date().getFullYear();
@@ -18,11 +18,20 @@ const year = new Date().getFullYear();
   <div class="footer__inner">
     <a class="footer__logo" href="/" data-budget-ignore data-rise>
       <picture>
-        <source type="image/avif" srcset={LOGO.avif} />
-        <img src={LOGO.webp} width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing" loading="lazy" decoding="async" />
+        <source type="image/avif" srcset={LOGO.avif} sizes="(min-width: 64em) 26rem, 18rem" />
+        <img src={LOGO.src} srcset={LOGO.webp} sizes="(min-width: 64em) 26rem, 18rem" width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing, Coast to Coast. Founded on Old Testament Values" loading="lazy" decoding="async" />
       </picture>
     </a>
-    <p class="footer__slogan" data-rise>Built on Good Times</p>
+    <nav class="footer__nav" aria-label="Site">
+      {FOOTER_NAV.map((group) => (
+        <div class="footer__group" data-rise>
+          <p class="footer__head label">{group.label}</p>
+          <ul>
+            {group.links.map(([href, label]) => <li><a class="label" href={href}>{label}</a></li>)}
+          </ul>
+        </div>
+      ))}
+    </nav>
     <div class="footer__meta label" data-line>
       <p class="footer__addr"><span>{ADDRESS.join(' · ')}</span><span class="footer__sep" aria-hidden="true">·</span><a href={DIRECTIONS_HREF}>Directions</a></p>
       <nav aria-label="Footer">
@@ -41,9 +50,11 @@ const year = new Date().getFullYear();
 <style>
   .footer { background: var(--ink); padding: 4.5rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom)); }
   .footer__inner { display: grid; justify-items: center; gap: var(--space-5); max-width: var(--max-width); margin-inline: auto; text-align: center; }
-  .footer__logo { display: block; width: 13.75rem; } /* 220 */
+  .footer__logo { display: block; width: 18rem; max-width: 100%; } /* 288: the full mark, never upscaled (files 440 and 880) */
   .footer__logo img { width: 100%; height: auto; }
-  .footer__slogan { font-family: var(--font-serif); font-style: italic; font-size: 2.25rem; line-height: 1.1; color: var(--accent-soft); }
+  .footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); width: 100%; max-width: 30rem; margin-top: var(--space-5); text-align: start; }
+  .footer__head { margin: 0 0 var(--space-2); color: var(--accent-soft); }
+  .footer__group a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--cream-2); text-decoration: none; }
   .footer__meta { --rule: var(--line); display: grid; justify-items: center; gap: var(--space-1); width: 100%; margin-top: var(--space-5); padding-top: var(--space-5); color: var(--cream-2); }
   .footer__meta p { margin: 0; }
   .footer__meta a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; text-decoration: none; }
@@ -56,12 +67,12 @@ const year = new Date().getFullYear();
   .footer__links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.5rem; }
   .footer__copy { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); flex-wrap: wrap; justify-content: center; text-align: center; }
   @media (hover: hover) {
-    .footer__meta a:hover { color: var(--cream); text-decoration: underline 1px var(--cream); text-underline-offset: 0.5rem; }
+    .footer :is(.footer__meta, .footer__group) a:hover { color: var(--cream); text-decoration: underline 1px var(--cream); text-underline-offset: 0.5rem; }
   }
   @media (min-width: 64em) {
     .footer { padding: 6rem var(--gutter) 3rem; }
-    .footer__logo { width: 20rem; } /* 320 */
-    .footer__slogan { font-size: 2.75rem; }
+    .footer__logo { width: 26rem; } /* 416 */
+    .footer__nav { max-width: 36rem; margin-top: var(--space-6); }
   }
   @media (min-width: 64em) { /* address left, links right, the © line centred under them (one row of all three runs out of room at 1440) */
     .footer__meta { grid-template-columns: 1fr auto; column-gap: var(--space-5); row-gap: var(--space-3); align-items: center; justify-items: start; }

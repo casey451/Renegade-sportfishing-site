@@ -1,6 +1,10 @@
 ---
-// Home (05 task 9; DESIGN-DECISIONS §2.3, §4.2): hero → 01 Trips → 02 The Renegade → 03 Trip Info → footer.
-// Copy is 02 §7 and 09, word for word. Section numbers are decoration: hidden from readers and from the word count.
+// Home (05 task 9; DESIGN-DECISIONS §2.3, §4.2; Dec 17: Version 23): hero → the May launch special → 01 Trips →
+// 02 The Renegade → 03 the family (story, and the ways on to the rest of the site) → 04 Trip Info → footer.
+// Copy is 02 §7, 09 and packet/12 (v23), word for word. Section numbers are decoration: hidden from readers and
+// from the word count.
+// Dec 17: the hero stays as it was (the AI loop and live weather: Casey). Everything under it that showed the
+// boat now shows Jimmy's own rendering, whole and labelled; the stand-in crops are gone.
 // Effects by name (motion.css): rise, row + span, hold / settle / drift, count, open; depth and tide-line run
 // under everything from Base and the header.
 import '../styles/page.css';
@@ -10,9 +14,23 @@ import TripCards from '../components/TripCards.astro';
 import Stats from '../components/Stats.astro';
 import CloseBand from '../components/CloseBand.astro';
 import InfoRows from '../components/InfoRows.astro';
-import Shot from '../components/Shot.astro';
+import Pic from '../components/Pic.astro';
+import LaunchBand from '../components/LaunchBand.astro';
+import { FAMILY } from '../data/content';
 import Arrow from '../components/Arrow.astro';
 import { DIRECTIONS_HREF, EMAIL, INSTAGRAM, LANDING, PHONE, SHARE } from '../data/site';
+import { PICS, type PicName } from '../data/photos';
+
+// The ways on from home (v23 home 5): two pictures, then two plain rows. Lines are v23's. The boat's own card is
+// section 02 just above (its picture, "See inside"), so it is not repeated here.
+const EXPLORE: { href: string; pic: PicName; name: string; line: string }[] = [
+  { href: '/galley/', pic: 'galley', name: 'The Galley', line: 'Top-shelf meals and a comfortable galley.' },
+  { href: '/experience/', pic: 'bunks', name: 'The Renegade Experience', line: 'More room, better service and a higher standard of comfort.' },
+];
+const MORE = [
+  { href: '/innovation/', name: 'Innovation on the Water', line: 'A planned onboard drone scouting system combines fishing knowledge with modern technology.' },
+  { href: '/maxxn/', name: 'MAXXN, our sister brand', line: 'Fishing, surf and coastal lifestyle apparel. Built on Good Times.' },
+];
 
 // JSON-LD (04 §6): facts from src/data/site.ts only. No review or rating markup (self-written reviews are ignored).
 // No offers or priceRange: prices must include the card fee (03), and the fee is not yet settled. No geo: no
@@ -43,39 +61,77 @@ const localBusiness = {
   <main id="main">
     <Hero />
 
+    <LaunchBand />
+
     <section class="sec" data-budget="trips" aria-labelledby="h-trips">
-      <div class="wrap rail rail--card">
+      <div class="wrap rail">
         <div class="rail__head">
           <span class="idx label" aria-hidden="true" data-budget-ignore data-rise>01</span>
           <h2 class="sec__title" id="h-trips" data-rise>Trips</h2>
         </div>
-        <div class="rail__aside"><TripCards show="card" /></div>
+        <p class="rail__aside" data-rise><a class="quiet" href="/trips/#open">Full Schedule <Arrow /></a></p>
         <div class="rail__list"><TripCards show="rates" /></div>
         <p class="rail__foot" data-rise><a class="quiet" href="/trips/#charter">Charter details <Arrow /></a></p>
       </div>
     </section>
 
-    <section class="vessel" data-budget="renegade" aria-labelledby="h-renegade">
-      <div class="vessel__photo frame" data-hold><Shot shot="bow" drift="wide" /></div>
-      <div class="vessel__text">
-        <div class="wrap vessel__head">
+    <section class="sec vessel" data-budget="renegade" aria-labelledby="h-renegade">
+      <div class="wrap vessel__grid">
+        <div class="vessel__head">
           <span class="idx label" aria-hidden="true" data-budget-ignore data-rise>02</span>
           <h2 class="sec__title" id="h-renegade" data-rise>The Renegade</h2>
+          <p class="slogan vessel__slogan" data-rise>Founded on Old Testament Values</p>
         </div>
-        <div class="vessel__lower">
-          <div class="wrap">
-            <p class="slogan vessel__slogan" data-rise>Founded on Old Testament Values</p>
-            <Stats />
-            <a class="quiet vessel__more" href="/renegade/" data-rise>See inside <Arrow /></a>
-          </div>
+        <div class="vessel__pic" data-rise><Pic pic="boat" sizes="(min-width: 64em) 52vw, 100vw" /></div>
+        <div class="vessel__stats">
+          <Stats />
+          <a class="quiet vessel__more" href="/renegade/" data-rise>See inside <Arrow /></a>
         </div>
+      </div>
+    </section>
+
+    <section class="sec family" data-budget="family" aria-labelledby="h-family">
+      <div class="wrap">
+        <div class="family__head">
+          <span class="idx label" aria-hidden="true" data-budget-ignore data-rise>03</span>
+          <h2 class="sec__title" id="h-family" data-rise>{FAMILY.title}</h2>
+        </div>
+        <div class="family__text">
+          <p class="lede" data-rise>{FAMILY.statement}</p>
+          <p class="prose prose--dim" data-rise>{FAMILY.line}</p>
+          <ul class="links" data-rise>
+            <li><a class="quiet" href="/story/">Our Story <Arrow /></a></li>
+            <li><a class="quiet" href="/where-it-started/">Where It Started <Arrow /></a></li>
+          </ul>
+        </div>
+        <ul class="explore">
+          {EXPLORE.map((e) => (
+            <li class="explore__cell" style={`--ar:${(PICS[e.pic].w / PICS[e.pic].h).toFixed(3)}`} data-rise>
+              <a class="explore__link" href={e.href} data-press>
+                <Pic pic={e.pic} sizes="(min-width: 48em) 46vw, 100vw" />
+                <span class="explore__name serif">{e.name}</span>
+                <span class="explore__line">{e.line}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <ul class="deflist family__more">
+          {MORE.map((e, i) => (
+            <li data-row={i === MORE.length - 1 ? 'last' : ''}>
+              <a class="def family__row" href={e.href} data-press="row">
+                <span class="def__name">{e.name}</span>
+                <span class="def__text">{e.line}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 
     <section class="sec" data-budget="info" aria-labelledby="h-info">
       <div class="wrap rail">
         <div class="rail__head">
-          <span class="idx label" aria-hidden="true" data-budget-ignore data-rise>03</span>
+          <span class="idx label" aria-hidden="true" data-budget-ignore data-rise>04</span>
           <h2 class="sec__title" id="h-info" data-rise>Trip Info</h2>
         </div>
         <div class="rail__list"><InfoRows /></div>
@@ -88,61 +144,43 @@ const localBusiness = {
 </Base>
 
 <style>
-  /* 02 The Renegade. Phone and tablet: the photo holds for 70% of a screen while the title, then the slogan and
-     the stats, pass over it (`hold`); the stats ride on their own ink so the numbers always sit on solid colour.
-     Desktop: one band, the photo settling and drifting inside it. */
-  .vessel { position: relative; --hold-top: 0px; }
-  .vessel__photo { height: 100vh; height: 100lvh; }
-  .vessel__photo::after { /* under the header and the title */
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.58) 24%, rgb(7 17 28 / 0) 52%); /* "02" at 4.5:1 over the bright hull (05 task 15) */
-    pointer-events: none;
-  }
-  .vessel__head .idx { color: var(--accent-on-photo); } /* over the photo (05 task 15) */
-  .vessel__photo :global(.shot__img) { object-position: 46% 50%; }
-  .vessel__photo :global(.standin) { top: calc(var(--header-h) + 0.75rem); bottom: auto; }
-  .vessel__text {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 170vh;
-    min-height: 170lvh;
-    margin-top: -100vh;
-    margin-top: -100lvh;
-    padding-top: calc(var(--header-h) + var(--space-7));
-  }
-  .vessel__lower {
-    position: relative;
-    margin-top: auto;
-    padding-top: var(--space-9);
-    background: linear-gradient(rgb(7 17 28 / 0), rgb(7 17 28 / 0.82) 8rem, rgb(7 17 28 / 0.95) 14rem, var(--ink) 22rem);
-  }
-  .vessel__slogan { max-width: 9.5em; padding-bottom: var(--space-7); }
-  .vessel__more { position: absolute; right: var(--gutter); bottom: 1.0625rem; } /* the sixth cell of the stat grid */
+  /* 02 The Renegade (Dec 17). Jimmy's rendering of the boat, whole: bow, stern and rail in frame at every width,
+     so the picture is laid on the page as a print instead of held full-screen under the text (that needed a
+     crop). Phone: title and slogan, the picture, the stats. Desktop: text and stats in the left five columns,
+     the picture in the right seven. */
+  .vessel { background: linear-gradient(rgb(7 17 28 / 0), rgb(7 17 28 / 0.55) 22%, rgb(7 17 28 / 0.55) 78%, rgb(7 17 28 / 0)); }
+  .vessel__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .vessel__slogan { margin-top: var(--space-5); max-width: 9.5em; color: var(--accent-soft); }
+  .vessel__stats { position: relative; }
+  .vessel__more { position: absolute; right: 0; bottom: 1.0625rem; } /* the sixth cell of the stat grid */
   .home-info__all { margin-top: var(--space-6); }
+
+  /* 03 the family: the statement set as a pull quote, then three pictures that lead on, then two plain rows. */
+  .family__text { display: grid; gap: var(--space-5); margin-top: var(--space-7); }
+  .explore { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); margin-top: var(--space-8); }
+  .explore__link { display: grid; gap: var(--space-2); color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .explore__name { margin-top: var(--space-3); font-size: var(--fs-trip); line-height: 1.1; }
+  .explore__line { color: var(--cream-2); }
+  .family__more { margin-top: var(--space-8); }
+  .family__row { color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  @media (hover: hover) {
+    .explore__link:hover .explore__name, .family__row:hover .def__name { text-decoration: underline 1px var(--brass); text-underline-offset: 0.35rem; }
+  }
 
   @media (min-width: 48em) {
     .vessel__slogan { max-width: none; }
-    .vessel__more { position: static; margin-bottom: var(--space-6); } /* five stats across: the link closes the block */
+    .vessel__more { position: static; margin-top: var(--space-5); } /* five stats across: the link closes the block */
+    .explore { display: flex; gap: var(--space-5); align-items: start; } /* each as wide as its shape asks: the two pictures stand the same height */
+    .explore__cell { flex: var(--ar) 1 0; min-width: 0; }
   }
   @media (min-width: 64em) {
-    .vessel { height: min(88svh, 51.25rem); min-height: 38rem; overflow: hidden; }
-    .vessel .vessel__photo { position: absolute; inset: 0; height: auto; }
-    .vessel__photo::after {
-      background:
-        linear-gradient(rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.48) 18%, rgb(7 17 28 / 0) 45%), /* "02" and the title over the sky (05 task 15) */
-        /* See inside sits on the hull, top right: a soft shade behind it keeps it at 4.5:1 (was 1.8:1; 05 task 15) */
-        radial-gradient(24rem 11rem at calc(100% - var(--gutter) - 3rem) calc(var(--space-9) + var(--space-5) + 0.75rem), rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.5) 45%, rgb(7 17 28 / 0) 100%),
-        radial-gradient(70% 90% at 0% 100%, rgb(7 17 28 / 0.5), rgb(7 17 28 / 0) 100%);
-    }
-    .vessel__photo :global(.shot__img) { object-position: 65% 45%; }
-    .vessel__photo :global(.standin) { top: 46%; right: var(--gutter); }
-    .vessel__text { height: 100%; min-height: 0; margin-top: 0; padding-top: var(--space-9); }
-    .vessel__lower { position: static; padding-top: var(--space-8); background: linear-gradient(rgb(7 17 28 / 0), rgb(7 17 28 / 0.6) 7rem, rgb(7 17 28 / 0.9)); }
-    .vessel__slogan { padding-bottom: var(--space-6); }
-    .vessel__more { position: absolute; top: calc(var(--space-9) + var(--space-5)); right: var(--gutter); bottom: auto; margin: 0; }
+    .vessel__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: center; row-gap: var(--space-8); }
+    .vessel__head { grid-column: 1 / span 5; }
+    .vessel__pic { grid-column: 6 / -1; }
+    .vessel__stats { grid-column: 1 / -1; }
+    .family__head { max-width: 46rem; }
+    .family__text { margin-left: calc((100% + var(--col-gap)) / 12 * 5); margin-top: var(--space-6); }
+    .explore { margin-top: var(--space-9); gap: var(--space-6); max-width: 62rem; margin-left: auto; }
     .home-info__all { margin-top: var(--space-7); }
   }
 </style>

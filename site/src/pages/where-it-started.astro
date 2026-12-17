@@ -1,0 +1,51 @@
+---
+// /where-it-started/ (Dec 17; v23 02B): the ONLY page with the 1970s family photo, Jimmy's first-person account
+// and the tribute to Uncle Burnt. Every word in STARTED is Jimmy's, exact (src/data/verbatim.json; the copy check
+// fails if one is missing or altered). The photo is shown whole, in its own colour and borders, and on phones it
+// and its caption come before the text (v23). The tribute sits under a fine divider and a quiet brass heading,
+// set as a letter in the serif with an italic farewell (v23 names Georgia; the site's serif is Instrument Serif).
+// Effects by name: arrive (band), rise (photo, each paragraph), line-draw (the divider).
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import Pic from '../components/Pic.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { STARTED } from '../data/content';
+---
+<Base band="kelp" title="Where It Started | Renegade Sportfishing" description="Generations of sea dwellers: the family, the 1970s tackle shop and the uncle behind Renegade Sportfishing.">
+  <main id="main">
+    <ScenicBand view="kelp" eyebrow="Renegade Sportfishing" title={['Where It', 'Started']} x={0.4} y={70} />
+    <section class="sec">
+      <div class="wrap duo started">
+        <div data-rise><Pic pic="family" caption={STARTED.caption} sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="duo__text">
+          <h2 class="h-serif started__title" data-rise>{STARTED.title}</h2>
+          <p class="lede" data-rise>{STARTED.account[0]}</p>
+          <div class="prose">
+            {STARTED.account.slice(1).map((text) => <p data-rise>{text}</p>)}
+          </div>
+          <section class="tribute" aria-labelledby="burnt-title" data-line>
+            <h3 class="tribute__title label" id="burnt-title" data-rise>{STARTED.tributeTitle}</h3>
+            {STARTED.tribute.map((text) => <p class="tribute__text" data-rise>{text}</p>)}
+            <p class="tribute__farewell" data-rise>{STARTED.farewell}</p>
+            <p class="tribute__sign" data-rise>{STARTED.signature}</p>
+          </section>
+        </div>
+      </div>
+    </section>
+    <PageEnd links={[['/story/', 'Our Story'], ['/crew/', 'Meet the Crew']]} />
+  </main>
+</Base>
+
+<style>
+  .started__title { color: var(--accent-soft); }
+  .tribute { display: grid; gap: var(--space-5); margin-top: var(--space-7); padding-top: var(--space-7); max-width: 34em; }
+  .tribute__title { color: var(--accent-soft); }
+  .tribute__text { font-family: var(--font-serif); font-size: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem); line-height: 1.4; }
+  .tribute__farewell { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-trip); line-height: 1.2; color: var(--cream); }
+  .tribute__sign { font-family: var(--font-serif); font-size: clamp(1.375rem, 1.3rem + 0.3vw, 1.5rem); color: var(--cream-2); }
+  @media (min-width: 64em) {
+    .started > :first-child { position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+  }
+</style>

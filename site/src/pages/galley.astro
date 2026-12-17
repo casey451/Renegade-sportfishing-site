@@ -1,0 +1,44 @@
+---
+// /galley/ (Dec 17; v23 06 "Galley & Dining"; the page is "The Galley": the glossary's word, 02 §9). Scenic band →
+// the galley rendering beside what the galley serves → four rows → the menu notice (menu and prices pending).
+// Effects by name: arrive, rise (picture, text, notice), row (the four rows), hold (the picture, tablet up).
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import Pic from '../components/Pic.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { GALLEY } from '../data/content';
+---
+<Base band="kelp" title="The Galley | Renegade Sportfishing" description="Breakfast, lunch, dinner, snacks and premium beverages from the Renegade's galley. Meal plans on select trips.">
+  <main id="main">
+    <ScenicBand view="kelp" eyebrow={GALLEY.line.replace('.', '')} title={['The', 'Galley']} x={0.75} y={72} />
+    <section class="sec">
+      <div class="wrap duo galley">
+        <div class="galley__pic" data-rise><Pic pic="galley" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="duo__text">
+          <h2 class="h-serif" data-rise>{GALLEY.title}</h2>
+          <p class="lede" data-rise>{GALLEY.text}</p>
+          <ul class="deflist galley__list">
+            {GALLEY.rows.map(([name, text], i) => (
+              <li class="def" data-row={i === GALLEY.rows.length - 1 ? 'last' : ''}>
+                <span class="def__name">{name}</span>
+                <span class="def__text">{text}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="notice" data-rise><strong>{GALLEY.noticeTitle}</strong>{GALLEY.notice}</p>
+        </div>
+      </div>
+    </section>
+    <PageEnd links={[['/experience/', 'The Experience'], ['/faq/', 'Questions']]} />
+  </main>
+</Base>
+
+<style>
+  .galley__list { margin-top: var(--space-4); }
+  .galley__list .def { grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 48em) {
+    .galley__pic { position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+  }
+</style>

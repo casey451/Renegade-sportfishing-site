@@ -26,6 +26,7 @@
 | `09-trip-info-copy.md` | Final Trip Info copy for home and /info/, what waits on Jimmy, and sources |
 | `08-interaction-and-navigation.md` | Header and phone menu, scroll interactions per section, hard performance rules, test plan |
 | `10-video-plan.md` | How the hero videos get made: checks before paying, test round, launch set, encoding, by API or by hand |
+| `12-v23-content.md` | **Dec 17:** Jimmy's Version 23 handoff as an approved copy source: where each page went, every wording change and why, the words that are never changed; originals in `v23/` and `../art/v23/` |
 | `11-domain-email-launch.md` | GoDaddy to Cloudflare step by step, business email, analytics, launch checklist, handoff |
 
 ## Decisions this packet changes or adds (vs. notes.md)

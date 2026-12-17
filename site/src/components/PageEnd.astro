@@ -1,0 +1,20 @@
+---
+// How a long-form page ends (Dec 17): one hairline, then two or three quiet links on to the next pages.
+// Effects by name: line-draw, rise.
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Arrow from './Arrow.astro';
+interface Props { links: [string, string][] }
+const { links } = Astro.props;
+---
+<nav class="wrap page-end" aria-label="More pages" data-line>
+  <ul class="links" data-rise>
+    {links.map(([href, label]) => <li><a class="quiet" href={href}>{label} <Arrow /></a></li>)}
+  </ul>
+</nav>
+
+<style>
+  .page-end { position: relative; margin-bottom: var(--section-pad); padding-top: var(--space-6); }
+  .page-end::before { left: var(--gutter); right: var(--gutter); }
+</style>

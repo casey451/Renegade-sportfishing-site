@@ -51,8 +51,9 @@ const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {canonical && <link rel="canonical" href={canonical} />}
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- Icons (Dec 17): Jimmy's own bird, scaled, on the site's ink (scripts/v23/make_v23.py). The drawn SVG bird is gone. -->
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0C1D2E" />

@@ -1,0 +1,41 @@
+---
+// /story/ (Dec 17; v23 02A "Our Story"): scenic band → "A dream turned reality." → the boat rendering beside the
+// mission → the closing line → on to Where It Started and the crew. The family photo and the tribute are NOT
+// here: they live on /where-it-started/ only (v23). Copy: src/data/content.ts STORY (packet/12).
+// Effects by name: arrive (band), rise (heading, picture, paragraphs, closing line), line-draw (page end).
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import Pic from '../components/Pic.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { STORY } from '../data/content';
+---
+<Base band="blue" title="Our Story | Renegade Sportfishing" description="Why we rebuilt the Renegade: limited loads, top-shelf service and a family-owned crew out of H&M Landing, San Diego.">
+  <main id="main">
+    <ScenicBand view="blue" eyebrow="Renegade Sportfishing" title={['Our', 'Story']} x={0.7} y={58} />
+    <section class="sec">
+      <div class="wrap">
+        <h2 class="slogan story__title" data-rise>{STORY.title}</h2>
+        <div class="duo duo--wide story__duo">
+          <div data-rise><Pic pic="boat" sizes="(min-width: 64em) 56vw, (min-width: 48em) 46vw, 100vw" /></div>
+          <div class="prose">
+            {STORY.parts.map((text) => <p data-rise>{text}</p>)}
+          </div>
+        </div>
+        <p class="slogan story__close" data-rise>{STORY.close}</p>
+      </div>
+    </section>
+    <PageEnd links={[['/where-it-started/', 'Where It Started'], ['/crew/', 'Meet the Crew']]} />
+  </main>
+</Base>
+
+<style>
+  .story__title { color: var(--accent-soft); }
+  .story__duo { margin-top: var(--space-7); }
+  .story__close { margin-top: var(--space-8); max-width: 14em; }
+  @media (min-width: 64em) {
+    .story__duo { margin-top: var(--space-8); align-items: center; }
+    .story__close { margin-top: var(--space-9); margin-left: auto; text-align: end; }
+  }
+</style>

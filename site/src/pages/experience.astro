@@ -1,0 +1,40 @@
+---
+// /experience/ (Dec 17; v23 03 "The Renegade Experience"): scenic band → the line → the bunk-room rendering held
+// beside the eight benefits → on to the boat and the schedule. The Starlink sentence is exact (content.ts WIFI),
+// inside "Onboard amenities". Fable: the bunk room here, the galley on /galley/ (v23 pairs the galley with this
+// list; one rendering per page reads better than the same one twice, and a landscape picture sits better above a
+// list on a phone than a tall one).
+// Effects by name: arrive, rise (line, picture), row (each benefit), hold (the picture, tablet up).
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import Pic from '../components/Pic.astro';
+import Benefits from '../components/Benefits.astro';
+import PageEnd from '../components/PageEnd.astro';
+---
+<Base band="out" title="The Renegade Experience | Limited-Load Sportfishing" description="Limited loads, top-shelf galley, fresh bedding, air conditioning, fish processing and raffles aboard the Renegade, San Diego.">
+  <main id="main">
+    <ScenicBand view="out" long eyebrow="A higher standard of comfort" title={['The', 'Experience']} x={0.6} y={62} />
+    <section class="sec">
+      <div class="wrap">
+        <p class="slogan xp__line" data-rise>Limited loads. Personalized service.</p>
+        <div class="duo xp__duo">
+          <div class="xp__pic" data-hold data-rise><Pic pic="bunks" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
+          <Benefits />
+        </div>
+      </div>
+    </section>
+    <PageEnd links={[['/renegade/', 'Explore the Renegade'], ['/trips/#open', 'Full Schedule']]} />
+  </main>
+</Base>
+
+<style>
+  .xp__line { color: var(--accent-soft); max-width: 12em; }
+  .xp__duo { margin-top: var(--space-7); }
+  .xp__pic { position: static; }
+  @media (min-width: 48em) {
+    .xp__pic { position: sticky; --hold-top: calc(var(--header-h) + var(--space-7)); }
+    .xp__duo { margin-top: var(--space-8); }
+  }
+</style>

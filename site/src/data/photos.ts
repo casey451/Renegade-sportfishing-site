@@ -8,15 +8,13 @@
 //   THEY ARE AI-MADE SCENERY, NOT PHOTOGRAPHS and not stand-ins for anything real: `made: 'ai'` below, the IPTC
 //   "generated" label inside every file, and empty alt text (they are decoration). Never call them photos, never
 //   caption them with a place name, and never use a generated picture for what a visitor would take as fact:
-//   the boat, her deck, cabins or gear, people, fish, a catch. Those wait for Jimmy's photos (SHOTS, gallery.ts).
+//   the boat, her deck, cabins or gear, people, fish, a catch. Those are Jimmy's own pictures only (PICS below, gallery.ts).
 //   WAKE: the one moving scenery picture, the wake at first light that closes /trips/ (components/WakeBand.astro).
 //   CLOSERS: the still pictures that close the home page and /info/ the same way (components/CloseBand.astro).
 //
-// SHOTS: photos of the vessel on home 02 and /renegade/. Every one is a STAND-IN today: a close crop of the
-// lettered master picture (public/plates/stand-in/, scripts/stand-in/make_plates.py), never the hero's full view
-// (O14). While `standIn` is true the page shows a small "Stand-in" tag on the picture. When Jimmy's originals
-// arrive (packet/06, 07 Q20): encode them to the crops in DESIGN-DECISIONS §2.9, point `dir`/`name` at the new
-// files, write the alt text and set `standIn: false`. Nothing else changes.
+// PICS (Dec 17): the real pictures from Jimmy's Version 23 handoff: the boat, galley and bunk-room renderings, the
+// people, the 1970s family photo. They replaced the stand-in vessel crops (the old SHOTS list and
+// public/plates/stand-in/, cut from the AI hero picture, are gone). Rules are with the list below.
 
 const V = 'v1';
 
@@ -90,58 +88,35 @@ export const CLOSE = {
 export const closeSet = (name: Closer, plate: 'p' | 'l', format: 'avif' | 'webp') =>
   CLOSE[plate][format].map((w) => `/plates/close-${name}-${plate}-${w}.${V}.${format} ${w}w`).join(', ');
 
-// ---- vessel photos --------------------------------------------------------------------------------------
-export interface Variant {
-  /** Media query for this crop; the last variant has none and is the <img> itself. */
-  media?: string;
+// ---- real pictures (Jimmy's Version 23 handoff, Dec 17 2026) -------------------------------------------
+// The boat, the galley, the bunk room, the people and the 1970s family photo, exactly as Jimmy supplied them
+// (originals untouched in ../art/v23/; files public/v23/{name}-{width}.v1.{avif|webp} by scripts/v23/make_v23.py).
+// RULES (v23 guide "Image and identity rules"; Casey, Dec 17):
+//   - Scaled in proportion only. Never cropped: components/Pic.astro always shows the whole picture at its own
+//     shape (faces, both people, the bow, the stern and the rail stay in frame). No grain, no vignette, no AI edits.
+//   - `rendering: true` (the boat, the galley, the bunk room): designs of the planned remodel, not photographs.
+//     Pic prints the label "Rendering" on them until post-remodel photos replace them; then set it to false.
+//   - `family-1970s` is used on /where-it-started/ ONLY (scripts/test-scene.mjs checks no other page loads it).
+//   - These replaced the stand-in vessel crops (public/plates/stand-in/, deleted Dec 17): `made` is 'supplied',
+//     never 'ai', and nothing here is a stand-in.
+export interface Pic {
   name: string;
-  widths: number[];
   w: number;
   h: number;
-  sizes: string;
-}
-export interface Shot {
+  widths: number[];
   alt: string;
-  standIn: boolean;
-  dir: string;
-  variants: Variant[];
+  made: 'supplied';
+  rendering?: boolean;
 }
-
-const DIR = '/plates/stand-in/';
-
-export const SHOTS = {
-  /** Home 02: the bow quarter, the name large. Phone and tablet 3:4 (held full-screen), desktop 21:9. */
-  bow: {
-    alt: 'The bow of the Renegade, her name on the hull',
-    standIn: true,
-    dir: DIR,
-    variants: [
-      { media: '(min-width: 64em)', name: 'bow-l', widths: [1280, 1920], w: 1920, h: 823, sizes: 'max(100vw, 206vh)' },
-      { name: 'bow-p', widths: [810], w: 810, h: 1080, sizes: 'max(100vw, 75vh)' },
-    ],
-  },
-  /** /renegade/ full-bleed: 4:5 on phones, 21:9 from tablet up. Real photo: at the dock or underway from astern. */
-  rig: {
-    alt: 'Wheelhouse, radar and outriggers of the Renegade',
-    standIn: true,
-    dir: DIR,
-    variants: [
-      { media: '(min-width: 48em)', name: 'rig-l', widths: [1280, 1920], w: 1920, h: 823, sizes: '100vw' },
-      { name: 'rig-p', widths: [800], w: 800, h: 1000, sizes: '100vw' },
-    ],
-  },
-  /** /renegade/ specs: 16:10 strip on phones, 4:5 beside the list from tablet up. Real photo: side-on, whole vessel. */
-  quarter: {
-    alt: 'The after deck and wake of the Renegade',
-    standIn: true,
-    dir: DIR,
-    variants: [
-      { media: '(min-width: 48em)', name: 'quarter-p', widths: [800], w: 800, h: 1000, sizes: '(min-width: 64em) 38vw, 46vw' },
-      { name: 'quarter-w', widths: [800], w: 800, h: 500, sizes: '100vw' },
-    ],
-  },
-} satisfies Record<string, Shot>;
-
-export const shotSet = (s: Shot, v: Variant, format: 'avif' | 'webp') =>
-  (format === 'avif' ? v.widths : v.widths.slice(-1)).map((w) => `${s.dir}${v.name}${w}.${V}.${format} ${w}w`).join(', ');
-export const shotSrc = (s: Shot, v: Variant) => `${s.dir}${v.name}${v.widths.at(-1)}.${V}.webp`;
+export const PICS = {
+  boat: { name: 'boat', w: 1448, h: 1086, widths: [720, 1080, 1448], alt: 'Rendering of the Renegade at the harbor, her name on the bow', made: 'supplied', rendering: true },
+  galley: { name: 'galley', w: 1132, h: 1390, widths: [600, 900, 1132], alt: 'Rendering of the planned galley: dark walnut table, booth seating, counter stools and a television', made: 'supplied', rendering: true },
+  bunks: { name: 'bunks', w: 1536, h: 1024, widths: [720, 1080, 1536], alt: 'Rendering of the planned bunk room: lit bunks on both sides of a centre aisle', made: 'supplied', rendering: true },
+  jimmy: { name: 'jimmy', w: 1206, h: 1509, widths: [480, 800, 1206], alt: 'Jimmy Wilkie with his daughter', made: 'supplied' },
+  fred: { name: 'fred', w: 900, h: 1600, widths: [480, 900], alt: 'Fred Redick aboard a sportfishing boat', made: 'supplied' },
+  jason: { name: 'jason', w: 1206, h: 1592, widths: [480, 800, 1206], alt: 'Jason holding a dorado on deck', made: 'supplied' },
+  family: { name: 'family-1970s', w: 1206, h: 1062, widths: [600, 900, 1206], alt: 'My mother in a yellow jacket and Uncle Burnt in a plaid shirt fishing side by side at the rail', made: 'supplied' },
+} satisfies Record<string, Pic>;
+export type PicName = keyof typeof PICS;
+export const picSet = (p: Pic, format: 'avif' | 'webp') => p.widths.map((w) => `/v23/${p.name}-${w}.${V}.${format} ${w}w`).join(', ');
+export const picSrc = (p: Pic) => `/v23/${p.name}-${p.widths[Math.min(1, p.widths.length - 1)]}.${V}.webp`;

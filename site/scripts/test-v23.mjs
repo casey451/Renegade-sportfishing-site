@@ -1,0 +1,97 @@
+// Checks on Jimmy's Version 23 content (Dec 17). Usage, after a build: node scripts/test-v23.mjs [distDir]
+//  1. The proposed 2027 schedule (src/data/schedule.ts) is exactly the 96 rows of v23's Open_Party_2027_Preview.csv
+//     (packet/v23/): id, departure, return, price, load.
+//  2. The originals in ../art/v23/ are untouched: every file matches the SHA-256 in v23's own manifest.csv.
+//  3. Every picture the built pages ask for under /v23/ and /brand/ is on disk.
+//  4. The 1970s family photo and the tribute are on /where-it-started/ and on no other page.
+//  5. The Starlink sentence is exact on the four pages v23 names (Experience, The Renegade, Private Charter, FAQ).
+//  6. /maxxn/ has 17 tiles, three hat views, no gray reference hat, no price.
+//  7. /innovation/ has no picture in its content; the drone range keeps every condition.
+//  8. The launch special's card total is the amount plus trips.ts CARD_FEE_PERCENT; no phone or email on /contact/.
+//  9. No page uses the stand-in vessel crops or the old drawn logo files.
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { PROPOSED } from '../src/data/schedule.ts';
+import { EMAIL, PHONE, PROMO, PROMO_PRICE } from '../src/data/site.ts';
+import { CARD_FEE_PERCENT } from '../src/data/trips.ts';
+
+const dist = process.argv[2] ?? 'dist';
+const root = new URL('../', import.meta.url).pathname;
+let failed = false;
+const fail = (m) => { console.error(`FAIL ${m}`); failed = true; };
+const ok = (m) => console.log(`ok   ${m}`);
+
+// 1
+const csv = readFileSync(join(root, '../packet/v23/Open_Party_2027_Preview.csv'), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1).map((l) => l.split(','));
+if (PROPOSED.some((p) => p.special && p.price !== PROMO.amount)) fail('schedule.ts: the May price must equal PROMO.amount');
+if (PROPOSED.length !== 96 || csv.length !== 96) fail(`schedule: ${PROPOSED.length} dates, CSV ${csv.length}, expected 96`);
+PROPOSED.forEach((p, i) => { const c = csv[i] ?? []; if (String(p.id) !== c[0] || p.departs !== c[1] || p.returns !== c[2] || String(p.price) !== c[5] || String(p.max) !== c[6]) fail(`schedule row ${i + 1} differs from the CSV: ${p.id} ${p.departs}`); });
+if (!failed) ok('proposed schedule: 96 departures, each matching v23\'s CSV (31 May overnights, 65 June to October)');
+
+// 2
+const art = join(root, '../art/v23');
+let n = 0;
+for (const line of readFileSync(join(art, 'manifest.csv'), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1)) {
+  const file = line.split(',')[0].split('/').pop();
+  const sha = line.split(',').pop();
+  if (!existsSync(join(art, file))) { fail(`art/v23/${file} is missing`); continue; }
+  if (createHash('sha256').update(readFileSync(join(art, file))).digest('hex') !== sha) fail(`art/v23/${file} is not the file Jimmy supplied (hash differs)`);
+  n++;
+}
+if (n !== 37) fail(`art/v23: ${n} originals, expected 37`);
+else if (!failed) ok('37 originals in art/v23/ match v23\'s manifest hashes');
+
+// pages
+const pages = {};
+(function walk(dir) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (name.endsWith('.html')) { const rel = relative(dist, p).split(sep).join('/'); if (!rel.startsWith('lab/')) pages['/' + rel.replace(/index\.html$/, '')] = readFileSync(p, 'utf8'); }
+  }
+})(dist);
+const text = (html) => html.replace(/<(script|style|svg|head|noscript)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/\s+/g, ' ');
+const main = (html) => /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+
+// 3
+let files = 0;
+for (const [page, html] of Object.entries(pages)) {
+  for (const [url] of html.matchAll(/\/(?:v23|brand|og)\/[\w.-]+\.(?:avif|webp|png|jpg)/g)) {
+    files++;
+    if (!existsSync(join(root, 'public', url))) fail(`${page} asks for ${url}, which is not in public/`);
+  }
+}
+if (!failed) ok(`${files} references to Jimmy's pictures and logos, every file on disk`);
+
+// 4
+for (const [page, html] of Object.entries(pages)) {
+  const has = html.includes('family-1970s') || /Uncle Burnt/.test(text(html));
+  if (page === '/where-it-started/' ? !html.includes('family-1970s') || !/In loving memory of Uncle Burnt/.test(text(html)) : has) fail(`${page}: the family photo and tribute belong on /where-it-started/ only`);
+}
+// 5
+const WIFI = 'Starlink Wi-Fi is available on board. Fees may apply.';
+for (const page of ['/experience/', '/renegade/', '/trips/', '/faq/']) if (!text(pages[page] ?? '').includes(WIFI)) fail(`${page}: the Starlink sentence is missing or altered`);
+for (const [page, html] of Object.entries(pages)) if (/starlink|wi-?fi/i.test(text(html).split(WIFI).join(' ').replace('Is Wi-Fi available on the boat?', ' '))) fail(`${page}: Wi-Fi is mentioned outside the approved sentence`);
+// 6
+const mx = pages['/maxxn/'] ?? '';
+const tiles = (mx.match(/class="tile__link/g) ?? []).length;
+if (tiles !== 17) fail(`/maxxn/: ${tiles} tiles, expected 17`);
+if ((main(mx).match(/data-view/g) ?? []).length !== 3) fail('/maxxn/: the hat needs its three views');
+if (/maxxn-cap|waterproof|pullover/i.test(mx)) fail('/maxxn/: gray reference hat or an unsupported claim');
+if (/\$\s?\d/.test(text(main(mx)))) fail('/maxxn/: a price is shown');
+// 7
+const inno = main(pages['/innovation/'] ?? '');
+if (/<img|<picture|<video/.test(inno.replace(/<header class="band[\s\S]*?<\/header>/, ''))) fail('/innovation/: text only, no picture');
+for (const word of ['up to two miles when permitted', 'weather', 'safety', 'visual-line-of-sight', 'regulations']) if (!text(inno).includes(word)) fail(`/innovation/: "${word}" is missing from the drone conditions`);
+// 8
+const cardTotal = Math.round(PROMO.amount * (100 + CARD_FEE_PERCENT)) / 100;
+if (PROMO.cardFee === 'on-top' && !PROMO_PRICE.note.includes(cardTotal.toFixed(2))) fail(`launch special: card total should read ${cardTotal.toFixed(2)}`);
+if (Date.now() < Date.parse(PROMO.ends)) for (const page of ['/', '/trips/']) if (!text(pages[page]).includes(PROMO_PRICE.note)) fail(`${page}: the launch special's price line is missing`);
+if (PROMO.ends !== '2027-06-01T07:00:00Z') fail('launch special must end with May 31, 2027 in San Diego and never roll forward');
+if (!PHONE && !EMAIL && /href="(?:tel|mailto):/.test(pages['/contact/'])) fail('/contact/: a phone or email is shown before Jimmy verified one');
+// 9
+for (const [page, html] of Object.entries(pages)) if (/plates\/stand-in|logo-compact|logo-full\.v1|favicon\.svg|share\.v1/.test(html)) fail(`${page}: still uses a stand-in vessel crop or an old logo file`);
+
+if (!failed) ok(`v23 content: family photo on one page, Starlink sentence exact on 4 pages, 17 MAXXN tiles, text-only Innovation, launch special ${PROMO_PRICE.price} (${PROMO_PRICE.note}), ${Object.keys(pages).length} pages`);
+process.exit(failed ? 1 : 0);

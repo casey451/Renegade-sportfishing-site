@@ -1,9 +1,13 @@
 ---
-// /trips/ (05 task 9; DESIGN-DECISIONS §2.4, §4.3; O2, O38): scenic band → toggle → ONE panel (Open Party or
-// Private Charter, by :target) → three steps → the wake (AI-made scenery, a loop; WakeBand) → footer. Copy is 02 §7.
-// Open Party today: the one open-party trip with a known price (the May overnight, from PROMO and trips.ts; it
-// hides itself after its end date) and our own calendar, which is empty until a booking service feeds it
-// (notes.md, Dec 14). Other open-party prices are not rendered until Jimmy sends them.
+// /trips/ (05 task 9; DESIGN-DECISIONS §2.4, §4.3; O2, O38; Dec 17: Version 23): scenic band → toggle → ONE panel
+// (Open Party or Private Charter, by :target) → three steps → the wake (AI-made scenery, a loop; WakeBand) → footer.
+// Copy is 02 §7 and packet/12 (v23).
+// Open Party: the May launch special (LaunchBand, above the schedule as v23 asks; it retires itself after May 31,
+// 2027), then the schedule. While booking is not live that is Jimmy's PROPOSED 2027 dates in our own calendar
+// rows, marked as proposed on every screen and with no Book links (ProposedSchedule). Once `calendarLive` is true
+// the real TripCalendar takes its place and the proposed list is not rendered at all.
+// Private Charter: v23's words, the deposit terms, the rate sheet ("Full-vessel prices, not individual
+// tickets."), and the first six benefits, with the exact Starlink sentence in "Onboard amenities".
 // "Prices include all fees." is not shown: it is not true while the card fee is charged on top.
 // Step 2 names whoever really takes the payment (ACTIVE_PROVIDER: interim until BOOKING.live): never a service that is not live.
 import '../styles/ui.css';
@@ -14,13 +18,17 @@ import ScenicBand from '../components/ScenicBand.astro';
 import TripCards from '../components/TripCards.astro';
 import TripCalendar from '../components/TripCalendar.astro';
 import WakeBand from '../components/WakeBand.astro';
-import { PROMO, SHOW_PROMO_PRICE } from '../data/site';
-import { CARD_FEE_NOTE, TRIPS } from '../data/trips';
-import { ACTIVE_PROVIDER, bookLink } from '../scripts/booking';
+import LaunchBand from '../components/LaunchBand.astro';
+import ProposedSchedule from '../components/ProposedSchedule.astro';
+import Benefits from '../components/Benefits.astro';
+import Arrow from '../components/Arrow.astro';
+import { CHARTER, OPEN_PARTY } from '../data/content';
+import { PROPOSED } from '../data/schedule';
+import { ACTIVE_PROVIDER, bookLink, calendarLive } from '../scripts/booking';
 
-const promoTrip = TRIPS.find((t) => t.id === PROMO.trip)!;
-const promoLive = Date.now() < Date.parse(PROMO.ends);
-const price = SHOW_PROMO_PRICE ? PROMO.price : undefined;
+// Proposed dates show only while no booking feed is live, and only while one is still ahead.
+const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);
+const proposed = !calendarLive && PROPOSED.some((p) => p.departs >= today);
 const CHECKOUT = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
 const STEPS = [
   ['Pick a date', 'Open Party or Private Charter.'],
@@ -42,22 +50,9 @@ const STEPS = [
       <div data-swap-body>
         <section id="open" data-panel aria-label="Open Party" class="open">
           <div class="wrap">
-            {promoLive && (
-              <a class="offer" {...bookLink({ trip: promoTrip.id, kind: 'open-party' })} data-ends={PROMO.ends} data-row="last" data-press="row">
-                <span class="offer__when"><span class="sr-only">Book </span>{PROMO.parts[0]}</span>
-                <span class="offer__name serif">{promoTrip.label}</span>
-                <span class="offer__targets label">Tuna · Yellowtail · Dorado</span>
-                <span class="offer__meta label">Per angler · Limited load {promoTrip.charterMaxAnglers}</span>
-                {price && (
-                  <span class="offer__cost">
-                    <span class="offer__price" data-sample>{price}</span>
-                    <span class="offer__note">{CARD_FEE_NOTE}</span>
-                  </span>
-                )}
-                <span class="offer__go"><span class="book offer__book" aria-hidden="true">Book</span></span>
-              </a>
-            )}
-            <TripCalendar />
+            <p class="lede open__line" data-rise>{OPEN_PARTY.line} <a class="open__charter" href="#charter">Looking for a private charter?</a></p>
+            <LaunchBand variant="card" cta={false} />
+            {proposed ? <ProposedSchedule /> : <TripCalendar />}
           </div>
         </section>
 
@@ -68,10 +63,16 @@ const STEPS = [
                 <p class="label charter__eyebrow" data-rise>Whole boat</p>
                 <h2 class="sec__title" id="h-charter" data-rise>Private Charter</h2>
                 <p class="charter__line" data-rise>Your group. Your date.</p>
+                <p class="charter__text" data-rise>{CHARTER.line} {CHARTER.text}</p>
+                <p class="charter__deposit" data-rise>{CHARTER.deposit}</p>
               </div>
               <div class="charter__book" data-rise><a class="book book--lg" {...bookLink({ kind: 'charter' })}>Book a Charter</a></div>
             </div>
-            <div class="charter__list"><TripCards show="rates" book={false} /></div>
+            <div class="charter__list">
+              <TripCards show="rates" book={false} />
+              <p class="charter__note" data-rise>{CHARTER.rates} {CHARTER.note}</p>
+              <div class="charter__benefits"><Benefits count={6} /></div>
+            </div>
             <p class="charter__slogan" data-rise>Founded on Old Testament Values</p>
           </div>
         </section>
@@ -100,33 +101,8 @@ const STEPS = [
   .open :global(.cal__empty) { padding-block: var(--space-7) 0; }
   .open :global(.cal__empty)::before, .open :global(.cal__empty)::after { content: none; } /* the offer row above already closes with a line */
 
-  /* The May offer: the home card's facts set as a schedule row, the whole row one Book link. */
-  .offer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'when when' 'name price' 'targets targets' 'meta note' 'go go';
-    align-items: baseline;
-    column-gap: var(--space-4);
-    padding-block: var(--space-5) var(--space-6);
-    color: var(--cream);
-    text-decoration: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .offer[hidden] { display: none; }
-  .offer__when { grid-area: when; margin-bottom: var(--space-3); color: var(--accent-soft); font-size: var(--fs-label); font-weight: 500; font-stretch: 125%; letter-spacing: var(--tracking-label); text-transform: uppercase; line-height: 1.2; }
-  .offer__name { grid-area: name; font-size: var(--fs-trip); line-height: 1.1; }
-  .offer__targets { grid-area: targets; margin-top: var(--space-3); color: var(--cream); line-height: 1.6; }
-  .offer__meta { grid-area: meta; margin-top: var(--space-2); color: var(--cream-2); line-height: 1.6; }
-  .offer__cost { display: contents; }
-  .offer__price { grid-area: price; font-family: var(--font-serif); font-style: italic; font-size: var(--fs-price); line-height: 1; }
-  .offer__note { grid-area: note; justify-self: end; color: var(--cream-2); font-size: var(--fs-small); line-height: 1.2; white-space: nowrap; }
-  .offer__go { grid-area: go; margin-top: var(--space-5); }
-  .offer__book { width: 100%; min-height: 3.5rem; }
-  .offer:focus-visible { outline-offset: 6px; }
-  @media (hover: hover) {
-    .offer:hover { --rule: rgb(243 235 221 / 0.3); }
-    .offer:hover .offer__book::before { opacity: 1; }
-  }
+  .open__line { padding-bottom: var(--space-6); max-width: 30em; }
+  .open__charter { display: inline-block; font-family: var(--font-sans); font-size: var(--fs-body); color: var(--cream-2); text-underline-offset: 0.3em; text-decoration-color: rgb(243 235 221 / 0.4); }
 
   /* Private Charter: an ink band, edge to edge (a real background, F8). */
   .charter { padding-block: var(--section-pad); background: rgb(7 17 28 / 0.55); }
@@ -139,31 +115,19 @@ const STEPS = [
   .charter__slogan { order: 4; margin-top: var(--space-7); font-family: var(--font-serif); font-style: italic; font-size: var(--fs-price); line-height: 1.1; color: var(--accent-soft); text-align: center; text-wrap: balance; }
   .charter__eyebrow { margin-bottom: var(--space-4); color: var(--accent-soft); }
   .charter__line { margin-top: var(--space-3); font-family: var(--font-serif); font-style: italic; font-size: var(--fs-trip); line-height: 1.1; color: var(--cream-2); }
+  .charter__text { margin-top: var(--space-5); max-width: 30em; color: var(--cream); line-height: var(--lh-body); }
+  .charter__deposit { margin-top: var(--space-4); max-width: 30em; color: var(--brass-light); line-height: var(--lh-body); }
+  .charter__note { margin-top: var(--space-5); color: var(--cream-2); font-size: var(--fs-small); line-height: 1.5; }
+  .charter__benefits { margin-top: var(--space-8); }
 
   @media (min-width: 48em) {
     .trips__bar { padding-block: var(--space-8) var(--space-7); }
     .trips__bar .toggle { width: 27rem; }
-    .offer { grid-template-columns: minmax(0, 1fr) auto 7.5rem; grid-template-areas: 'when when when' 'name price go' 'targets note go' 'meta meta meta'; column-gap: var(--space-5); }
-    .offer__go { margin: 0; align-self: center; }
-    .offer__book { min-height: var(--tap); padding: 0; }
     .charter .charter__rail { display: block; position: static; }
     .charter__book { margin-top: var(--space-6); }
     .charter__book .book { width: auto; }
   }
   @media (min-width: 64em) {
-    .offer {
-      grid-template-columns: 7rem minmax(0, 1.2fr) minmax(0, 1fr) auto 7.5rem;
-      grid-template-areas: 'when name meta cost go' 'when targets meta cost go';
-      align-items: center;
-      column-gap: var(--space-5);
-      min-height: 7.75rem;
-      padding-block: var(--space-5);
-    }
-    .offer__when { margin: 0; color: var(--cream); font-family: var(--font-serif); font-size: var(--fs-stat); font-weight: 400; font-stretch: normal; letter-spacing: 0; text-transform: none; line-height: 1; }
-    .offer__cost { grid-area: cost; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
-    .offer__name { align-self: end; }
-    .offer__targets { align-self: start; margin-top: var(--space-2); }
-    .offer__meta { margin: 0; }
     .charter__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
     .charter .charter__rail { grid-column: 1 / span 4; grid-row: 1 / span 2; position: sticky; --hold-top: calc(var(--header-h) + var(--space-7)); }
     .charter__list { grid-column: 6 / -1; margin-top: 0; }

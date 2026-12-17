@@ -85,6 +85,8 @@
 .band__eyebrow { color: var(--accent-on-photo); }
 .band__title { font-size: var(--fs-page-title); line-height: var(--lh-title); }
 .band--quiet .band__title { font-size: var(--fs-section); line-height: var(--lh-display); }
+/* Long titles (Dec 17: "Experience", "Innovation on the Water", "Contact & Directions"): 68 at 390, one line from tablet up. */
+.band--long .band__title { font-size: min(17.4vw, 4.5rem); line-height: 0.96; }
 /* The short legal band puts its eyebrow on the horizon, over the brightest sky: a deeper corner (05 task 15). */
 .band--quiet .band__scrim {
   background:
@@ -110,6 +112,7 @@
   .band--quiet { --band-h: 400px; }
   .band__fill { left: calc(var(--band-x, 0.5) * -25%); width: 125%; }
   .line { display: inline-block; vertical-align: top; }
+  .band--long .band__title { font-size: min(8.6vw, 6.75rem); }
 }
 @media (min-width: 64em) {
   .band, .band--two { --band-h: clamp(30rem, 58svh, 38.75rem); }
@@ -125,19 +128,64 @@
 .shot, .shot__img { display: block; width: 100%; height: 100%; }
 .shot__img { object-fit: cover; }
 .shot__drift .shot { position: absolute; inset: 0; }
-/* The tag every stand-in picture carries until the real photo replaces it (src/data/photos.ts). */
-.standin {
+/* ---------- real pictures (components/Pic.astro; Dec 17) ----------
+   The frame IS the picture's shape (--ar), so a real picture is never cropped. A hairline and 2px corners, like
+   a print laid on the page. */
+.pic { margin: 0; }
+.pic__frame { position: relative; aspect-ratio: var(--ar); background: var(--navy-2); border-radius: var(--radius); overflow: hidden; }
+.pic__frame::after { content: ''; position: absolute; inset: 0; border: var(--hairline); border-radius: inherit; pointer-events: none; }
+.pic__frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pic__tag {
   position: absolute;
-  z-index: 1;
-  right: 0.75rem;
+  left: 0.75rem;
   bottom: 0.75rem;
-  padding: 0.375rem 0.5rem 0.3125rem;
+  padding: 0.4375rem 0.625rem 0.375rem;
   border-radius: var(--radius);
-  background: var(--brass);
-  color: var(--ink);
+  background: rgb(7 17 28 / 0.78);
+  color: var(--cream);
   font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
+  line-height: 1;
   pointer-events: none;
+}
+.pic__cap { margin-top: var(--space-3); color: var(--cream-2); font-size: var(--fs-small); line-height: 1.45; max-width: 34em; }
+
+/* ---------- long-form pages (Dec 17: story, experience, galley, crew, …) ----------
+   One reading column and one two-part split, both on the 12-column grid the rail uses. Type in use only. */
+.lede { font-family: var(--font-serif); font-size: var(--fs-trip); line-height: 1.18; text-wrap: pretty; max-width: 26em; }
+.prose { display: grid; gap: var(--space-5); max-width: 36em; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--cream); }
+.prose--dim { color: var(--cream-2); }
+.kicker { display: block; margin-bottom: var(--space-4); color: var(--accent-soft); }
+.h-serif { font-size: var(--fs-stat); line-height: 1.02; text-wrap: balance; }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); align-items: start; }
+.duo__text { display: grid; gap: var(--space-5); align-content: start; }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+/* A quiet notice: a brass rule on the left, the words in the secondary colour. For "coming soon", "pending", conditions. */
+.notice { position: relative; padding: var(--space-1) 0 var(--space-1) var(--space-5); color: var(--cream-2); font-size: var(--fs-body); line-height: var(--lh-body); max-width: 36em; }
+.notice::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--brass); }
+.notice strong { display: block; color: var(--cream); font-weight: 500; }
+/* Hairline definition rows: a serif name, a line of text. The benefits, the galley list, the policies. */
+.deflist { display: grid; }
+.def { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-5); }
+.def__name { font-family: var(--font-serif); font-size: var(--fs-trip); line-height: 1.1; }
+.def__text { color: var(--cream-2); font-size: var(--fs-body); line-height: var(--lh-body); max-width: 34em; }
+.def__n { color: var(--accent-soft); }
+@media (min-width: 48em) {
+  .duo { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--col-gap); }
+  .duo > :first-child { grid-column: 1 / span 4; }
+  .duo > :last-child { grid-column: 5 / -1; padding-left: var(--space-5); }
+  .duo--flip > :first-child { grid-column: 5 / -1; grid-row: 1; padding-left: var(--space-5); }
+  .duo--flip > :last-child { grid-column: 1 / span 4; grid-row: 1; padding-left: 0; }
+  .def { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--col-gap); align-items: baseline; }
+}
+@media (min-width: 64em) {
+  .duo { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .duo > :first-child { grid-column: 1 / span 5; }
+  .duo > :last-child { grid-column: 7 / -1; padding-left: 0; }
+  .duo--flip > :first-child { grid-column: 7 / -1; padding-left: 0; }
+  .duo--flip > :last-child { grid-column: 1 / span 5; }
+  .duo--wide > :first-child { grid-column: 1 / span 7; }
+  .duo--wide > :last-child { grid-column: 9 / -1; }
 }
 
 /* ---------- three steps (/trips/) ---------- */

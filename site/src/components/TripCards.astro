@@ -16,7 +16,7 @@
 import '../styles/ui.css';
 import '../styles/motion.css';
 import Arrow from './Arrow.astro';
-import { PROMO, SHOW_PROMO_PRICE, SHOW_SAMPLE_PRICES } from '../data/site';
+import { PROMO, PROMO_PRICE, SHOW_PROMO_PRICE, SHOW_SAMPLE_PRICES } from '../data/site';
 import { CARD_FEE_NOTE, TRIPS, usd, type TripLength } from '../data/trips';
 import { bookLink } from '../scripts/booking';
 
@@ -31,7 +31,7 @@ const SPAN: Record<TripLength, number> = { half: 0.2, 'three-quarter': 0.3, full
 
 const promoTrip = TRIPS.find((t) => t.id === PROMO.trip)!;
 const promoLive = Date.now() < Date.parse(PROMO.ends); // build-time check; motion.ts checks again on every visit
-const cardPrice = SHOW_PROMO_PRICE ? PROMO.price : undefined;
+const cardPrice = SHOW_PROMO_PRICE ? PROMO_PRICE.price : undefined;
 const showRate = SHOW_SAMPLE_PRICES;
 const uid = 'charter-rates';
 ---
@@ -44,7 +44,7 @@ const uid = 'charter-rates';
       {cardPrice && (
         <span class="trip-card__cost">
           <span class="trip-card__price" data-sample>{cardPrice}</span>
-          <span class="trip-card__note">{CARD_FEE_NOTE}</span>
+          <span class="trip-card__note">{PROMO_PRICE.note}</span>
         </span>
       )}
       <span class="trip-card__meta label">Per angler · Limited load {promoTrip.charterMaxAnglers}</span>

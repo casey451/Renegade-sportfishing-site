@@ -2,7 +2,7 @@
 // The Renegade by the numbers (05 task 7; DESIGN-DECISIONS §2.3 "02 The Renegade", §2.5 specs, O13).
 // variant 'strip' (home 02): five stat cells, number + raised unit, name below, hairline above each (`line-draw`),
 //   cells `rise`. 2 columns on phones (the sixth cell is left free for `See inside →`), 5 across from tablet up.
-//   Copy is 02 §7: 60 ft Length · 20 Bunks · 11 kn Cruise · 3 well Bait tank · 2 ton Fish hold.
+//   Copy is 02 §7: 60 ft Length · 20 Bunks · 11 kn Cruise · 3 well Bait tank · 2,000 lb Fish hold (Dec 17: v23's figure).
 // variant 'rows' (/renegade/): the spec list as hairline rows (`row`), name left, value right. Copy is 01's list.
 //   Galley and A/C have no figure, so they are not rows: /renegade/ sets them with the amenity words (task 9).
 // Count-up only on 60, 20 and 11 (O13): `data-count` is on those and nowhere else. The final numbers are in the
@@ -20,7 +20,7 @@ const STRIP = [
   { n: '20', unit: '', name: 'Bunks', count: true },
   { n: '11', unit: 'kn', name: 'Cruise', count: true },
   { n: '3', unit: 'well', name: 'Bait tank' },
-  { n: '2', unit: 'ton', name: 'Fish hold' },
+  { n: '2,000', unit: 'lb', name: 'Fish hold' }, // Dec 17: v23 says a 2,000-pound hold (was "2 ton"; Jimmy to confirm which)
 ];
 
 // Spec rows (01 /renegade/). `n` is the number that counts up, `rest` the text after it.
@@ -30,7 +30,7 @@ const ROWS: { name: string; n?: string; rest?: string; count?: boolean }[] = [
   { name: 'Bunks', n: '20', count: true },
   { name: 'Licensed for', n: '44' },
   { name: 'Cruise', n: '11', rest: ' kn', count: true },
-  { name: 'Fish hold', n: '2', rest: '-ton refrigerated' },
+  { name: 'Fish hold', n: '2,000', rest: ' lb' },
   { name: 'Bait tank', n: '3', rest: ' wells' },
   { name: 'Heads', n: '2' },
   { name: 'Shower', n: '1' },

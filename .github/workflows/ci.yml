@@ -26,6 +26,8 @@ jobs:
       - run: npm run build
       - name: Scene maths (04 §4)
         run: npm run test:scene
+      - name: Version 23 content (schedule, originals, family photo, Starlink sentence)
+        run: npm run test:v23
       - name: Worker (04 §5)
         run: npm run test:worker
       - name: Word budget (02 §8)

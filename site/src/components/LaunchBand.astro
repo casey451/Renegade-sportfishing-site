@@ -1,0 +1,108 @@
+---
+// The Renegade Launch Special (Jimmy's Version 23, Dec 17): the $199 May 2027 overnights. On home right under the
+// hero (variant 'band', edge to edge) and above the schedule on /trips/ (variant 'card', inside the column).
+// Wording is v23's, word for word, from PROMO (site.ts); the price and the line under it come from PROMO_PRICE,
+// which is where the 3.5% card fee question is answered once for the whole site.
+// IT RETIRES ITSELF: not rendered by a build made after PROMO.ends, and hidden on every visit after it by
+// `data-ends` (motion.ts). It is never rolled forward to another month (v23).
+// How it stands out inside the theme (Fable, Dec 17; v23's red was a suggestion): the only ink placard on the
+// site ruled in brass above and below, a low warm light behind the figure, and the largest numerals anywhere.
+// Brass stays in lines and small type, never a solid block (02 §2).
+// The button: "Book May Special" once booking is live; until then no May seat is on sale anywhere, so it reads
+// "Full Schedule" and opens our own proposed dates (never a Book label on something that cannot be booked).
+// Effects by name: rise (copy, figure, button), line-draw (the two brass rules).
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Arrow from './Arrow.astro';
+import { BOOKING, PROMO, PROMO_PRICE, SHOW_PROMO_PRICE } from '../data/site';
+import { bookLink } from '../scripts/booking';
+
+interface Props {
+  variant?: 'band' | 'card';
+  /** Heading level: the home band is an h2; on /trips/ it sits inside the Open Party section. */
+  level?: 'h2' | 'h3';
+  /** 'card' on /trips/ sits right above the dates, so it needs no button of its own while booking is not live. */
+  cta?: boolean;
+}
+const { variant = 'band', level: H = 'h2', cta = true } = Astro.props;
+const live = Date.now() < Date.parse(PROMO.ends);
+const [, cur, whole, cents] = /^(\$)([\d,]+)(\.\d+)?$/.exec(PROMO_PRICE.price)!;
+const action = BOOKING.live ? { ...bookLink({ trip: PROMO.trip, kind: 'open-party' }), label: PROMO.cta } : { href: '/trips/#open', label: 'Full Schedule' };
+---
+{live && (
+  <aside class:list={['launch', `launch--${variant}`]} aria-label="Renegade May launch special" data-ends={PROMO.ends} data-line="both">
+    <div class="launch__in">
+      <div class="launch__copy" data-rise>
+        <p class="launch__kicker label">{PROMO.kicker}</p>
+        <H class="launch__title serif">{PROMO.title.map((line, i) => <>{i > 0 && ' '}<span>{line}</span></>)}</H>
+        <p class="launch__lines label">{PROMO.lines.map((line) => <span>{line}</span>)}</p>
+      </div>
+      {SHOW_PROMO_PRICE && (
+        <p class="launch__offer" data-rise>
+          <span class="launch__price" data-sample><span class="launch__cur">{cur}</span>{whole}{cents && <span class="launch__cents">{cents}</span>}</span>
+          <span class="launch__unit label">{PROMO.unit}</span>
+          <span class="launch__note">{PROMO_PRICE.note}</span>
+        </p>
+      )}
+      {(cta || BOOKING.live) && (
+        <p class="launch__go" data-rise>
+          {BOOKING.live ? <a class="book book--lg" href={action.href}>{action.label}</a> : <a class="quiet" href={action.href}>{action.label} <Arrow /></a>}
+        </p>
+      )}
+    </div>
+  </aside>
+)}
+
+<style>
+  .launch {
+    --rule: rgb(198 161 91 / 0.7);
+    position: relative;
+    background:
+      radial-gradient(90% 130% at 78% 62%, rgb(198 161 91 / 0.17), rgb(198 161 91 / 0) 62%),
+      linear-gradient(rgb(7 17 28 / 0.94), rgb(7 17 28 / 0.94));
+    color: var(--cream);
+  }
+  .launch[hidden] { display: none; }
+  .launch__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    width: 100%;
+    max-width: var(--max-width);
+    margin-inline: auto;
+    padding: var(--space-8) var(--gutter);
+  }
+  .launch--card { border-radius: var(--radius); }
+  .launch--card .launch__in { padding: var(--space-7) var(--space-5); }
+  .launch__kicker { color: var(--accent-soft); }
+  .launch__title { margin-top: var(--space-4); font-size: var(--fs-section); line-height: var(--lh-display); }
+  .launch__title span { display: block; }
+  .launch--card .launch__title { font-size: var(--fs-stat); }
+  .launch__lines { display: grid; gap: var(--space-2); margin-top: var(--space-5); color: var(--cream); line-height: 1.5; }
+  .launch__offer { display: grid; justify-items: start; gap: var(--space-2); }
+  .launch__price { display: flex; align-items: flex-start; font-family: var(--font-serif); font-style: italic; font-size: clamp(6.5rem, 31vw, 10.5rem); line-height: 0.82; letter-spacing: -0.01em; }
+  .launch--card .launch__price { font-size: clamp(5.5rem, 26vw, 8rem); }
+  .launch__cur { margin: 0.12em 0.06em 0 0; font-size: 0.36em; line-height: 1; color: var(--brass-light); }
+  .launch__cents { margin-top: 0.12em; font-size: 0.36em; line-height: 1; }
+  .launch__unit { margin-top: var(--space-3); color: var(--brass-light); }
+  .launch__note { color: var(--cream); font-size: var(--fs-small); line-height: 1.4; }
+  .launch__go .book { width: 100%; }
+
+  @media (min-width: 48em) {
+    .launch__in { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-7); align-items: center; padding-block: var(--space-8); }
+    .launch--card .launch__in { padding: var(--space-7) var(--space-7); }
+    .launch__copy { grid-row: 1 / span 2; }
+    .launch__offer { justify-items: end; text-align: end; }
+    .launch__go { justify-self: end; }
+    .launch__go .book { width: auto; }
+    .launch__title span { display: inline; }
+    .launch__title span:first-child { display: block; }
+  }
+  @media (min-width: 64em) {
+    .launch--band .launch__in { padding-block: var(--space-9); }
+    .launch--band .launch__copy { grid-row: 1; }
+    .launch--band .launch__in { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: var(--space-8); }
+    .launch__lines { grid-auto-flow: row; }
+  }
+</style>

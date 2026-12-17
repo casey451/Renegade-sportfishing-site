@@ -11,19 +11,20 @@ import '../styles/header.css';
 import '../styles/motion.css';
 import MenuOverlay from './MenuOverlay.astro';
 import BookingScript from './BookingScript.astro';
-import { LOGO, NAV, PHONE } from '../data/site';
+import { LOGO, NAV, NAV_MORE, PHONE } from '../data/site';
 import { bookLink, needsScript } from '../scripts/booking';
 
 const path = Astro.url.pathname;
 const current = (href: string) => path === href || path.startsWith(href);
+const inMore = NAV_MORE.some(({ href }) => current(href));
 ---
 <div class="header-sentinel" data-header-sentinel aria-hidden="true"></div>
 <header class="site-header" data-header data-budget="header">
   <div class="site-header__bar">
     <a class="site-header__logo" href="/" data-budget-ignore>
       <picture>
-        <source type="image/avif" srcset={LOGO.avif} />
-        <img src={LOGO.webp} width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing" decoding="async" />
+        <source type="image/avif" srcset={LOGO.avif} sizes="6rem" />
+        <img src={LOGO.src} srcset={LOGO.webp} sizes="6rem" width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing, Coast to Coast" decoding="async" />
       </picture>
     </a>
     <nav class="site-nav" aria-label="Main">
@@ -35,9 +36,27 @@ const current = (href: string) => path === href || path.startsWith(href);
             </a>
           </li>
         ))}
+        <li class="site-nav__more">
+          <!-- The rest of the site (08 §1: five items, then More). A native disclosure: it opens with no script;
+               motion.ts closes it on Escape, on a click outside and when focus leaves. -->
+          <details data-more>
+            <summary class="site-nav__link label" aria-current={inMore ? 'true' : undefined}>
+              More<svg class="site-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>{inMore && <span class="site-nav__mark" aria-hidden="true"></span>}
+            </summary>
+            <ul class="more">
+              {NAV_MORE.map(({ href, label }) => (
+                <li><a class="more__link label" href={href} aria-current={current(href) ? 'page' : undefined}>{label}</a></li>
+              ))}
+            </ul>
+          </details>
+        </li>
       </ul>
     </nav>
     {PHONE && <a class="site-header__phone label" href={`tel:${PHONE.tel}`} data-budget-ignore>{PHONE.display}</a>}
+    <!-- Music (Dec 17; src/scripts/sound.ts): pressed = the song is playing. Hidden until the script is there. -->
+    <button class="sound round" type="button" data-sound aria-label="Music" aria-pressed="false" hidden data-budget-ignore>
+      <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5.5h3.2L9 1.5v13l-4.8-4H1z" /><path class="sound__on" d="M12 5.2a4 4 0 0 1 0 5.6M14.4 2.8a7.4 7.4 0 0 1 0 10.4" /><path class="sound__off" d="M12.5 5.5l5 5M17.5 5.5l-5 5" /></svg>
+    </button>
     <a class="book book--head" {...bookLink()}><span>Book<span class="site-header__wide"> Online</span></span></a>
     <button class="menu-btn label" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" data-budget-ignore>
       <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
@@ -57,4 +76,5 @@ const current = (href: string) => path === href || path.startsWith(href);
 
 <script>
   import '../scripts/motion.ts';
+  import '../scripts/sound.ts';
 </script>

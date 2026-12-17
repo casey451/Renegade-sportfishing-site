@@ -1,0 +1,156 @@
+---
+// /maxxn/ (Dec 17; v23 08): the family's apparel brand. MAXXN's own official logo, with its own line "Built on
+// Good Times" inside the artwork (each brand's phrase stays with its own artwork, v23); the shop is "coming soon"
+// until a verified store link exists; apparel is never mixed with fishing bookings (no Book button in the page).
+// Featured hat: three approved black-background views (Front, Side, Front & back) with a switcher; the picture
+// opens larger. Then all 17 tiles in v23's groups and order. NO prices, NO stock, NO performance claims: names
+// and pictures only ("Water-Resistant" is the windbreaker's name as the owner corrected it, never "waterproof").
+// Pictures are never cropped: each tile takes its picture's own shape, in rows of even height (flex-grow by
+// aspect ratio); the hat's frame is 3:2 with the picture contained, so switching views does not move the page.
+// Every tile is a real link to its full picture; src/scripts/maxxn.ts turns it into the dialog.
+// Effects by name: arrive, rise (blocks and tiles), press (tiles, buttons).
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { HAT, MAXXN, MAXXN_GROUPS, productLargest, productSet, productSrc, type Product } from '../data/content';
+import { LOGO_MAXXN } from '../data/site';
+
+const HAT_SIZES = '(min-width: 64em) 44vw, 92vw';
+// A tile is about as wide as its shape times the row height (9.5, 15, 18 rem), and may grow to fill its row.
+const tileSizes = (p: Product) => { const ar = p.w / p.h; const w = (row: number) => `${(ar * row * 1.5).toFixed(1)}rem`; return `(min-width: 64em) ${w(18)}, (min-width: 48em) ${w(15)}, min(92vw, ${(ar * 9.5 * 1.1).toFixed(1)}rem)`; };
+const data = (p: Product) => ({ 'data-avif': productSet(p, 'avif'), 'data-webp': productSet(p, 'webp'), 'data-src': productLargest(p), 'data-alt': p.alt, 'data-w': p.w, 'data-h': p.h });
+---
+<Base band="blue" title="MAXXN | Fishing Lifestyle Apparel, Coast to Coast" description="MAXXN: fishing, surf and coastal lifestyle apparel from the family behind Renegade Sportfishing. Online shop coming soon.">
+  <main id="main">
+    <ScenicBand view="blue" eyebrow="Our sister brand" title="MAXXN" x={0.9} y={50} />
+
+    <section class="sec mx">
+      <div class="wrap mx__intro">
+        <div class="mx__brand">
+          <picture data-rise>
+            <source type="image/avif" srcset={LOGO_MAXXN.avif} sizes="(min-width: 48em) 24rem, 66vw" />
+            <img class="mx__logo" src={LOGO_MAXXN.src} srcset={LOGO_MAXXN.webp} sizes="(min-width: 48em) 24rem, 66vw" width={LOGO_MAXXN.w} height={LOGO_MAXXN.h} alt="MAXXN, Coast to Coast. Built on Good Times" loading="lazy" fetchpriority="low" decoding="async" />
+          </picture>
+          <p class="kicker label mx__line" data-rise>{MAXXN.line}</p>
+          <p class="prose" data-rise>{MAXXN.text}</p>
+          <p class="notice" data-rise>{MAXXN.soon}</p>
+        </div>
+
+        <div class="hat" data-hat data-rise>
+          <a class="hat__main" href={productLargest(HAT[0])} aria-haspopup="dialog" aria-label={`Enlarge ${MAXXN.hatName}`} data-mx data-mx-hat data-hat-main data-name={MAXXN.hatName} data-sizes={HAT_SIZES} data-press>
+            <picture>
+              <source type="image/avif" srcset={productSet(HAT[0], 'avif')} sizes={HAT_SIZES} />
+              <img src={productSrc(HAT[0])} srcset={productSet(HAT[0], 'webp')} sizes={HAT_SIZES} alt={HAT[0].alt} width={HAT[0].w} height={HAT[0].h} loading="lazy" fetchpriority="low" decoding="async" />
+            </picture>
+          </a>
+          <div class="hat__bar">
+            <p class="hat__name serif">{MAXXN.hatName}</p>
+            <div class="hat__views" role="group" aria-label="Hat photos">
+              {HAT.map((v, i) => <button class="pill label" type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-view data-href={productLargest(v)} {...data(v)}>{v.view}</button>)}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {MAXXN_GROUPS.map((group) => (
+        <div class="wrap mx__group">
+          <h2 class="h-serif mx__title" data-rise>{group.title}</h2>
+          <ul class="tiles">
+            {group.items.map((p) => (
+              <li class="tile" style={`--ar:${(p.w / p.h).toFixed(4)}`} data-rise>
+                <a class="tile__link" href={productLargest(p)} aria-haspopup="dialog" data-mx data-mx-hat={p.id.startsWith('hat-') ? '' : undefined} data-name={p.id.startsWith('hat-') ? MAXXN.hatName : group.items.length === 3 && group.title.includes('Backpack') ? `${group.title}: ${p.name}` : p.name} data-press>
+                  <picture class="tile__pic">
+                    <source type="image/avif" srcset={productSet(p, 'avif')} sizes={tileSizes(p)} />
+                    <img src={productSrc(p, 0)} srcset={productSet(p, 'webp')} sizes={tileSizes(p)} alt={p.alt} width={p.w} height={p.h} loading="lazy" fetchpriority="low" decoding="async" />
+                  </picture>
+                  <span class="tile__name label">{p.name}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <dialog class="mxd" aria-labelledby="mxd-title" data-mxd data-budget-ignore>
+      <div class="mxd__bar">
+        <h2 class="mxd__title serif" id="mxd-title" data-mxd-title></h2>
+        <button class="round round--lg" type="button" aria-label="Close" autofocus data-mxd-close>
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>
+        </button>
+      </div>
+      <picture class="mxd__pic" data-mxd-pic><source type="image/avif" /><img alt="" /></picture>
+      <div class="mxd__views" role="group" aria-label="Hat photos" data-mxd-views hidden>
+        {HAT.map((v, i) => <button class="pill label" type="button" aria-pressed={i === 0 ? 'true' : 'false'}>{v.view}</button>)}
+      </div>
+    </dialog>
+
+    <PageEnd links={[['/story/', 'Our Story'], ['/experience/', 'The Experience']]} />
+  </main>
+</Base>
+
+<script>
+  import '../scripts/maxxn.ts';
+</script>
+
+<style>
+  .mx__intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: center; }
+  .mx__brand { display: grid; gap: var(--space-5); justify-items: start; }
+  .mx__logo { display: block; width: min(66vw, 24rem); height: auto; margin-left: -0.5rem; }
+  .mx__line { margin: 0; }
+
+  /* The hat: a 3:2 black plate, the picture contained in it whole, whichever view is showing. */
+  .hat { display: grid; gap: var(--space-4); }
+  .hat__main { display: block; aspect-ratio: 3 / 2; background: #000; border: var(--hairline); border-radius: var(--radius); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .hat__main picture { display: block; height: 100%; }
+  .hat__main img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .hat__bar { display: grid; gap: var(--space-3); }
+  .hat__name { font-size: var(--fs-trip); line-height: 1.1; }
+  .hat__views, .mxd__views { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .pill { min-height: var(--tap); padding: 0 1.125rem; border: 1px solid var(--line); border-radius: 2.75rem; color: var(--cream); letter-spacing: 0.14em; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  .pill[aria-pressed='true'] { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+  .pill:active { opacity: 0.85; }
+  @media (prefers-reduced-motion: no-preference) { .pill:active { transform: scale(0.97); } }
+  @media (forced-colors: active) { .pill[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+
+  /* Tiles: rows of even height; each tile is as wide as its picture's shape asks, so nothing is cropped. */
+  /* Product groups far below the screen are not laid out, and their pictures not fetched, until they come near:
+     the first screen (the band, the LCP picture) loads alone. The size hint keeps the scroll bar steady. */
+  .mx__group { margin-top: var(--space-9); content-visibility: auto; contain-intrinsic-size: auto 44rem; }
+  .mx__title { margin-bottom: var(--space-6); }
+  .tiles { --row: 9.5rem; display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-3); }
+  .tile { flex: var(--ar) 1 calc(var(--ar) * var(--row)); max-width: calc(var(--ar) * var(--row) * 1.9); min-width: 0; }
+  .tile__link { display: grid; gap: var(--space-3); color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .tile__pic { display: block; aspect-ratio: var(--ar); background: #000; border-radius: var(--radius); overflow: hidden; }
+  .tile__pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .tile__name { line-height: 1.45; letter-spacing: 0.14em; }
+  @media (hover: hover) {
+    .tile__link:hover .tile__name { text-decoration: underline 1px var(--brass); text-underline-offset: 0.4rem; }
+  }
+
+  /* The enlarged view: the whole picture inside the screen, title and Close above it. */
+  .mxd { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(4 9 15 / 0.96); color: var(--cream); }
+  .mxd[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .mxd::backdrop { background: rgb(4 9 15 / 0.96); }
+  .mxd__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--gutter); padding-top: max(var(--space-3), env(safe-area-inset-top)); }
+  .mxd__title { font-size: var(--fs-trip); line-height: 1.1; }
+  .mxd__pic { display: block; min-height: 0; padding: 0 var(--space-3) var(--space-4); }
+  .mxd__pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .mxd__views { justify-content: center; padding: 0 var(--gutter) max(var(--space-5), env(safe-area-inset-bottom)); }
+  .mxd__views[hidden] { display: none; }
+
+  @media (min-width: 48em) {
+    .tiles { --row: 15rem; gap: var(--space-7) var(--space-4); }
+    .hat__bar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  }
+  @media (min-width: 64em) {
+    .mx__intro { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
+    .mx__brand { grid-column: 1 / span 5; }
+    .hat { grid-column: 7 / -1; }
+    .tiles { --row: 18rem; }
+    .mx__group { margin-top: var(--space-10); }
+  }
+</style>

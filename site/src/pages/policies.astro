@@ -1,0 +1,42 @@
+---
+// /policies/ (Dec 17; v23 14 "Booking & Cancellation Policies"): the six blocks, v23's wording, as numbered
+// hairline rows, then v23's preview notice. Terms Jimmy has not finalized say "pending" exactly as v23 does;
+// nothing here invents a refund amount. Effects by name: arrive, row, rise, line-draw.
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { POLICIES, POLICY_NOTE } from '../data/content';
+---
+<Base band="blue" title="Booking & Cancellation Policies | Renegade Sportfishing" description="Deposits, check-in, cancellations, weather calls and fees for open-party trips and private charters on the Renegade.">
+  <main id="main">
+    <ScenicBand view="blue" eyebrow="Booking & Cancellation" title="Policies" x={0.5} y={40} />
+    <section class="sec">
+      <div class="wrap pol">
+        <p class="lede pol__lede" data-rise>Review the terms before booking an individual ticket or private charter.</p>
+        <ol class="deflist pol__list">
+          {POLICIES.map(([name, text], i) => (
+            <li class="def" data-row={i === POLICIES.length - 1 ? 'last' : ''}>
+              <span class="def__name"><span class="def__n label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{name}</span>
+              <span class="def__text">{text}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="notice pol__note" data-rise>{POLICY_NOTE}</p>
+      </div>
+    </section>
+    <PageEnd links={[['/faq/', 'Questions'], ['/contact/', 'Contact & Directions'], ['/trips/', 'Trips']]} />
+  </main>
+</Base>
+
+<style>
+  .pol { display: grid; gap: var(--space-7); }
+  .pol .def__n { display: block; margin-bottom: var(--space-2); font-family: var(--font-sans); }
+  @media (min-width: 64em) {
+    .pol { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
+    .pol__lede { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+    .pol__list { grid-column: 6 / -1; }
+    .pol__note { grid-column: 6 / -1; }
+  }
+</style>

@@ -1,6 +1,6 @@
 // Word-budget check (packet/02-design-system.md §8). Counts visible words in built HTML and fails over the limits.
 // Mark sections in markup:
-//   data-budget="header|hero|trips|renegade|info|footer|title-band"   -> section total, limit below
+//   data-budget="header|hero|trips|renegade|family|info|footer|title-band"   -> section total, limit below
 //   data-budget="row|step|answer|info-row|info-answer"                -> per-element limit, each instance checked
 //   data-fold                                                         -> counted toward the above-the-fold limit (home, 12)
 //   data-budget-ignore                                                -> not counted (logo, menu button, live readout)
@@ -11,9 +11,13 @@ import { join, relative, sep } from 'node:path';
 
 const dist = process.argv[2] ?? 'dist';
 
-const SECTION_MAX = { header: 8, hero: 16, trips: 70, renegade: 26, info: 16, footer: 25, 'title-band': 6 };
+// Dec 17 (Version 23; notes.md): Jimmy's approved pages and links came in. Header 8 -> 12 (five items and More),
+// footer 25 -> 50 (the two link groups v23 asks for), title band 6 -> 9 (longer page names), home 160 -> 330
+// (the launch special and "Join the Renegade family." with its statement), new home section `family` 130.
+// The hero, 01 Trips, 02 The Renegade and 03/04 Trip Info keep their old limits.
+const SECTION_MAX = { header: 12, hero: 16, trips: 70, renegade: 26, family: 130, info: 16, footer: 50, 'title-band': 9 };
 const ELEMENT_MAX = { row: 12, step: 20, answer: 35, 'info-row': 20, 'info-answer': 35 };
-const PAGE_MAX = { '/': 160, '/404.html': 6 };
+const PAGE_MAX = { '/': 330, '/404.html': 6 };
 const FOLD_MAX = 12;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
