@@ -618,3 +618,5 @@ Owner dashboard, master calendar, create-trip admin, demo checkout, localStorage
 
 **Checked** (`node scripts/v23/sound-check.mjs [--engine webkit]`, Chrome and WebKit, on a server with no byte ranges): first visit fetches nothing and is silent; the first click fetches once and plays at volume 0.32; the next page carries on from the saved second; Mute by keyboard stops it and is saved; after Mute another page and a click start nothing and fetch nothing; the button plays again; reduced motion: no self-start; the button sits between the nav and Book Online. Full `npm test` passes. **Not checked:** a real iPhone, Android or Mac Safari (start on tap, and how iOS treats the blob); how it sounds against the hero video on a phone speaker.
 - **Fable's default to confirm later:** play once per visit (not a loop), volume 0.32, no self-start under reduced motion.
+
+- Dec 17 (Opus): sound.ts fade clamped at 0: the first requestAnimationFrame time can precede performance.now(), which set volume to -0.001 and threw in Chrome on the live site.

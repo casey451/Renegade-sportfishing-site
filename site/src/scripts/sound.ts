@@ -45,7 +45,7 @@ if (button && typeof Audio === 'function') {
   const fade = () => {
     const t0 = performance.now();
     const step = (t: number) => {
-      const k = Math.min(1, (t - t0) / 1600);
+      const k = Math.min(1, Math.max(0, (t - t0) / 1600)); // the first frame time can come before t0
       audio.volume = VOLUME * k; // iOS ignores volume: it simply starts at the phone's own level
       if (k < 1 && wanted) requestAnimationFrame(step);
     };
