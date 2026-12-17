@@ -12,17 +12,17 @@ const [x, y] = map.dot;
 ---
 <a class="map frame" href={DIRECTIONS_HREF} aria-label="Directions to H&M Landing, 2803 Emerson St" data-press>
   <svg class="map__svg" viewBox={`0 0 ${map.w} ${map.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-settle>
-    <rect width={map.w} height={map.h} fill="var(--navy-2)" />
-    <path d={map.water} fill="var(--ink)" fill-rule="evenodd" stroke="rgb(243 235 221 / 0.42)" stroke-width="1" vector-effect="non-scaling-stroke" />
+    <rect width={map.w} height={map.h} fill="var(--panel-2)" />
+    <path d={map.water} fill="var(--ink)" fill-rule="evenodd" stroke="rgb(214 171 60 / 0.6)" stroke-width="1" vector-effect="non-scaling-stroke" />
     <g class="map__dot" data-rise style="--stagger:500ms">
-      <circle cx={x} cy={y} r="26" fill="none" stroke="var(--brass)" stroke-opacity="0.45" stroke-width="1" vector-effect="non-scaling-stroke" />
-      <circle cx={x} cy={y} r="9" fill="var(--brass)" />
+      <circle cx={x} cy={y} r="26" fill="none" stroke="var(--cream)" stroke-opacity="0.7" stroke-width="1" vector-effect="non-scaling-stroke" />
+      <circle cx={x} cy={y} r="9" fill="var(--gold)" />
     </g>
   </svg>
 </a>
 
 <style>
-  .map { display: block; aspect-ratio: 4 / 3; border: var(--hairline); border-radius: var(--radius); -webkit-tap-highlight-color: transparent; }
+  .map { display: block; aspect-ratio: 4 / 3; border: var(--hairline); border-radius: var(--radius-card); -webkit-tap-highlight-color: transparent; }
   .map__svg { display: block; width: 100%; height: 100%; }
   @media (min-width: 48em) { .map { aspect-ratio: 16 / 9; } }
 </style>

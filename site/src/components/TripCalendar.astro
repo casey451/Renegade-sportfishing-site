@@ -90,7 +90,7 @@ const interim = ACTIVE_PROVIDER === 'interim';
 
   /* month grid */
   .cal__grid { width: 100%; table-layout: fixed; border-collapse: collapse; }
-  .cal__wd { padding: 0 0 var(--space-3); color: var(--cream-2); font-weight: 500; text-align: start; }
+  .cal__wd { padding: 0 0 var(--space-3); color: var(--cream-2); font-weight: 700; text-align: start; }
   .cal__wd abbr { text-decoration: none; }
   .cal__grid td { vertical-align: top; height: 7rem; padding: var(--space-3) var(--space-2) var(--space-3) 0; border-top: var(--hairline); }
   .cal__n { display: block; color: var(--cream-2); font-size: var(--fs-small); margin-bottom: var(--space-2); }
@@ -100,18 +100,20 @@ const interim = ACTIVE_PROVIDER === 'interim';
     gap: 2px;
     min-height: var(--tap);
     padding: var(--space-1) var(--space-2);
-    border: 1px solid var(--line);
+    border: 1px solid var(--gold);
     border-radius: var(--radius);
-    color: var(--cream);
+    background: var(--gold); /* v23 `.event`: a mustard block with black type */
+    color: var(--gold-ink);
     text-decoration: none;
     transition: border-color var(--dur-hover) var(--ease), transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
   }
-  .cal__dep-name { font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.1; }
-  .cal__dep-note { color: var(--accent-soft); letter-spacing: 0.08em; }
+  .cal__dep-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: 1.125rem; line-height: 1.1; }
+  .cal__dep-note { color: var(--gold-ink); letter-spacing: 0.06em; }
+  .cal__dep--out { background: var(--panel-2); border-color: var(--line); color: var(--cream-2); }
   .cal__dep--out .cal__dep-note { color: var(--cream-2); }
   .cal__dep:active { transform: scale(0.97); opacity: 0.85; }
   @media (hover: hover) {
-    .cal__dep:hover { border-color: rgb(198 161 91 / 0.6); }
+    .cal__dep:not(.cal__dep--out):hover { background: var(--gold-light); border-color: var(--gold-light); }
   }
 
   /* list */
@@ -130,7 +132,7 @@ const interim = ACTIVE_PROVIDER === 'interim';
   .cal__what { display: grid; gap: var(--space-1); }
   .cal__name { font-size: var(--fs-trip); line-height: 1.1; }
   .cal__go { display: grid; justify-items: end; gap: var(--space-3); }
-  .cal__price { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-price); line-height: 1; }
+  .cal__price { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: var(--fs-price); line-height: 1; color: var(--gold); }
   .cal__wait-long { display: none; }
   @media (min-width: 48em) {
     .cal__row { grid-template-columns: 6rem minmax(0, 1fr) auto; min-height: 7.75rem; }

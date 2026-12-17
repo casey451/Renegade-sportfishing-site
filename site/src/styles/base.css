@@ -5,7 +5,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: var(--header-h); /* nothing hidden under the fixed header (WCAG 2.4.11) */
-  background: var(--navy);
+  background: var(--black);
   color-scheme: dark;
   scrollbar-gutter: stable; /* the menu's scroll lock (overflow: hidden) then shifts nothing (08 §1) */
 }
@@ -33,23 +33,25 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 summary { cursor: pointer; }
 [hidden] { display: none !important; }
 
-/* Display type: Instrument Serif, mixed case, tracking 0 */
+/* Display type: Archivo's condensed heavy cut, always in capitals (v23: Arial Narrow 900, uppercase) */
 h1, h2, h3, .serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: var(--tracking-display);
   line-height: var(--lh-display);
+  text-transform: uppercase;
   text-wrap: balance;
   overflow-wrap: break-word; /* a one-word title only breaks if a reader's own letter spacing makes it wider than the screen (WCAG 1.4.12) */
 }
-em, .italic { font-family: var(--font-serif); font-style: italic; }
+/* Emphasis is weight, never a slanted or script face: the brush lettering lives in the logo artwork only. */
+em, .italic { font-style: normal; font-weight: 700; }
+strong, b { font-weight: 700; }
 
-/* Labels, nav, buttons, eyebrows: Archivo expanded caps */
+/* Labels, nav, buttons, eyebrows: Archivo bold caps (v23: 12–13px bold uppercase) */
 .label {
   font-family: var(--font-sans);
   font-size: var(--fs-label);
-  font-weight: 500;
-  font-stretch: 125%;
+  font-weight: 700;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   line-height: 1.2;
@@ -75,11 +77,11 @@ em, .italic { font-family: var(--font-serif); font-style: italic; }
   padding: 0 var(--space-5);
   background: var(--ink);
   color: var(--cream);
-  border: 1px solid var(--brass);
+  border: 1px solid var(--gold);
   border-radius: var(--radius);
   font-size: var(--fs-label);
   font-weight: 500;
-  font-stretch: 125%;
+ 
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   text-decoration: none;

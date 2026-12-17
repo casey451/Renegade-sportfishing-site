@@ -18,8 +18,8 @@ const year = new Date().getFullYear();
   <div class="footer__inner">
     <a class="footer__logo" href="/" data-budget-ignore data-rise>
       <picture>
-        <source type="image/avif" srcset={LOGO.avif} sizes="(min-width: 64em) 26rem, 18rem" />
-        <img src={LOGO.src} srcset={LOGO.webp} sizes="(min-width: 64em) 26rem, 18rem" width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing, Coast to Coast. Founded on Old Testament Values" loading="lazy" decoding="async" />
+        <source type="image/avif" srcset={LOGO.avif} sizes="(min-width: 64em) 24rem, (min-width: 48em) 20rem, 16rem" />
+        <img src={LOGO.src} srcset={LOGO.webp} sizes="(min-width: 64em) 24rem, (min-width: 48em) 20rem, 16rem" width={LOGO.w} height={LOGO.h} alt="Renegade Sportfishing, Coast to Coast. Founded on Old Testament Values" loading="lazy" decoding="async" />
       </picture>
     </a>
     <nav class="footer__nav" aria-label="Site">
@@ -48,35 +48,40 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer { background: var(--ink); padding: 4.5rem var(--gutter) calc(2.5rem + env(safe-area-inset-bottom)); }
-  .footer__inner { display: grid; justify-items: center; gap: var(--space-5); max-width: var(--max-width); margin-inline: auto; text-align: center; }
-  .footer__logo { display: block; width: 18rem; max-width: 100%; } /* 288: the full mark, never upscaled (files 440 and 880) */
+  /* Dec 17 restyle: v23's grouped footer. A panel a shade off the page under a mustard rule; the full logo at the
+     left, the two groups beside it, then a ruled line of small print. Phones: logo, the two groups side by side,
+     the small print stacked. */
+  .footer { background: var(--foot); border-top: 1px solid var(--gold); padding: var(--space-7) var(--gutter) calc(var(--space-5) + env(safe-area-inset-bottom)); }
+  .footer__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); max-width: var(--max-width); margin-inline: auto; }
+  .footer__logo { display: block; width: 16rem; max-width: 100%; margin-left: -0.375rem; } /* the full mark, never upscaled (files 440 and 880) */
   .footer__logo img { width: 100%; height: auto; }
-  .footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); width: 100%; max-width: 30rem; margin-top: var(--space-5); text-align: start; }
-  .footer__head { margin: 0 0 var(--space-2); color: var(--accent-soft); }
-  .footer__group a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--cream-2); text-decoration: none; }
-  .footer__meta { --rule: var(--line); display: grid; justify-items: center; gap: var(--space-1); width: 100%; margin-top: var(--space-5); padding-top: var(--space-5); color: var(--cream-2); }
+  .footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }
+  .footer__head { margin: 0 0 var(--space-2); color: var(--cream); letter-spacing: 0.12em; }
+  .footer__group a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--cream-2); font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; text-transform: none; text-decoration: none; }
+  .footer__meta { --rule: var(--line); display: grid; gap: 0; padding-top: var(--space-4); color: var(--cream-2); font-size: 0.75rem; letter-spacing: 0.06em; }
   .footer__meta p { margin: 0; }
   .footer__meta a { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; text-decoration: none; }
-  .footer__addr { display: flex; flex-direction: column; align-items: center; column-gap: 0.5em; padding-top: var(--space-3); }
-  .footer__sep { display: none; }
-  @media (min-width: 30em) {
-    .footer__addr { flex-direction: row; justify-content: center; padding-top: 0; }
-    .footer__sep { display: inline; }
-  }
-  .footer__links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.5rem; }
-  .footer__copy { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); flex-wrap: wrap; justify-content: center; text-align: center; }
+  .footer__addr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5em; }
+  .footer__addr a { color: var(--gold); }
+  .footer__links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; }
+  .footer__copy { display: flex; align-items: center; gap: 0.5em; min-height: var(--tap); flex-wrap: wrap; }
   @media (hover: hover) {
-    .footer :is(.footer__meta, .footer__group) a:hover { color: var(--cream); text-decoration: underline 1px var(--cream); text-underline-offset: 0.5rem; }
+    .footer :is(.footer__meta, .footer__group) a:hover { color: var(--gold); }
+  }
+  @media (min-width: 48em) {
+    .footer { padding-top: var(--space-8); }
+    .footer__inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr); column-gap: var(--space-7); }
+    .footer__logo { width: 20rem; }
+    .footer__meta { grid-column: 1 / -1; grid-template-columns: 1fr auto; column-gap: var(--space-5); align-items: center; }
+    .footer__copy { grid-column: 1 / -1; }
   }
   @media (min-width: 64em) {
-    .footer { padding: 6rem var(--gutter) 3rem; }
-    .footer__logo { width: 26rem; } /* 416 */
-    .footer__nav { max-width: 36rem; margin-top: var(--space-6); }
-  }
-  @media (min-width: 64em) { /* address left, links right, the © line centred under them (one row of all three runs out of room at 1440) */
-    .footer__meta { grid-template-columns: 1fr auto; column-gap: var(--space-5); row-gap: var(--space-3); align-items: center; justify-items: start; }
+    .footer__inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr); column-gap: var(--space-9); }
+    .footer__logo { width: 24rem; }
+    .footer__nav { justify-self: end; width: 100%; max-width: 34rem; }
+    .footer__meta { grid-template-columns: auto 1fr auto; }
     .footer__addr, .footer__links { flex-wrap: nowrap; white-space: nowrap; }
-    .footer__copy { grid-column: 1 / -1; justify-self: center; white-space: nowrap; }
+    .footer__links { justify-self: center; }
+    .footer__copy { grid-column: auto; grid-row: 1; grid-column-start: 3; white-space: nowrap; }
   }
 </style>

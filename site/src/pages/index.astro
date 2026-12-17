@@ -158,10 +158,11 @@ const localBusiness = {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.58) 24%, rgb(7 17 28 / 0) 52%); /* "02" at 4.5:1 over the bright hull (05 task 15) */
+    background: linear-gradient(rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.58) 24%, rgb(0 0 0 / 0) 52%); /* "02" at 4.5:1 over the bright hull (05 task 15) */
     pointer-events: none;
   }
   .vessel__head .idx { color: var(--accent-on-photo); } /* over the photo (05 task 15) */
+  .vessel__head .sec__title { text-shadow: 0 2px 1.5rem rgb(0 0 0 / 0.5); }
   .vessel__photo :global(.shot__img) { object-position: 46% 50%; }
   .vessel__photo :global(.shot__tag) { z-index: 1; left: auto; right: 0.75rem; top: calc(var(--header-h) + 0.75rem); bottom: auto; }
   .vessel__text {
@@ -178,49 +179,59 @@ const localBusiness = {
     position: relative;
     margin-top: auto;
     padding-top: var(--space-9);
-    background: linear-gradient(rgb(7 17 28 / 0), rgb(7 17 28 / 0.82) 8rem, rgb(7 17 28 / 0.95) 14rem, var(--ink) 22rem);
+    background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.82) 8rem, rgb(0 0 0 / 0.95) 14rem, var(--ink) 22rem);
   }
-  .vessel__slogan { max-width: 9.5em; padding-bottom: var(--space-7); }
+  .vessel__slogan { max-width: 9.5em; padding-bottom: var(--space-7); color: var(--accent-on-photo); text-shadow: 0 1px 1rem rgb(0 0 0 / 0.6); }
   .vessel__more { position: absolute; right: var(--gutter); bottom: 1.0625rem; } /* the sixth cell of the stat grid */
   .home-info__all { margin-top: var(--space-6); }
 
   /* 03 the family: the statement set as a pull quote, then three pictures that lead on, then two plain rows. */
   .family__text { display: grid; gap: var(--space-5); margin-top: var(--space-7); }
   .explore { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); margin-top: var(--space-8); }
-  .explore__link { display: grid; gap: var(--space-2); color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  .explore__name { margin-top: var(--space-3); font-size: var(--fs-trip); line-height: 1.1; }
-  .explore__line { color: var(--cream-2); }
-  .family__more { margin-top: var(--space-8); }
+  /* Dec 17 restyle: v23's photo cards. The picture, whole, on top; the name and a line on the panel under it. */
+  .explore__link { display: grid; gap: var(--space-2); height: 100%; align-content: start; padding-bottom: var(--space-5); background: var(--panel); border: var(--hairline); border-radius: var(--radius-card); overflow: hidden; color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: border-color var(--dur-hover) var(--ease), transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  .explore__link :global(.pic__frame) { border-radius: 0; }
+  .explore__link :global(.pic__frame)::after { border-width: 0 0 1px; }
+  .explore__name { margin-top: var(--space-4); padding-inline: var(--space-5); font-size: var(--fs-trip); line-height: 1.1; }
+  .explore__line { padding-inline: var(--space-5); color: var(--cream-2); }
+  /* and its two plain cards (v23 `.grid.two`) */
+  .family__more { gap: var(--space-5); }
+  .family__more li { --rule: transparent; }
+  .family__more li::after { display: none; }
+  .family__row { height: 100%; grid-template-columns: minmax(0, 1fr); align-content: start; padding: var(--space-5); background: var(--panel); border: var(--hairline); border-top: 2px solid var(--gold); border-radius: 0 0 var(--radius-card) var(--radius-card); transition: border-color var(--dur-hover) var(--ease); }
+  .family__more { margin-top: var(--space-5); }
   .family__row { color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
   @media (hover: hover) {
-    .explore__link:hover .explore__name, .family__row:hover .def__name { text-decoration: underline 1px var(--brass); text-underline-offset: 0.35rem; }
+    .explore__link:hover, .family__row:hover { border-color: var(--gold); }
+    .explore__link:hover .explore__name, .family__row:hover .def__name { color: var(--gold); }
   }
 
   @media (min-width: 48em) {
     .vessel__slogan { max-width: none; }
     .vessel__more { position: static; margin-bottom: var(--space-6); } /* five stats across: the link closes the block */
     .explore { display: flex; gap: var(--space-5); align-items: start; } /* each as wide as its shape asks: the two pictures stand the same height */
-    .explore__cell { flex: var(--ar) 1 0; min-width: 0; }
+    .explore__cell { flex: var(--ar) 1 0; min-width: 0; align-self: stretch; }
+    .family__more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 64em) {
     .vessel { height: min(88svh, 51.25rem); min-height: 38rem; overflow: hidden; }
     .vessel .vessel__photo { position: absolute; inset: 0; height: auto; }
     .vessel__photo::after {
       background:
-        linear-gradient(rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.48) 18%, rgb(7 17 28 / 0) 45%), /* "02" and the title over the sky (05 task 15) */
+        linear-gradient(rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.48) 18%, rgb(0 0 0 / 0) 45%), /* "02" and the title over the sky (05 task 15) */
         /* See inside sits on the hull, top right: a soft shade behind it keeps it at 4.5:1 (was 1.8:1; 05 task 15) */
-        radial-gradient(24rem 11rem at calc(100% - var(--gutter) - 3rem) calc(var(--space-9) + var(--space-5) + 0.75rem), rgb(7 17 28 / 0.78), rgb(7 17 28 / 0.5) 45%, rgb(7 17 28 / 0) 100%),
-        radial-gradient(70% 90% at 0% 100%, rgb(7 17 28 / 0.5), rgb(7 17 28 / 0) 100%);
+        radial-gradient(24rem 11rem at calc(100% - var(--gutter) - 3rem) calc(var(--space-9) + var(--space-5) + 0.75rem), rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.5) 45%, rgb(0 0 0 / 0) 100%),
+        radial-gradient(70% 90% at 0% 100%, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 100%);
     }
     .vessel__photo :global(.shot__img) { object-position: 65% 45%; }
     .vessel__photo :global(.shot__tag) { top: 46%; right: var(--gutter); }
     .vessel__text { height: 100%; min-height: 0; margin-top: 0; padding-top: var(--space-9); }
-    .vessel__lower { position: static; padding-top: var(--space-8); background: linear-gradient(rgb(7 17 28 / 0), rgb(7 17 28 / 0.6) 7rem, rgb(7 17 28 / 0.9)); }
+    .vessel__lower { position: static; padding-top: var(--space-8); background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.74) 6rem, rgb(0 0 0 / 0.94)); } /* Dec 17: deeper, the slogan is mustard now (3:1 at dawn) */
     .vessel__slogan { padding-bottom: var(--space-6); }
     .vessel__more { position: absolute; top: calc(var(--space-9) + var(--space-5)); right: var(--gutter); bottom: auto; margin: 0; }
     .family__head { max-width: 46rem; }
     .family__text { margin-left: calc((100% + var(--col-gap)) / 12 * 5); margin-top: var(--space-6); }
-    .explore { margin-top: var(--space-9); gap: var(--space-6); max-width: 62rem; margin-left: auto; }
+    .explore { margin-top: var(--space-8); gap: var(--space-5); }
     .home-info__all { margin-top: var(--space-7); }
   }
 </style>

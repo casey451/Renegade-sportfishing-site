@@ -4,9 +4,13 @@
 /* ---------- column, section, rail ---------- */
 .wrap { width: 100%; max-width: var(--max-width); margin-inline: auto; padding-inline: var(--gutter); }
 .sec { padding-block: var(--section-pad); }
-.idx { display: block; margin-bottom: var(--space-4); color: var(--accent-soft); }
+/* A section opens the way v23's pages do: a short mustard bar, then the title in heavy capitals. The index
+   number rides beside the bar as a mustard eyebrow. */
+.idx { display: flex; align-items: center; gap: 0.75rem; margin-bottom: var(--space-4); color: var(--gold); letter-spacing: 0.2em; }
+.idx::before { content: ''; width: 3rem; height: var(--bar); background: var(--gold); flex: none; }
 .sec__title { font-size: var(--fs-section); line-height: var(--lh-display); }
-.slogan { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-slogan); line-height: 1.05; text-wrap: balance; }
+/* The faith line and other mottoes: mustard capitals. (The brush lettering itself lives in the logo artwork.) */
+.slogan { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.035em; font-size: var(--fs-slogan); line-height: 1.05; text-wrap: balance; color: var(--gold); }
 
 /* The rail (§2.1, O4): one two-part layout for every list section. Phone: a stack. Desktop: title rail in
    columns 1–4, list in 6–12, column 5 empty. Children: .rail__head, .rail__aside (card or link), .rail__list,
@@ -44,7 +48,7 @@
   height: var(--band-h);
   overflow: clip;
   isolation: isolate;
-  background: linear-gradient(var(--navy-2), var(--navy)); /* until the plate arrives */
+  background: linear-gradient(115deg, #171714, var(--black)); /* v23's page head, until the plate arrives */
 }
 .band--quiet { --band-h: 340px; }
 .band--two { --band-h: clamp(400px, 58svh, 500px); } /* a title on two lines (phones): room for it under the horizon */
@@ -67,9 +71,9 @@
     /* Measured over the dawn and day plates (05 task 15, scripts/a11y-audit.mjs): the header's top shade and the
        text corner are deep enough for the nav, Book Online and the brass eyebrow at 4.5:1 (were 3.6 and 1.8).
        Dec 15: measured again over the scenery plates (a sun in the sky, glitter on the water): top shade deeper. */
-    linear-gradient(rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.52) 4.5rem, rgb(7 17 28 / 0) 9rem),
-    radial-gradient(110% 95% at 0% 100%, rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.62) 50%, rgb(7 17 28 / 0) 100%),
-    linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy)); /* the bottom 40% fades into the page */
+    linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
+    radial-gradient(110% 100% at 0% 100%, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.7) 50%, rgb(0 0 0 / 0) 100%),
+    linear-gradient(rgb(11 11 10 / 0) 60%, var(--black)); /* the bottom 40% fades into the page */
 }
 .band__text {
   position: absolute;
@@ -82,29 +86,31 @@
   margin-inline: auto;
   padding: 0 var(--gutter) var(--space-6);
 }
-.band__eyebrow { color: var(--accent-on-photo); }
-.band__title { font-size: var(--fs-page-title); line-height: var(--lh-title); }
+.band__eyebrow { color: var(--accent-on-photo); letter-spacing: 0.2em; }
+.band__title { font-size: var(--fs-page-title); line-height: var(--lh-title); text-shadow: 0 2px 1.5rem rgb(0 0 0 / 0.5); }
+/* v23's page head: the short mustard bar over the title */
+.band__text::before { content: ''; width: 4.5rem; height: var(--bar); background: var(--gold); }
 .band--quiet .band__title { font-size: var(--fs-section); line-height: var(--lh-display); }
-/* Long titles (Dec 17: "Experience", "Innovation on the Water", "Contact & Directions"): 68 at 390, one line from tablet up. */
-.band--long .band__title { font-size: min(17.4vw, 4.5rem); line-height: 0.96; }
+/* Long titles (Dec 17: "Experience", "Innovation on the Water", "Contact & Directions"): 52 at 390, one line from tablet up. */
+.band--long .band__title { font-size: min(13.4vw, 3.5rem); line-height: 0.98; }
 /* The short legal band puts its eyebrow on the horizon, over the brightest sky: a deeper corner (05 task 15). */
 .band--quiet .band__scrim {
   background:
-    linear-gradient(rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.52) 4.5rem, rgb(7 17 28 / 0) 9rem),
-    radial-gradient(120% 115% at 0% 100%, rgb(7 17 28 / 0.86), rgb(7 17 28 / 0.7) 50%, rgb(7 17 28 / 0) 100%),
-    linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy));
+    linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
+    radial-gradient(130% 130% at 0% 100%, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.82) 55%, rgb(0 0 0 / 0) 100%),
+    linear-gradient(rgb(11 11 10 / 0) 60%, var(--black));
 }
 /* A line box for `arrive`: clipped, padded so no ascender or descender is cut, and no taller than its line. */
-.line { display: block; overflow: hidden; padding: 0.14em 0.06em 0.2em; margin: -0.14em -0.06em -0.2em; }
+.line { display: block; overflow: hidden; padding: 0.1em 0.06em 0.1em; margin: -0.1em -0.06em -0.1em; }
 .line > span { display: block; }
 /* Phones: the band is nearly square, so the eyebrow sits close under the horizon, where the scenery plates are
    brightest (sun path, marine layer). A deeper, wider corner there (measured Dec 15, scripts/a11y-audit.mjs). */
 @media (max-width: 47.99em) {
   .band:not(.band--quiet) .band__scrim {
     background:
-      linear-gradient(rgb(7 17 28 / 0.82), rgb(7 17 28 / 0.52) 4.5rem, rgb(7 17 28 / 0) 9rem),
-      radial-gradient(150% 120% at 0% 100%, rgb(7 17 28 / 0.88), rgb(7 17 28 / 0.74) 55%, rgb(7 17 28 / 0) 100%),
-      linear-gradient(rgb(12 29 46 / 0) 60%, var(--navy));
+      linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
+      radial-gradient(150% 125% at 0% 100%, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.8) 58%, rgb(0 0 0 / 0) 100%),
+      linear-gradient(rgb(11 11 10 / 0) 60%, var(--black));
   }
 }
 @media (min-width: 48em) {
@@ -112,27 +118,25 @@
   .band--quiet { --band-h: 400px; }
   .band__fill { left: calc(var(--band-x, 0.5) * -25%); width: 125%; }
   .line { display: inline-block; vertical-align: top; }
-  .band--long .band__title { font-size: min(8.6vw, 6.75rem); }
+  .band--long .band__title { font-size: min(7vw, 5.5rem); }
 }
 @media (min-width: 64em) {
   .band, .band--two { --band-h: clamp(30rem, 58svh, 38.75rem); }
   .band--quiet { --band-h: 30rem; }
   .band__text { padding-bottom: var(--space-7); gap: var(--space-5); }
-  .band__eyebrow { display: flex; align-items: center; gap: 0.875rem; }
-  .band__eyebrow::before { content: ''; width: 2.75rem; height: 1px; background: currentColor; opacity: 0.8; }
 }
 
 /* ---------- photo frames ---------- */
-.frame { overflow: hidden; background: var(--navy-2); }
+.frame { overflow: hidden; background: var(--panel); }
 .frame:not([data-hold]) { position: relative; } /* a held frame is sticky (motion.css `hold`), which positions it too */
 .shot, .shot__img { display: block; width: 100%; height: 100%; }
 .shot__img { object-fit: cover; }
 .shot__drift .shot { position: absolute; inset: 0; }
 /* ---------- real pictures (components/Pic.astro; Dec 17) ----------
-   The frame IS the picture's shape (--ar), so a real picture is never cropped. A hairline and 2px corners, like
-   a print laid on the page. */
+   The frame IS the picture's shape (--ar), so a real picture is never cropped. A border and 3px corners, like
+   v23's bordered pictures. */
 .pic { margin: 0; }
-.pic__frame { position: relative; aspect-ratio: var(--ar); background: var(--navy-2); border-radius: var(--radius); overflow: hidden; }
+.pic__frame { position: relative; aspect-ratio: var(--ar); background: var(--panel); border-radius: var(--radius-card); overflow: hidden; }
 .pic__frame::after { content: ''; position: absolute; inset: 0; border: var(--hairline); border-radius: inherit; pointer-events: none; }
 .pic__frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pic__tag {
@@ -141,10 +145,10 @@
   bottom: 0.75rem;
   padding: 0.4375rem 0.625rem 0.375rem;
   border-radius: var(--radius);
-  background: rgb(7 17 28 / 0.78);
+  background: rgb(0 0 0 / 0.8);
   color: var(--cream);
   font-size: 0.6875rem;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   line-height: 1;
   pointer-events: none;
 }
@@ -152,22 +156,25 @@
 
 /* ---------- long-form pages (Dec 17: story, experience, galley, crew, …) ----------
    One reading column and one two-part split, both on the 12-column grid the rail uses. Type in use only. */
-.lede { font-family: var(--font-serif); font-size: var(--fs-trip); line-height: 1.18; text-wrap: pretty; max-width: 26em; }
+/* A statement: larger cream text in the text face (v23's family statement). */
+.lede { font-size: var(--fs-lede); line-height: 1.5; text-wrap: pretty; max-width: 34em; color: var(--cream); }
 .prose { display: grid; gap: var(--space-5); max-width: 36em; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--cream); }
 .prose--dim { color: var(--cream-2); }
-.kicker { display: block; margin-bottom: var(--space-4); color: var(--accent-soft); }
+.kicker { display: flex; align-items: center; gap: 0.75rem; margin-bottom: var(--space-4); color: var(--gold); letter-spacing: 0.2em; }
+.kicker::before { content: ''; width: 3rem; height: var(--bar); background: var(--gold); flex: none; }
 .h-serif { font-size: var(--fs-stat); line-height: 1.02; text-wrap: balance; }
 .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); align-items: start; }
 .duo__text { display: grid; gap: var(--space-5); align-content: start; }
 .links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
-/* A quiet notice: a brass rule on the left, the words in the secondary colour. For "coming soon", "pending", conditions. */
-.notice { position: relative; padding: var(--space-1) 0 var(--space-1) var(--space-5); color: var(--cream-2); font-size: var(--fs-body); line-height: var(--lh-body); max-width: 36em; }
-.notice::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--brass); }
-.notice strong { display: block; color: var(--cream); font-weight: 500; }
-/* Hairline definition rows: a serif name, a line of text. The benefits, the galley list, the policies. */
+/* A notice (v23 `.notice`): a warm dark panel with a mustard edge. For "coming soon", "pending", conditions. */
+.notice { position: relative; padding: var(--space-4) var(--space-5); background: #201b10; color: var(--cream); font-size: var(--fs-body); line-height: var(--lh-body); max-width: 36em; }
+.notice::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); }
+.notice strong { display: block; color: var(--cream); font-weight: 700; }
+/* Definition rows (v23 `.feature`): a name in capitals, a line of text, ruled above. The benefits, the galley list, the policies. */
 .deflist { display: grid; }
 .def { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding-block: var(--space-5); }
-.def__name { font-family: var(--font-serif); font-size: var(--fs-trip); line-height: 1.1; }
+.def__text strong, .prose strong { color: var(--cream); }
+.def__name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: var(--fs-trip); line-height: 1.1; }
 .def__text { color: var(--cream-2); font-size: var(--fs-body); line-height: var(--lh-body); max-width: 34em; }
 .def__n { color: var(--accent-soft); }
 @media (min-width: 48em) {
@@ -176,7 +183,7 @@
   .duo > :last-child { grid-column: 5 / -1; padding-left: var(--space-5); }
   .duo--flip > :first-child { grid-column: 5 / -1; grid-row: 1; padding-left: var(--space-5); }
   .duo--flip > :last-child { grid-column: 1 / span 4; grid-row: 1; padding-left: 0; }
-  .def { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--col-gap); align-items: baseline; }
+  .def:not(.family__row) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--col-gap); align-items: baseline; }
 }
 @media (min-width: 64em) {
   .duo { grid-template-columns: repeat(12, minmax(0, 1fr)); }

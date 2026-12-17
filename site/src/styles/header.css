@@ -19,18 +19,16 @@
   color: var(--cream);
   view-transition-name: site-header; /* holds still during page-fade (§4.1) */
 }
-/* Solid state: ink 92% and a hairline, faded by opacity (no blur, O8). Transparent at the top, where the
-   hero or scenic band carries its own top scrim. */
+/* Dec 17 restyle: the bar is solid black from the top of every page, with a mustard rule under it (v23's
+   sticky header). The rule is dim; the tide-line fills it to full mustard as the page is read. `data-solid`
+   (motion.ts) is still set past 80px and no longer changes anything. */
 .site-header::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgb(7 17 28 / 0.92);
-  border-bottom: var(--hairline);
-  opacity: 0;
-  transition: opacity var(--dur-menu) linear;
+  background: var(--ink);
+  border-bottom: 1px solid #6e5a25; /* mustard at half strength over black */
 }
-.site-header[data-solid]::before { opacity: 1; }
 
 .site-header__bar {
   position: relative;
@@ -61,17 +59,17 @@
 .site-header__wide { display: none; }
 
 /* Music (Dec 17): a 40px round button in the bar, 44px target. Pressed = playing (waves); not pressed = a cross. */
-.sound { position: relative; width: 2.5rem; height: 2.5rem; background: rgb(7 17 28 / 0.37); }
+.sound { position: relative; width: 2.5rem; height: 2.5rem; }
 .sound[hidden] { display: none; }
 .sound::after { content: ''; position: absolute; inset: -2px; }
 .sound svg { width: 1.125rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
 .sound[aria-pressed='true'] .sound__off, .sound[aria-pressed='false'] .sound__on { display: none; }
-.sound[aria-pressed='true'] { border-color: rgb(198 161 91 / 0.8); color: var(--brass-light); }
+.sound[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
 /* While the song waits for a tap the button wears the `glow` effect (motion.css): a brass ring and halo. */
 
 /* Under 375 px the bar has no room for it: it sits just under the bar, at the right. */
 @media (max-width: 23.4em) {
-  .sound { position: fixed; top: calc(var(--header-h) + var(--space-2)); right: var(--gutter); background: rgb(7 17 28 / 0.78); }
+  .sound { position: fixed; top: calc(var(--header-h) + var(--space-2)); right: var(--gutter); background: var(--ink); }
   .menu-open .sound { display: none; }
 }
 
@@ -109,7 +107,7 @@
 
 /* Desktop nav (from 1024px, O11) */
 .site-nav { display: none; }
-.site-nav > ul { display: flex; gap: clamp(1.25rem, 2.2vw, 2.5rem); }
+.site-nav > ul { display: flex; gap: clamp(1rem, 1.9vw, 2rem); }
 .site-nav__link {
   position: relative;
   display: inline-flex;
@@ -120,7 +118,13 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
 }
-/* hover: a 1px cream underline draws from the left; active page: the 2px brass nav-mark, 8px under the label */
+/* hover: the label turns mustard and a mustard underline draws from the left; active page: mustard label
+   (v23 `.active`) over the 2px mustard nav-mark */
+.site-nav__link[aria-current] { color: var(--gold); }
+@media (hover: hover) {
+  .site-nav__link { transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease), color var(--dur-hover) var(--ease); }
+  .site-nav__link:hover { color: var(--gold); }
+}
 .site-nav__link::after, .site-nav__mark {
   content: '';
   position: absolute;
@@ -130,8 +134,9 @@
   pointer-events: none;
 }
 .site-nav__link::after {
-  height: 1px;
-  background: var(--cream);
+  height: 2px;
+  margin-top: -0.5px;
+  background: var(--gold);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform var(--dur-hover) var(--ease);
@@ -139,7 +144,7 @@
 .site-nav__mark {
   height: 2px;
   margin-top: -0.5px;
-  background: var(--brass);
+  background: var(--gold);
   view-transition-name: nav-mark;
 }
 @media (hover: hover) {
@@ -160,8 +165,9 @@
   min-width: 15rem;
   padding: var(--space-3) 0;
   border: var(--hairline);
-  border-radius: var(--radius);
-  background: rgb(7 17 28 / 0.97);
+  border-top: 2px solid var(--gold);
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--panel);
 }
 .more__link {
   display: flex;
@@ -173,10 +179,10 @@
   white-space: nowrap;
   transition: opacity var(--dur-tap) var(--ease);
 }
-.more__link[aria-current] { color: var(--brass-light); }
+.more__link[aria-current] { color: var(--gold); }
 .more__link:active { opacity: 0.85; }
 @media (hover: hover) {
-  .more__link:hover { background: rgb(243 235 221 / 0.06); }
+  .more__link:hover { background: var(--panel-2); color: var(--gold); }
 }
 .site-header__phone {
   display: none;
@@ -187,7 +193,7 @@
   white-space: nowrap;
 }
 
-/* Tide-line: 2px brass on the lower edge, over the rule. Shown only where motion.css can drive it. */
+/* Tide-line: 2px mustard on the lower edge, over the rule. Shown only where motion.css can drive it. */
 .site-header__tide {
   display: none;
   position: absolute;
@@ -196,7 +202,7 @@
   bottom: 0;
   z-index: 1;
   height: 2px;
-  background: var(--brass);
+  background: var(--gold);
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -267,28 +273,29 @@
 .menu__num { width: 2.875rem; flex: none; color: var(--accent-soft); }
 .menu__name {
   position: relative;
-  font-family: var(--font-serif);
-  /* 44px (Dec 17; was 60 with three items); under 320 it shrinks so "The Renegade" (4.73 em wide) fits on one line */
-  font-size: min(2.75rem, calc((100vw - 2 * var(--gutter) - 2.875rem) / 4.8));
+  font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display);
+  /* 40px; under 375 it shrinks so "THE RENEGADE" (6.6 em wide in the display cut) fits on one line */
+  font-size: min(2.5rem, calc((100vw - 2 * var(--gutter) - 2.875rem) / 6.7));
   line-height: 1;
   white-space: nowrap;
 }
-/* current page: a 32px brass bar under the item */
+/* current page: mustard, with a 32px mustard bar under the item */
+.menu__link[aria-current] .menu__name { color: var(--gold); }
 .menu__link[aria-current] .menu__name::after {
   content: '';
   position: absolute;
-  left: 0.04em;
-  bottom: -0.75rem;
+  left: 0.02em;
+  bottom: -0.625rem;
   width: 2rem;
-  height: 2px;
-  background: var(--brass);
+  height: 3px;
+  background: var(--gold);
   transform-origin: left; /* it draws in with the menu (motion.css) */
 }
 
 /* The second list: the rest of the site in label caps, two across, 44px targets. */
 .menu__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); margin-top: var(--space-5); }
 .menu__sub { display: flex; align-items: center; min-height: var(--tap); color: var(--cream-2); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.menu__sub[aria-current] { color: var(--brass-light); }
+.menu__sub[aria-current] { color: var(--gold); }
 .menu__sub:active { opacity: 0.85; }
 .menu__actions { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
 .book--xl { min-height: 4rem; width: 100%; }
@@ -304,9 +311,8 @@
 }
 .menu__addr { color: var(--cream-2); }
 .menu__slogan {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: 1.375rem;
+  font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.05em;
+  font-size: 1.25rem;
   line-height: 1.2;
   color: var(--accent-soft);
 }
@@ -315,8 +321,8 @@
 @media (min-width: 48em) {
   .menu__inner { max-width: calc(30rem + 2 * var(--gutter)); }
   .menu__foot { text-align: left; } /* the column sits at the left, so its foot does too (05 task 4b) */
-  .menu__name { font-size: 3.25rem; }
-  .menu__slogan { font-size: 1.625rem; }
+  .menu__name { font-size: 3rem; }
+  .menu__slogan { font-size: 1.5rem; }
 }
 /* Short screens: rows drop to 64px */
 @media (max-height: 43.74em) {

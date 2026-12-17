@@ -104,14 +104,15 @@ const data = (p: Product) => ({ 'data-avif': productSet(p, 'avif'), 'data-webp':
 
   /* The hat: a 3:2 black plate, the picture contained in it whole, whichever view is showing. */
   .hat { display: grid; gap: var(--space-4); }
-  .hat__main { display: block; aspect-ratio: 3 / 2; background: #000; border: var(--hairline); border-radius: var(--radius); overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .hat__main { display: block; aspect-ratio: 3 / 2; background: #000; border: var(--hairline); border-radius: var(--radius-card); overflow: hidden; -webkit-tap-highlight-color: transparent; }
   .hat__main picture { display: block; height: 100%; }
   .hat__main img { display: block; width: 100%; height: 100%; object-fit: contain; }
   .hat__bar { display: grid; gap: var(--space-3); }
   .hat__name { font-size: var(--fs-trip); line-height: 1.1; }
   .hat__views, .mxd__views { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .pill { min-height: var(--tap); padding: 0 1.125rem; border: 1px solid var(--line); border-radius: 2.75rem; color: var(--cream); letter-spacing: 0.14em; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
-  .pill[aria-pressed='true'] { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+  .pill { min-height: var(--tap); padding: 0 1.125rem; border: 1px solid var(--line-ui); border-radius: var(--radius); background: var(--panel); color: var(--cream); letter-spacing: 0.09em; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  .pill[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  @media (hover: hover) { .pill:not([aria-pressed='true']):hover { border-color: var(--gold); } }
   .pill:active { opacity: 0.85; }
   @media (prefers-reduced-motion: no-preference) { .pill:active { transform: scale(0.97); } }
   @media (forced-colors: active) { .pill[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
@@ -121,20 +122,22 @@ const data = (p: Product) => ({ 'data-avif': productSet(p, 'avif'), 'data-webp':
      the first screen (the band, the LCP picture) loads alone. The size hint keeps the scroll bar steady. */
   .mx__group { margin-top: var(--space-9); content-visibility: auto; contain-intrinsic-size: auto 44rem; }
   .mx__title { margin-bottom: var(--space-6); }
-  .tiles { --row: 9.5rem; display: flex; flex-wrap: wrap; gap: var(--space-6) var(--space-3); }
+  .tiles { --row: 9.5rem; display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-3); }
   .tile { flex: var(--ar) 1 calc(var(--ar) * var(--row)); max-width: calc(var(--ar) * var(--row) * 1.9); min-width: 0; }
-  .tile__link { display: grid; gap: var(--space-3); color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-  .tile__pic { display: block; aspect-ratio: var(--ar); background: #000; border-radius: var(--radius); overflow: hidden; }
+  /* v23's product cards: the picture whole on black, its name on the panel under it, a mustard edge on hover. */
+  .tile__link { display: grid; height: 100%; align-content: start; background: var(--panel); border: var(--hairline); border-radius: var(--radius-card); overflow: hidden; color: var(--cream); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: border-color var(--dur-hover) var(--ease); }
+  .tile__pic { display: block; aspect-ratio: var(--ar); background: #000; overflow: hidden; }
   .tile__pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .tile__name { line-height: 1.45; letter-spacing: 0.14em; }
+  .tile__name { padding: var(--space-3) var(--space-4) var(--space-4); line-height: 1.4; letter-spacing: 0.08em; }
   @media (hover: hover) {
-    .tile__link:hover .tile__name { text-decoration: underline 1px var(--brass); text-underline-offset: 0.4rem; }
+    .tile__link:hover { border-color: var(--gold); }
+    .tile__link:hover .tile__name { color: var(--gold); }
   }
 
   /* The enlarged view: the whole picture inside the screen, title and Close above it. */
-  .mxd { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(4 9 15 / 0.96); color: var(--cream); }
+  .mxd { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: rgb(0 0 0 / 0.96); color: var(--cream); }
   .mxd[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
-  .mxd::backdrop { background: rgb(4 9 15 / 0.96); }
+  .mxd::backdrop { background: rgb(0 0 0 / 0.96); }
   .mxd__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--gutter); padding-top: max(var(--space-3), env(safe-area-inset-top)); }
   .mxd__title { font-size: var(--fs-trip); line-height: 1.1; }
   .mxd__pic { display: block; min-height: 0; padding: 0 var(--space-3) var(--space-4); }
@@ -143,7 +146,7 @@ const data = (p: Product) => ({ 'data-avif': productSet(p, 'avif'), 'data-webp':
   .mxd__views[hidden] { display: none; }
 
   @media (min-width: 48em) {
-    .tiles { --row: 15rem; gap: var(--space-7) var(--space-4); }
+    .tiles { --row: 15rem; gap: var(--space-5) var(--space-4); }
     .hat__bar { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   }
   @media (min-width: 64em) {

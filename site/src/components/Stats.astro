@@ -63,9 +63,9 @@ const ROWS: { name: string; n?: string; rest?: string; count?: boolean }[] = [
   .stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--col-gap); margin: 0; }
   .stat { padding: var(--space-5) 0 var(--space-6); }
   .stat__body { display: grid; gap: var(--space-2); }
-  .stat__num { font-size: var(--fs-stat); line-height: 1; white-space: nowrap; }
-  .stat__unit { margin-inline-start: 0.5em; vertical-align: 1.1em; color: var(--cream-2); }
-  .stat__name { color: var(--cream-2); }
+  .stat__num { font-size: var(--fs-stat); line-height: 1; white-space: nowrap; color: var(--gold); } /* v23 `.metric` */
+  .stat__unit { margin-inline-start: 0.4em; vertical-align: 1.3em; color: var(--cream); }
+  .stat__name { color: var(--cream); }
   @media (min-width: 48em) {
     .stats { grid-template-columns: repeat(5, 1fr); }
     .stat { padding-inline-start: var(--space-5); }
@@ -78,7 +78,7 @@ const ROWS: { name: string; n?: string; rest?: string; count?: boolean }[] = [
   .specs { display: grid; margin: 0; }
   .spec { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); min-height: 4rem; padding-block: var(--space-3); }
   .spec { align-items: center; }
-  .spec dt { color: var(--cream-2); }
+  .spec dt { color: var(--cream-2); font-weight: 700; }
   .spec dd { margin: 0; font-size: var(--fs-trip); line-height: 1.1; text-align: end; }
   @media (min-width: 64em) { .spec { min-height: 4.5rem; } }
 </style>

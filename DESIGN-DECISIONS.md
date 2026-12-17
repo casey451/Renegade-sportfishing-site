@@ -2,9 +2,43 @@
 
 Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
 
+## 0. Dec 17 restyle: the look is now Jimmy's Version 23 (Fable). This section wins over everything below.
+
+**Casey, Dec 17, 14:02 MST, word for word:** "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home use this theme as a guide and restyle the site". This reverses his line of the same morning ("The overall theme of the site will be unchanged").
+
+**What changed: the skin. What did not: the skeleton.** Pages, URLs, copy, the grid and breakpoints (§2), the rail, the hero's compositions, every named scroll effect (§4), the budgets and the guardrails (§7) stand as written. The colours, the type, the shape of buttons, lists, cards, header and footer are replaced. The full new look is `packet/02-design-system.md` §2 to §5; the reasons are in `notes.md` ("Dec 17, restyle"). Where a section below says navy, ink at some per cent, brass outline, rose-gold, serif, italic, pill, hairline list or glass, read it through this table:
+
+| Below (Dec 14 look) | Now (Dec 17 look) |
+|---|---|
+| Midnight navy page sinking to ink | Black `#0b0b0a` page sinking to pure black; panels `#151513` / `#20201d`; borders `#403c31` |
+| Cream `#F3EBDD`, muted `#BFB6A6` | Cream `#f7efd9`, secondary `#c1b9a7` |
+| Brass `#C6A15B`, "used sparingly, never a solid block" | Mustard `#d6ab3c`: solid on the primary button, table heads and chosen toggles; bars, rules, labels, prices and figures |
+| Scene accents (rose-gold at dawn, silver at night) | Mustard in every scene. Only the hero's tint follows the sky |
+| Instrument Serif, mixed case, italic slogans and prices | Archivo's condensed heavy cut, capitals. No italics. Slogans and prices in mustard capitals |
+| Archivo expanded small caps for labels | Archivo bold caps, normal width, tracking 0.09em |
+| Book button: brass outline on a dark fill | Solid mustard, black type. Secondary: mustard outline, cream type |
+| Header transparent over the hero, solid ink at 92% after 80 px | Solid black from the top, a mustard rule under it that the tide-line fills |
+| Hairline index lists | Boards: bordered panels; the rate table has a mustard head row and striped rows |
+| Numbered sections with a small index | The index beside a short mustard bar, over the title |
+| Pictures and captions on the page | Cards: the picture whole on top, words on the panel |
+| Trip Info rows on hairlines | One bordered board of rows, bold questions, mustard plus |
+| Pill toggle with a cream thumb; pill month buttons | Square two-part switch with a mustard thumb; square buttons, mustard when chosen |
+| Promo chip: a glass pill with one brass square | A small red plate |
+| Launch special: an ink placard ruled in brass | v23's red band, cream type, cream button. Red is used for nothing else |
+| Footer: centred logo, two groups, three lines | v23's grouped footer: logo left, Explore and Plan a Trip, one ruled line of small print, under a mustard rule |
+| 2 px corners everywhere | 2 px on buttons and inputs, 3 px on cards and boards |
+
+**Decisions made in the restyle (each logged with its reason in `notes.md`):**
+1. **The hero keeps the living picture, edge to edge.** v23's hero is a black copy panel beside a boxed boat. Ours is the same order with no box: on wide screens the left of the video sinks into v23's black and carries the full official logo, the eyebrow, the headline and the buttons; on phones the picture is on top and sinks into black at the foot, where the words are. Weather, the readout, the pause button and the loading rules are untouched.
+2. **The full official logo is on the home page** (v23), in the hero from 1024 px wide and in the footer at every width. A phone's first screen keeps the header's compact logo: the full mark over the boat would cover her.
+3. **The display face is Archivo's condensed heavy cut, self-hosted (14 KB)**, in place of v23's Arial Narrow, which phones do not have. Fonts are 47 KB in all (were 76).
+4. **Scenic bands, the wake and the closing pictures stay** and fade into black. The band is v23's page head with our sea behind it: mustard bar, eyebrow, title.
+5. **The song's glow is mustard**; nothing else about the song changed.
+6. **Not copied from v23:** its eight-item menu and page names (ours follow the glossary), its hash router and demo screens, "Book Now" on the button (ours stays Book Online / Book a Trip), Jimmy's exterior boat rendering (Casey, Dec 17), a hard box around the hero picture, system fonts.
+
 ## For Casey
 
-The Renegade site is quiet and cinematic: one boat on open water, very few words, and one brass Book button that is always in reach. Every page moves gently as you scroll. The camera eases back from the boat, thin lines draw themselves, trip rows step in, the page darkens like deeper water, and a brass line shows how far you've read. Nothing bounces, blurs or takes over the scroll, so it stays smooth on ordinary phones. I simplified three things: the home page lost a switch that hid nothing, the $199 trip now comes first on phones, and Trip Info rows start closed. Three things need your call: prices at launch, real photos, and the phone video framing.
+*(Written Dec 14 for the first look; §0 above is the look since Dec 17.)* The Renegade site is quiet and cinematic: one boat on open water, very few words, and one brass Book button that is always in reach. Every page moves gently as you scroll. The camera eases back from the boat, thin lines draw themselves, trip rows step in, the page darkens like deeper water, and a brass line shows how far you've read. Nothing bounces, blurs or takes over the scroll, so it stays smooth on ordinary phones. I simplified three things: the home page lost a switch that hid nothing, the $199 trip now comes first on phones, and Trip Info rows start closed. Three things need your call: prices at launch, real photos, and the phone video framing.
 
 ---
 

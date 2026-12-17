@@ -147,7 +147,7 @@ const still = (n: string) => {
   .sec { padding: var(--section-pad) var(--gutter); display: grid; gap: var(--space-5); }
   .sec h2, .held h2 { font-size: var(--fs-section); }
   .idx { color: var(--accent-soft); }
-  .card { display: grid; gap: 0.5rem; padding: 1.75rem; border: var(--hairline); border-radius: var(--radius); background: var(--navy-2); text-decoration: none; font-size: var(--fs-trip); }
+  .card { display: grid; gap: 0.5rem; padding: 1.75rem; border: var(--hairline); border-radius: var(--radius); background: var(--panel); text-decoration: none; font-size: var(--fs-trip); }
   .rates { width: 100%; border-collapse: collapse; }
   .rates td { height: 5.5rem; padding: 0; }
   .rates .go { position: static; text-align: right; }
@@ -157,8 +157,8 @@ const still = (n: string) => {
   .held { position: relative; min-height: 170svh; }
   .held__photo { height: 100svh; overflow: hidden; }
   .held__text { position: relative; margin-top: -55svh; padding: 0 var(--gutter) var(--space-8); display: grid; gap: var(--space-5); }
-  .slogan { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-slogan); line-height: 1.05; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin-top: 40svh; background: linear-gradient(transparent, var(--navy) 30%); }
+  .slogan { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: var(--fs-slogan); line-height: 1.05; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin-top: 40svh; background: linear-gradient(transparent, var(--black) 30%); }
   .stats li { display: grid; gap: 0.5rem; padding: 1.25rem 0 2rem; }
   .num { font-size: var(--fs-stat); }
   .num sup { margin-left: 0.4em; vertical-align: 1.2em; }

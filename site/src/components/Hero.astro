@@ -12,7 +12,7 @@ import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
 import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
-import { BOOKING, PROMO, PROMO_PRICE, SHOW_PROMO_PRICE } from '../data/site';
+import { BOOKING, LOGO_FULL, PROMO, PROMO_PRICE, SHOW_PROMO_PRICE } from '../data/site';
 import { bookLink, bookingPhone, scheduleHref } from '../scripts/booking';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
@@ -68,6 +68,12 @@ const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_
       </a>
     )}
     <div class="hero__copy">
+      <!-- Dec 17 restyle: the full official logo on the home page (v23), on the dark side of the picture, wide
+           screens only (lazy, so a phone never fetches it). The header's compact logo is the home link. -->
+      <picture class="hero__logo" data-budget-ignore>
+        <source type="image/avif" srcset={LOGO_FULL.avif} sizes="26rem" />
+        <img src={LOGO_FULL.src} srcset={LOGO_FULL.webp} sizes="26rem" width={LOGO_FULL.w} height={LOGO_FULL.h} alt="" loading="lazy" decoding="async" />
+      </picture>
       <p class="hero__eyebrow label arrive">Sportfishing · H&amp;M Landing</p>
       <h1 class="hero__h1" data-fold>
         <span class="hero__line arrive-line"><span>Offshore from</span></span>

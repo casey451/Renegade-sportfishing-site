@@ -21,9 +21,9 @@
 /* A mouse or trackpad on a narrow window has no finger to swipe with: give it a thin, quiet scrollbar to see
    and drag (task 9). Touch screens keep the bare strip. */
 @media (hover: hover) and (pointer: fine) and (max-width: 63.99em) {
-  .gallery__list { scrollbar-width: thin; scrollbar-color: rgb(243 235 221 / 0.3) transparent; padding-bottom: 1rem; }
+  .gallery__list { scrollbar-width: thin; scrollbar-color: rgb(247 239 217 / 0.3) transparent; padding-bottom: 1rem; }
   .gallery__list::-webkit-scrollbar { display: block; height: 6px; }
-  .gallery__list::-webkit-scrollbar-thumb { background: rgb(243 235 221 / 0.3); border-radius: 3px; }
+  .gallery__list::-webkit-scrollbar-thumb { background: rgb(247 239 217 / 0.3); border-radius: 3px; }
 }
 .gallery__cell {
   flex: 0 0 84vw;
@@ -40,7 +40,7 @@
   height: 100%;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--navy-2); /* holds the cell's colour until the photo arrives */
+  background: var(--panel); /* holds the cell's colour until the photo arrives */
   -webkit-tap-highlight-color: transparent;
 }
 .gallery__item picture { display: block; height: 100%; }
@@ -126,7 +126,7 @@ html:has(.lightbox[open]) { overflow: hidden; background: var(--ink); }
   width: min(100cqw, (100cqh - 4rem) * var(--ar));
   height: auto;
   aspect-ratio: var(--ar);
-  background: var(--navy-2);
+  background: var(--panel);
 }
 .lightbox figcaption {
   max-width: 38em;

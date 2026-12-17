@@ -44,9 +44,9 @@ const files = MEDIA_BASE ? JSON.stringify({ p: wakeFiles('p', MEDIA_BASE), l: wa
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(rgb(7 17 28 / 0) 68%, var(--ink));
+    background: linear-gradient(rgb(0 0 0 / 0) 68%, var(--foot));
   }
-  .wake__pause { position: absolute; z-index: 1; left: var(--gutter); bottom: var(--space-5); background: rgb(7 17 28 / 0.45); }
+  .wake__pause { position: absolute; z-index: 1; left: var(--gutter); bottom: var(--space-5); background: rgb(0 0 0 / 0.45); }
   .wake__pause svg + svg, .wake__pause[data-state='paused'] svg { display: none; }
   .wake__pause[data-state='paused'] svg + svg { display: block; }
   @media (min-width: 48em) {

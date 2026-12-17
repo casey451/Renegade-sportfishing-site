@@ -120,7 +120,7 @@
   left: 0;
   width: calc(var(--span, 1) * 100%);
   height: 1px;
-  background: rgb(198 161 91 / 0.6);
+  background: rgb(214 171 60 / 0.6);
   transform-origin: left;
   pointer-events: none;
 }
@@ -131,7 +131,7 @@
   top: -1px;
   width: 1px;
   height: 3px;
-  background: var(--brass);
+  background: var(--gold);
 }
 
 [data-count] { display: inline-block; font-variant-numeric: tabular-nums; }
@@ -151,14 +151,14 @@
 }
 
 /* glow: the ring and the halo at rest. This is the whole effect with motion off. */
-.round[data-glow] { border-color: var(--brass); color: var(--brass-light); }
+.round[data-glow] { border-color: var(--gold); color: var(--gold-light); }
 .round[data-glow]::before {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: 50%;
   /* a fine ring, a bright near halo, a wide faint one, and a little light inside the button */
-  box-shadow: 0 0 0 1px rgb(220 195 145 / 0.4), 0 0 1rem 0.1875rem rgb(220 195 145 / 0.6), 0 0 2.25rem 0.5rem rgb(198 161 91 / 0.32), inset 0 0 0.75rem rgb(220 195 145 / 0.36);
+  box-shadow: 0 0 0 1px rgb(233 201 110 / 0.4), 0 0 1rem 0.1875rem rgb(233 201 110 / 0.6), 0 0 2.25rem 0.5rem rgb(214 171 60 / 0.32), inset 0 0 0.75rem rgb(233 201 110 / 0.36);
   opacity: 0.55;
   pointer-events: none;
 }
@@ -313,7 +313,7 @@
       inset: 0 0 auto;
       z-index: var(--z-depth);
       height: 200lvh;
-      background: url('/brand/grain.v1.png') 0 0 / 128px, linear-gradient(var(--navy), var(--ink));
+      background: url('/brand/grain.v1.png') 0 0 / 128px, linear-gradient(var(--black), var(--ink));
       pointer-events: none;
       will-change: transform;
       animation: depth linear both;

@@ -1,35 +1,32 @@
-/* Design tokens. Source: packet/02-design-system.md §2–§6, packet/08 (motion). DESIGN-DECISIONS.md wins on conflict. */
+/* Design tokens. Dec 17 restyle (Casey: "use this theme as a guide and restyle the site"): Jimmy's Version 23 look,
+   black and cream with mustard gold. Source: packet/02-design-system.md §2–§6, packet/08 (motion).
+   DESIGN-DECISIONS.md wins on conflict. */
 
-/* Fonts: self-hosted Latin subsets (OFL). Instrument Serif 400 + italic; Archivo variable with wght 400–600 and wdth 100–125.
-   Fallback faces carry metric overrides so the swap does not shift layout (values measured against Liberation = Arial/Times metrics). */
+/* Fonts: one family, Archivo (SIL OFL), self-hosted, cut by scripts/fonts/make_fonts.py.
+   Display: one fixed cut, condensed and heavy (width 68, weight 860), always set in capitals. It stands where v23
+   names Arial Narrow, which most phones do not have. Text: weight 400–800 at normal width.
+   Fallback faces carry metric overrides so the swap does not shift layout (measured against Liberation = Arial). */
 @font-face {
-  font-family: 'Instrument Serif';
+  font-family: 'Archivo Display';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 900; /* one cut whatever weight is asked for: never a synthesised bold */
   font-display: swap;
-  src: url('/fonts/instrument-serif-400.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Instrument Serif';
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/instrument-serif-400-italic.woff2') format('woff2');
+  src: url('/fonts/archivo-display.v1.woff2') format('woff2');
 }
 @font-face {
   font-family: 'Archivo';
   font-style: normal;
-  font-weight: 400 600;
-  font-stretch: 100% 125%;
+  font-weight: 400 800;
   font-display: swap;
-  src: url('/fonts/archivo-latin-var.woff2') format('woff2');
+  src: url('/fonts/archivo-text.v1.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Instrument Serif Fallback';
-  src: local('Times New Roman'), local('Liberation Serif'), local('Times');
-  size-adjust: 84.3%;
-  ascent-override: 117.5%;
-  descent-override: 36.8%;
+  font-family: 'Archivo Display Fallback';
+  font-weight: 400 900;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Helvetica Bold'), local('Arial');
+  size-adjust: 76.9%; /* Arial Bold capitals run 0.679 em a letter, the display cut 0.522 */
+  ascent-override: 87.8%;
+  descent-override: 21%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -42,46 +39,54 @@
 }
 
 :root {
-  /* Palette (02 §2) */
-  --ink: #07111c;
-  --navy: #0c1d2e;
-  --navy-2: #132a40;
-  --line: rgba(243, 235, 221, 0.14);
-  --cream: #f3ebdd;
-  --cream-2: #bfb6a6;
-  --brass: #c6a15b;
-  --brass-light: #dcc391;
-  --teal: #2e8c8a;
+  /* Palette (02 §2): v23's own values */
+  --ink: #000; /* header, hero shades, menu, lightbox */
+  --black: #0b0b0a; /* the page */
+  --foot: #11110f; /* footer */
+  --panel: #151513; /* cards, boards, picture frames */
+  --panel-2: #20201d; /* a panel inside a panel, striped rows, hover */
+  --line: #403c31; /* borders and rules */
+  --line-ui: #857e6b; /* the edge of a control (inputs, toggles): 4.9:1 on the page, 4.5:1 on a panel (WCAG 1.4.11 asks 3:1) */
+  --cream: #f7efd9;
+  --cream-2: #c1b9a7; /* secondary text: 10.1:1 on the page, 9.4:1 on a panel */
+  --gold: #d6ab3c; /* mustard: primary actions, rules, small labels. 9.1:1 on the page; black on it 9.1:1 */
+  --gold-light: #efc65a; /* the primary button's hover */
+  --gold-ink: #0c0c0b; /* text on mustard */
+  --red: #b7081a; /* the launch special and nothing else */
+  --red-deep: #870b17;
+  --red-cream: #fff8e9;
 
-  /* Scene theme (02 §3). Default = day; [data-scene] on <html> overrides. */
-  --tint: rgba(12, 29, 46, 0.25);
-  --accent-soft: #c6a15b;
-  /* Small brass type over a photograph (hero and band eyebrows, home 02's "02"): the scene accent half-way to cream,
-     so it keeps the scene's colour and still reads at 4.5:1 over the brightest dawn and day frames (05 task 15). */
-  --accent-on-photo: color-mix(in oklab, var(--accent-soft) 50%, var(--cream));
+  /* Scene theme (02 §3). The hero's weather tint still follows the scene; the accent no longer does: it is
+     mustard in every scene, as the look asks. */
+  --tint: rgba(0, 0, 0, 0.2);
+  --accent-soft: var(--gold);
+  --accent-on-photo: #edd08a; /* small gold type over a picture: 4.5:1 over the brightest frames under their shade */
   --scene-fade: 600ms;
 
   /* Type families (02 §4) */
-  --font-serif: 'Instrument Serif', 'Instrument Serif Fallback', ui-serif, Georgia, serif;
-  --font-sans: 'Archivo', 'Archivo Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Archivo Display', 'Archivo Display Fallback', 'Arial Narrow', Impact, Arial, sans-serif;
+  --font-sans: 'Archivo', 'Archivo Fallback', Arial, Helvetica, sans-serif;
+  --font-letter: Georgia, 'Times New Roman', serif; /* the tribute on /where-it-started/ only (v23) */
+  --tracking-display: 0.02em;
 
-  /* Type scale (DESIGN-DECISIONS.md §3): phone value at 390px, desktop value at 1440px, fluid between.
+  /* Type scale: phone value at 390px, desktop value at 1440px, fluid between.
      Above 1440px the root font-size scales (see html rule below), so every rem value grows in proportion up to 1920px. */
-  --fs-page-title: min(23.6vw, clamp(5.75rem, 4.82rem + 3.81vw, 8.25rem)); /* 92 → 132; shrinks under 390 so "Renegade" fits */
-  --fs-hero: clamp(2.75rem, min(15.4vw, 7.4svh), 4.5rem); /* 60 at 390×844; 44–72; desktop override below */
-  --fs-section: clamp(3.25rem, 2.79rem + 1.9vw, 4.5rem); /* 52 → 72 */
-  --fs-slogan: min(10.2vw, clamp(2.5rem, 2.04rem + 1.9vw, 3.75rem)); /* 40 → 60, italic serif */
-  --fs-price: clamp(2.125rem, 1.99rem + 0.57vw, 2.5rem); /* 34 → 40, italic serif */
-  --fs-trip: clamp(1.875rem, 1.78rem + 0.38vw, 2.125rem); /* 30 → 34 */
-  --fs-stat: clamp(2.75rem, 2.47rem + 1.14vw, 3.5rem); /* 44 → 56 */
-  --fs-row: clamp(1.25rem, 1.2rem + 0.19vw, 1.375rem); /* 20 → 22, Trip Info row labels (sans) */
+  --fs-page-title: min(17.4vw, clamp(4.25rem, 3.41rem + 3.43vw, 6.5rem)); /* 68 → 104; shrinks under 390 */
+  --fs-hero: clamp(2.25rem, min(12.2vw, 6.4svh), 3.5rem); /* 47.6 at 390×844: "OFFSHORE FROM" (6.87 em) fills the column; desktop override below */
+  --fs-section: clamp(2.5rem, 2.04rem + 1.9vw, 3.75rem); /* 40 → 60 */
+  --fs-slogan: min(8.4vw, clamp(2rem, 1.72rem + 1.14vw, 2.75rem)); /* 32 → 44 */
+  --fs-price: clamp(1.75rem, 1.61rem + 0.57vw, 2.125rem); /* 28 → 34 */
+  --fs-trip: clamp(1.5rem, 1.41rem + 0.38vw, 1.75rem); /* 24 → 28 */
+  --fs-stat: clamp(2.5rem, 2.22rem + 1.14vw, 3.25rem); /* 40 → 52 */
+  --fs-row: clamp(1.125rem, 1.08rem + 0.19vw, 1.25rem); /* 18 → 20, Trip Info row labels (sans, bold) */
+  --fs-lede: clamp(1.125rem, 1.03rem + 0.38vw, 1.375rem); /* 18 → 22, a statement in cream (v23's family statement) */
   --fs-body: clamp(1rem, 0.954rem + 0.19vw, 1.125rem); /* 16 → 18 */
   --fs-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem); /* 14 → 15 */
-  --fs-label: clamp(0.6875rem, 0.641rem + 0.19vw, 0.8125rem); /* 11 → 13; nothing on the site is set smaller than 11px */
-  --lh-title: 0.92;
-  --lh-display: 1;
-  --lh-body: 1.55;
-  --tracking-label: 0.2em;
+  --fs-label: clamp(0.75rem, 0.727rem + 0.1vw, 0.8125rem); /* 12 → 13; nothing on the site is set smaller than 11px */
+  --lh-title: 0.94;
+  --lh-display: 1.02;
+  --lh-body: 1.6;
+  --tracking-label: 0.09em;
 
   /* Space (DESIGN-DECISIONS.md §3): 4px steps; fluid section padding and gutter */
   --space-1: 0.25rem;
@@ -104,8 +109,10 @@
   --tap: 2.75rem; /* 44px minimum hit area */
 
   /* Shape */
-  --radius: 2px;
+  --radius: 2px; /* buttons, tags, inputs */
+  --radius-card: 3px; /* cards, boards, pictures */
   --hairline: 1px solid var(--line);
+  --bar: 4px; /* the mustard bar over a title */
 
   /* Motion (02 §6, 08) */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -145,27 +152,18 @@ html { font-size: clamp(100%, 1.1111vw, 133.34%); }
     --cols: 12;
     --header-h: 4.5rem;
     --row-h: 4.75rem;
-    --fs-hero: min(clamp(4.5rem, 1.42rem + 4.81vw, 5.75rem), 9.6svh, 6.6vw); /* 68 at 1024 → 92 at 1440; 6.6vw keeps the line clear of the bow near 4:3 */
+    --fs-hero: min(clamp(3.5rem, 1.04rem + 3.85vw, 4.5rem), 8svh, 5.2vw); /* 56 at 1024 → 72 at 1440 */
   }
 }
 
-/* Scene themes: tint and accent only; layout never moves (02 §3).
-   `data-scene` is set on <html> before first paint (src/scripts/boot.js) and kept current by scene.ts.
-   Any element may also carry its own `data-scene` (the hero's weather tint does) to hold one scene's colours.
-   When the scene changes after paint, the accent cross-fades over 600 ms: --accent-soft is registered as a
-   colour so it can transition, and it only colours small text. Large surfaces never transition a colour;
-   they cross-fade a layer's opacity instead (08 §6 rule 1). */
-@property --accent-soft {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #c6a15b;
-}
-html { transition: --accent-soft var(--dur-theme) linear; }
-
-[data-scene='dawn']     { --tint: rgba(42, 30, 46, 0.35);   --accent-soft: #e9b98a; }
-[data-scene='day']      { --tint: rgba(12, 29, 46, 0.25);   --accent-soft: #c6a15b; }
-[data-scene='dusk']     { --tint: rgba(43, 22, 12, 0.35);   --accent-soft: #e8a54b; }
-[data-scene='night']    { --tint: rgba(5, 11, 20, 0.45);    --accent-soft: #afc3d9; }
-[data-scene='overcast'] { --tint: rgba(27, 38, 48, 0.35);   --accent-soft: #c9c2b5; }
-[data-scene='fog']      { --tint: rgba(217, 221, 224, 0.1); --accent-soft: #c9cccf; }
-[data-scene='storm']    { --tint: rgba(10, 15, 20, 0.45);   --accent-soft: #9fb0bf; }
+/* Scene themes: the hero's weather tint only (02 §3). `data-scene` is set on <html> before first paint
+   (src/scripts/boot.js) and kept current by scene.ts; the hero's tint layer carries its own `data-scene` and
+   cross-fades by opacity (08 §6 rule 1). Dec 17: the accent is mustard in every scene and no colour on the
+   page follows the sky; the shades are neutral or warm, never the old navy. */
+[data-scene='dawn']     { --tint: rgba(46, 26, 20, 0.3); }
+[data-scene='day']      { --tint: rgba(0, 0, 0, 0.16); }
+[data-scene='dusk']     { --tint: rgba(43, 22, 12, 0.32); }
+[data-scene='night']    { --tint: rgba(0, 0, 0, 0.4); }
+[data-scene='overcast'] { --tint: rgba(24, 24, 22, 0.32); }
+[data-scene='fog']      { --tint: rgba(217, 221, 224, 0.1); }
+[data-scene='storm']    { --tint: rgba(10, 12, 14, 0.45); }

@@ -1,22 +1,21 @@
 /* Shared controls (DESIGN-DECISIONS §5): Book button, quiet link, chip, round icon button, and `press`.
    One look everywhere; components position them, they never restyle them. */
 
-/* Book button: the only outlined brass thing on the site, so it is always the easiest thing to find. */
+/* Book button: the primary action, solid mustard with black type (v23 `.btn`). The only solid mustard
+   button on the site, so it is always the easiest thing to find. */
 .book {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 3.25rem; /* 52px; hero on phones and full-width buttons use .book--lg */
-  padding: 0 2.125rem;
-  border: 1.25px solid var(--brass);
+  padding: 0 1.75rem;
+  border: 1px solid var(--gold);
   border-radius: var(--radius);
-  /* ink 37% with brass 12% over it; hover raises the brass through an opacity-only layer */
-  background: linear-gradient(rgb(198 161 91 / 0.12), rgb(198 161 91 / 0.12)), rgb(7 17 28 / 0.37);
-  color: var(--brass-light);
-  font-size: var(--fs-label);
-  font-weight: 600;
-  font-stretch: 125%;
-  letter-spacing: 0.16em;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 0.875rem; /* 14px */
+  font-weight: 800;
+  letter-spacing: 0.06em;
   line-height: 1;
   text-transform: uppercase;
   text-decoration: none;
@@ -25,21 +24,28 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
 }
-.book::before {
+.book::before { /* hover and busy: the lighter mustard comes up through an opacity-only layer */
   content: '';
   position: absolute;
-  inset: 0;
-  background: rgb(198 161 91 / 0.1); /* 12% + 10% reads as the 22% hover fill */
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--gold-light);
   opacity: 0;
   transition: opacity var(--dur-hover) var(--ease);
 }
+.book { isolation: isolate; }
+.book::before { z-index: -1; }
 .book--lg { min-height: 3.5rem; }
 .book[aria-busy='true']::before { opacity: 1; }
+.book:focus-visible { outline-color: var(--cream); }
 @media (hover: hover) {
   .book:hover::before { opacity: 1; }
 }
+@media (forced-colors: active) {
+  .book { border-color: ButtonText; }
+}
 
-/* Quiet link: label caps, cream, hairline underline, arrow that steps right on hover. */
+/* Quiet link: bold caps in cream over a mustard underline, arrow that steps right on hover (v23 `.text-link`). */
 .quiet {
   display: inline-flex;
   align-items: center;
@@ -47,58 +53,52 @@
   min-height: var(--tap);
   color: var(--cream);
   font-size: var(--fs-label);
-  font-weight: 500;
-  font-stretch: 125%;
+  font-weight: 700;
   letter-spacing: var(--tracking-label);
   line-height: 1.2;
   text-transform: uppercase;
-  text-decoration: underline 1px rgb(243 235 221 / 0.35);
-  text-underline-offset: 0.5rem;
+  text-decoration: underline 2px var(--gold);
+  text-underline-offset: 0.45rem;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease), color var(--dur-hover) var(--ease);
 }
 .quiet__arrow {
   width: 0.875rem;
   height: 0.625rem;
   flex: none;
+  stroke-width: 1.5;
+  color: var(--gold);
   transition: transform var(--dur-hover) var(--ease);
 }
 @media (hover: hover) {
-  .quiet:hover { text-decoration-color: var(--brass); }
+  .quiet:hover { color: var(--gold); }
   .quiet:hover .quiet__arrow { transform: translateX(4px); }
 }
 
-/* Promo chip: a pill, ink 45%, no blur (O8). */
+/* Launch tag (the hero's promo chip): a small red plate. Red belongs to the launch special alone. */
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.625rem;
   min-height: 2.5rem;
-  padding: 0 1.25rem 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 2.5rem;
-  background: rgb(7 17 28 / 0.45);
-  color: var(--cream);
+  padding: 0 1rem;
+  border: 1px solid #f64a49;
+  border-radius: var(--radius);
+  background: var(--red);
+  color: var(--red-cream);
   text-decoration: none;
   white-space: nowrap;
   position: relative;
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease);
 }
-.chip::before { /* the one brass square */
-  content: '';
-  width: 6px;
-  height: 6px;
-  flex: none;
-  background: var(--brass);
-}
-.chip::after { /* 44px target around a 40px pill */
+.chip::after { /* 44px target around a 40px tag */
   content: '';
   position: absolute;
   inset: -2px 0;
 }
-.chip__dot { opacity: 0.6; }
+.chip__dot { opacity: 0.75; }
 
 /* Round icon button (hero pause; later the lightbox and month arrows). */
 .round {
@@ -107,7 +107,7 @@
   width: var(--tap);
   height: var(--tap);
   flex: none;
-  border: 1px solid rgb(243 235 221 / 0.3);
+  border: 1px solid rgb(247 239 217 / 0.45);
   border-radius: 50%;
   color: var(--cream);
   -webkit-tap-highlight-color: transparent;
@@ -116,36 +116,41 @@
 .round:focus-visible { border-radius: 50%; }
 .round svg { width: 0.875rem; height: 0.875rem; fill: currentColor; }
 /* Lightbox buttons (Close, previous, next): 48px, ink 60% fill so they read over any photo (DESIGN-DECISIONS §5). */
-.round--lg { width: 3rem; height: 3rem; background: rgb(7 17 28 / 0.6); }
+.round--lg { width: 3rem; height: 3rem; background: rgb(0 0 0 / 0.6); }
 
-/* Outline button: cream hairline, not brass (menu Call and Directions; /accessibility/ phone and email). 56px. */
+/* Outline button: the secondary action, cream type in a mustard outline (v23 `.btn.outline`). Menu Call and
+   Directions; /accessibility/ phone and email. 56px. */
 .outline {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 3.5rem;
   padding: 0 var(--space-5);
-  border: 1px solid rgb(243 235 221 / 0.3);
+  border: 1px solid var(--gold);
   border-radius: var(--radius);
   color: var(--cream);
+  font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
+  position: relative;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease), border-color var(--dur-hover) var(--ease);
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease), color var(--dur-hover) var(--ease);
 }
+.outline::before { content: ''; position: absolute; inset: 0; background: rgb(214 171 60 / 0.14); opacity: 0; transition: opacity var(--dur-hover) var(--ease); }
 @media (hover: hover) {
-  .outline:hover { border-color: rgb(243 235 221 / 0.6); }
+  .outline:hover { color: var(--gold); }
+  .outline:hover::before { opacity: 1; }
 }
 
 /* Plus sign for Trip Info rows: 16px, in a 44px target the summary provides. Open: the upright stroke
    scales to nothing (motion.css `open` gives it the 280 ms). */
-.plus { position: relative; width: 1rem; height: 1rem; flex: none; }
+.plus { position: relative; width: 1rem; height: 1rem; flex: none; color: var(--gold); }
 .plus::before, .plus::after { content: ''; position: absolute; background: currentColor; }
-.plus::before { inset: calc(50% - 0.5px) 0 auto; height: 1px; }
-.plus::after { inset: 0 auto 0 calc(50% - 0.5px); width: 1px; }
+.plus::before { inset: calc(50% - 1px) 0 auto; height: 2px; }
+.plus::after { inset: 0 auto 0 calc(50% - 1px); width: 2px; }
 [open] > summary .plus::after { transform: scaleY(0); }
 
-/* Toggle (/trips/ only, DESIGN-DECISIONS §5): a 56px pill with two links and a cream thumb under the active
+/* Toggle (/trips/ only): a 56px two-part switch, square-cornered, with a mustard thumb under the active
    one. State comes from `:target` on the panels (motion.css `swap`), so it is right with or without script. */
 .toggle {
   position: relative;
@@ -153,16 +158,17 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* halves stay halves, under the thumb */
   min-height: 3.5rem;
   padding: 3px; /* 4px with the border */
-  border: 1px solid var(--line);
-  border-radius: 3.5rem;
+  border: 1px solid var(--line-ui);
+  border-radius: var(--radius);
+  background: var(--panel);
   container-type: inline-size; /* the labels fit the pill's own width, not the screen's (05 task 15) */
 }
 .toggle::before { /* the thumb */
   content: '';
   position: absolute;
   inset: 3px 50% 3px 3px;
-  border-radius: inherit;
-  background: var(--cream);
+  border-radius: 1px;
+  background: var(--gold);
 }
 .toggle a {
   position: relative;
@@ -170,8 +176,8 @@
   place-items: center;
   min-height: 3rem;
   padding: 0 var(--space-2);
-  border-radius: 3rem;
-  letter-spacing: 0.16em; /* as the Book button: "Private Charter" must fit half of a 342px pill */
+  border-radius: 1px;
+  letter-spacing: 0.09em; /* as the Book button: "Private Charter" must fit half of a 342px pill */
   color: var(--cream);
   text-decoration: none;
   white-space: nowrap;
@@ -192,7 +198,7 @@
 }
 [data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle::before { transform: translateX(100%); }
 [data-swap]:not(:has([data-panel]:last-child:is(:target, :has(:target)))) .toggle a:first-child,
-[data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle a:last-child { color: var(--ink); }
+[data-swap]:has([data-panel]:last-child:is(:target, :has(:target))) .toggle a:last-child { color: var(--gold-ink); }
 /* Forced colours (Windows contrast themes) drop the thumb's cream, so both halves looked alike: draw it in the
    system's Highlight and the chosen label in HighlightText (05 task 15). */
 @media (forced-colors: active) {

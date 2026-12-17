@@ -25,9 +25,9 @@ const { title, updated } = Astro.props;
   /* One text column, max 38em. Desktop: section headings sit as labels in the left three columns, on the text's baseline. */
   .legal-section { display: grid; gap: var(--space-4); padding-block: var(--space-7); }
   .legal-section + .legal-section { margin-top: 0; }
-  .legal-section h2 { font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 500; font-stretch: 125%; letter-spacing: var(--tracking-label); text-transform: uppercase; line-height: 1.2; color: var(--accent-soft); }
+  .legal-section h2 { font-family: var(--font-sans); font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--tracking-label); text-transform: uppercase; line-height: 1.2; color: var(--accent-soft); }
   .legal-section .legal-text { display: grid; gap: var(--space-4); max-width: 38em; font-size: var(--fs-body); color: var(--cream); }
-  .legal-section .legal-text a { text-decoration-color: rgb(243 235 221 / 0.5); }
+  .legal-section .legal-text a { text-decoration-color: rgb(247 239 217 / 0.5); }
   .legal-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   @media (min-width: 64em) {
     .legal-section { grid-template-columns: repeat(12, 1fr); column-gap: var(--col-gap); align-items: baseline; }

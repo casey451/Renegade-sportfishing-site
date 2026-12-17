@@ -11,7 +11,7 @@
   overflow: clip;
   isolation: isolate;
   color: var(--cream);
-  background: var(--hero-ph-p, var(--navy)); /* scene-coloured gradient behind the still while it loads */
+  background: var(--hero-ph-p, var(--black)); /* scene-coloured gradient behind the still while it loads */
   /* phones fit by height: 55% across keeps bow and stern of the drifting boat (x 11.5–92% of the v3 poster) on
      390–430 px phones; only tablets feel the 80% down, which lifts the boat clear of the stack */
   --hero-pos: 55% 80%;
@@ -68,8 +68,10 @@
 .hero__veil { background: var(--ink); opacity: 0; }
 .hero__scrim {
   background:
-    linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-    linear-gradient(rgb(7 17 28 / 0) 42%, rgb(7 17 28 / 0.5) 64%, rgb(7 17 28 / 0.78)); /* photographed water is busier than a drawn one: the type needs the deeper end */
+    linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 7.5rem),
+    /* Dec 17: the picture sinks into v23's black at the foot, where the words are (v23 stacks the boat over a
+       black copy panel on phones; here the same order is one picture with no seam) */
+    linear-gradient(rgb(0 0 0 / 0) 40%, rgb(0 0 0 / 0.55) 60%, rgb(0 0 0 / 0.86) 82%, rgb(0 0 0 / 0.94));
 }
 
 /* UI */
@@ -84,7 +86,8 @@
   --hero-gap: var(--space-5);
 }
 .hero__copy { display: flex; flex-direction: column; gap: var(--hero-gap); }
-.hero__h1 { font-size: var(--fs-hero); line-height: 0.98; }
+.hero__h1 { font-size: var(--fs-hero); line-height: 0.98; text-shadow: 0 2px 1.5rem rgb(0 0 0 / 0.45); }
+.hero__logo { display: none; }
 .hero__line {
   display: block;
   overflow: hidden; /* the line box `arrive` rises out of; padded so no ascender or descender is cut */
@@ -113,7 +116,7 @@
   min-width: 0;
   height: 1.2em;
   overflow: hidden;
-  color: rgb(243 235 221 / 0.86);
+  color: rgb(247 239 217 / 0.86);
   line-height: 1.2;
   letter-spacing: 0.12em;
   white-space: nowrap;
@@ -174,7 +177,7 @@
 /* Landscape composition */
 @media (orientation: landscape) {
   .hero {
-    background: var(--hero-ph-l, var(--navy));
+    background: var(--hero-ph-l, var(--black));
     /* v3 poster: the hull spans x 35.9–96.3% of the plate, its foot at y 69%. Screens narrower than 16:9 crop the
        plate's sides: 76% across keeps the whole boat, stern included, on everything from 3:2 up (19 px to spare
        at 16:10). The bow then stands at 76vw − 71.3% of the hero's height, or at 35.9vw once the plate fits by
@@ -182,16 +185,19 @@
     --hero-pos: 76% 40%;
     --pull-origin: 50% 54%;
     --hero-h: max(100svh, 35rem);
-    /* the longer line, "Offshore from", is 5.07 em wide; 3vw of water (28 px at least) stays between it and the bow */
+    /* the longer line, "OFFSHORE FROM", is 6.87 em wide in the display cut; 3vw of water (28 px at least) stays between it and the bow */
     --h1-gap: max(3vw, 1.75rem);
-    --h1-fit: min((76vw - 0.713 * var(--hero-h) - var(--gutter) - var(--h1-gap)) * 0.197, (35.9vw - var(--gutter) - var(--h1-gap)) * 0.197);
+    --h1-fit: min((76vw - 0.713 * var(--hero-h) - var(--gutter) - var(--h1-gap)) * 0.144, (35.9vw - var(--gutter) - var(--h1-gap)) * 0.144);
   }
   .hero__h1 { font-size: min(var(--fs-hero), var(--h1-fit)); }
   .hero__scrim {
     background:
-      linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-      radial-gradient(75% 85% at 0% 100%, rgb(7 17 28 / 0.76), rgb(7 17 28 / 0.58) 50%, rgb(7 17 28 / 0) 100%), /* eyebrow at 4.5:1 over the day sky (05 task 15) */
-      linear-gradient(rgb(7 17 28 / 0) 68%, rgb(7 17 28 / 0.5));
+      linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 7.5rem),
+      /* Dec 17: v23's hero is a black copy panel beside the boat. Here the left of the living picture sinks into
+         that black, with no edge, and the logo and words stand on it; it is clear again before the bow (35.9vw). */
+      linear-gradient(90deg, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.78) 16%, rgb(0 0 0 / 0.42) 29%, rgb(0 0 0 / 0) 42%),
+      radial-gradient(75% 85% at 0% 100%, rgb(0 0 0 / 0.6), rgb(0 0 0 / 0.4) 50%, rgb(0 0 0 / 0) 100%),
+      linear-gradient(rgb(0 0 0 / 0) 68%, rgb(0 0 0 / 0.62));
   }
   .hero__ui { display: block; padding: 0; }
   .hero__copy {
@@ -205,10 +211,14 @@
     display: flex;
     align-items: center;
     gap: 0.875rem;
-    margin-bottom: var(--space-5);
-    color: var(--accent-on-photo);
+    margin-bottom: var(--space-4);
+    color: var(--gold);
+    letter-spacing: 0.2em; /* v23's eyebrow: wide mustard caps */
   }
-  .hero__eyebrow::before { content: ''; width: 2.75rem; height: 1px; background: currentColor; opacity: 0.8; }
+  /* The full official logo (v23: "the full version on the homepage"), on the black side of the picture, as wide
+     as the headline is allowed to be. Not on screens too short or too square for it. */
+  .hero__logo { display: block; width: min(26rem, 35.9vw - var(--gutter) - var(--h1-gap)); margin: 0 0 var(--space-5) -0.5rem; }
+  .hero__logo img { width: 100%; height: auto; }
   .hero__actions { margin-top: 2.5rem; }
   .hero__actions .book { flex: none; width: auto; }
   .hero__actions .quiet { display: inline-flex; }
@@ -222,7 +232,7 @@
     margin: 0;
     padding-bottom: env(safe-area-inset-bottom);
     gap: var(--space-4);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgb(247 239 217 / 0.24);
   }
   .hero__readout { display: flex; letter-spacing: 0.18em; }
   .hero__readout .hero__wide { display: inline; }
@@ -233,7 +243,7 @@
 }
 /* Narrower than 16:9 the bow is closer than the eyebrow with its dash is long: the dash goes */
 @media (orientation: landscape) and (max-aspect-ratio: 17/10) {
-  .hero__eyebrow::before { display: none; }
+  .hero__logo { width: min(20rem, 35.9vw - var(--gutter) - var(--h1-gap)); }
 }
 /* Wider than 2:1 (ultrawide monitors, phones on their side) the plate is cropped top and bottom instead: it
    sits higher, which keeps the antennas under the header and the hull's foot above the band */
@@ -248,11 +258,11 @@
   .hero { --hero-pos: 100% 40%; --pull-origin: 45% 56%; }
   .hero__scrim {
     background:
-      linear-gradient(rgb(7 17 28 / 0.55), rgb(7 17 28 / 0) 7.5rem),
-      linear-gradient(rgb(7 17 28 / 0) 62%, rgb(7 17 28 / 0.6) 78%, rgb(7 17 28 / 0.82));
+      linear-gradient(rgb(0 0 0 / 0.55), rgb(0 0 0 / 0) 7.5rem),
+      linear-gradient(rgb(0 0 0 / 0) 62%, rgb(0 0 0 / 0.6) 78%, rgb(0 0 0 / 0.82));
   }
   .hero__copy { right: var(--gutter); bottom: calc(4rem + env(safe-area-inset-bottom) + var(--space-4)); }
-  .hero__eyebrow { display: none; }
+  .hero__eyebrow, .hero__logo { display: none; }
   .hero__h1 { font-size: max(1.75rem, min(var(--fs-hero), 5.2vw, 31svh - 10.75rem)); }
   .hero__h1 { display: flex; flex-wrap: wrap; column-gap: 0.12em; } /* one line; the two halves stay blocks, so they are still read as two words apart */
   .hero__actions { margin-top: var(--space-4); }
@@ -264,6 +274,10 @@
 /* Landscape and short (laptops at 1366×768 are fine; this is under 700px): the eyebrow gives way */
 @media (orientation: landscape) and (max-height: 43.74em) {
   .hero__eyebrow { display: none; }
+  .hero__logo { width: min(16rem, 35.9vw - var(--gutter) - var(--h1-gap)); margin-bottom: var(--space-4); }
+}
+@media (orientation: landscape) and (max-height: 35em) {
+  .hero__logo { display: none; }
 }
 /* A phone on its side: phone-sized button row, smaller gaps, band kept clear of the home indicator */
 @media (orientation: landscape) and (max-height: 31.24em) {

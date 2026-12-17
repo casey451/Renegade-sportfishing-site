@@ -6,7 +6,7 @@ import { GEO } from '../data/sea';
 import type { Scene } from './scene';
 
 const SHAPE =
-  '<svg viewBox="-6 -6 112 52" aria-hidden="true"><path d="M0 14Q22 2 42 12 50 6 58 12 78 2 100 14 76 12 58 20 54 34 50 38 46 34 42 20 24 12 0 14Z" fill="#07111c" fill-opacity=".8" stroke="#07111c" stroke-opacity=".3" stroke-width="7" stroke-linejoin="round"/></svg>';
+  '<svg viewBox="-6 -6 112 52" aria-hidden="true"><path d="M0 14Q22 2 42 12 50 6 58 12 78 2 100 14 76 12 58 20 54 34 50 38 46 34 42 20 24 12 0 14Z" fill="#000" fill-opacity=".8" stroke="#07111c" stroke-opacity=".3" stroke-width="7" stroke-linejoin="round"/></svg>';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 

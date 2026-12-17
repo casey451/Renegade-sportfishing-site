@@ -91,6 +91,7 @@ import { scheduleHref } from '../scripts/booking';
   .bk__kind { color: var(--accent-soft); }
   .bk__name { font-size: var(--fs-section); line-height: 1; }
   .bk__date { color: var(--cream-2); font-size: var(--fs-trip); line-height: 1.1; }
+  .bk__select select { padding-right: 2.5rem; }
 
   .bk__anglers { order: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 5.5rem; }
   .bk__anglers > .label, .bk__field > .label, .bk__total > .label { color: var(--cream-2); }
@@ -115,36 +116,35 @@ import { scheduleHref } from '../scripts/booking';
   .bk__field { display: grid; gap: var(--space-2); }
   .bk__req::after { content: '*'; margin-left: 0.4em; color: var(--accent-soft); }
   @supports (content: 'x' / '') { .bk__req::after { content: '*' / ''; } } /* drawn, not read out */
-  /* A field is a hairline row you write on: no box. The line is --cream-2 (3:1 on the page, WCAG 1.4.11). */
+  /* A field is a box (v23's inputs): a near-black fill inside an edge of --line-ui (over 3:1 on the page, WCAG 1.4.11). */
   .bk__input {
     width: 100%;
     min-height: 3.25rem;
-    padding: var(--space-2) 0;
-    border: 0;
-    border-bottom: 1px solid var(--cream-2);
-    border-radius: 0;
-    background: none;
+    padding: var(--space-3);
+    border: 1px solid var(--line-ui);
+    border-radius: var(--radius);
+    background: #111;
     color: var(--cream);
     font-size: var(--fs-row);
     line-height: 1.3;
     transition: border-color var(--dur-hover) var(--ease), background-color 600000s 0s, color 600000s 0s; /* the long pair keeps the browser's autofill tint from ever arriving */
   }
-  .bk__input:focus-visible { border-radius: 0; outline-offset: 0; }
+  .bk__input:focus-visible { outline-offset: 1px; border-color: var(--gold); }
   textarea.bk__input { min-height: 6.5rem; resize: vertical; }
-  .bk__input[aria-invalid='true'] { border-bottom: 2px solid var(--brass-light); }
-  @media (hover: hover) { .bk__input:hover { border-color: var(--cream); } }
+  .bk__input[aria-invalid='true'] { border: 2px solid var(--gold-light); }
+  @media (hover: hover) { .bk__input:hover { border-color: var(--gold); } }
   .bk__select { position: relative; display: block; }
   .bk__select select { appearance: none; padding-right: 2rem; cursor: pointer; }
   .bk__select option { background: var(--ink); color: var(--cream); }
   .bk__select::after { /* chevron */
     content: '';
     position: absolute;
-    right: 0.25rem;
+    right: 1rem;
     top: calc(50% - 0.4rem);
     width: 0.5rem;
     height: 0.5rem;
-    border: solid var(--cream);
-    border-width: 0 1px 1px 0;
+    border: solid var(--gold);
+    border-width: 0 2px 2px 0;
     transform: rotate(45deg);
     pointer-events: none;
   }
@@ -157,8 +157,9 @@ import { scheduleHref } from '../scripts/booking';
     width: 1.5rem;
     height: 1.5rem;
     margin: 0;
-    border: 1px solid var(--cream-2);
+    border: 1px solid var(--line-ui);
     border-radius: var(--radius);
+    background: #111;
     cursor: pointer;
   }
   .bk__check input::before { /* the tick: brass, as the one thing here you commit to */
@@ -166,21 +167,21 @@ import { scheduleHref } from '../scripts/booking';
     width: 0.8rem;
     height: 0.45rem;
     margin-top: -0.2rem;
-    border: solid var(--brass-light);
+    border: solid var(--gold-light);
     border-width: 0 0 1.5px 1.5px;
     transform: rotate(-45deg) scale(0);
     transition: transform var(--dur-hover) var(--ease);
   }
-  .bk__check input:checked { border-color: var(--brass); }
+  .bk__check input:checked { border-color: var(--gold); }
   .bk__check input:checked::before { transform: rotate(-45deg) scale(1); }
-  .bk__check input[aria-invalid='true'] { border: 2px solid var(--brass-light); }
+  .bk__check input[aria-invalid='true'] { border: 2px solid var(--gold-light); }
   .bk__check label { cursor: pointer; }
 
   .bk__total { order: 3; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-6); }
-  .bk__price { font-family: var(--font-serif); font-style: italic; font-size: var(--fs-price); line-height: 1; transition: opacity var(--dur-hover) var(--ease); }
+  .bk__price { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: var(--fs-price); line-height: 1; color: var(--gold); transition: opacity var(--dur-hover) var(--ease); }
   .bk__price[aria-busy='true'] { opacity: 0.5; }
   .bk__msg { order: 4; display: flex; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-5); }
-  .bk__msg::before { content: ''; width: 6px; height: 6px; flex: none; background: var(--brass); translate: 0 -0.15em; }
+  .bk__msg::before { content: ''; width: 6px; height: 6px; flex: none; background: var(--gold); translate: 0 -0.15em; }
   .bk__msg:empty { display: none; }
   .bk__go { order: 5; width: 100%; }
   @media (min-width: 48em) { .bk__go { width: 20rem; align-self: flex-start; } }
@@ -189,7 +190,8 @@ import { scheduleHref } from '../scripts/booking';
   @media (min-width: 64em) {
     .bk { padding-top: var(--space-8); }
     .bk__form { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; max-width: none; }
-    .bk__rail { display: block; grid-column: 1 / span 4; --hold-top: calc(var(--header-h) + var(--space-7)); }
+    /* the summary is a card (v23 `.summary`) */
+    .bk__rail { display: block; grid-column: 1 / span 4; --hold-top: calc(var(--header-h) + var(--space-7)); padding: var(--space-6) var(--space-5) var(--space-2); background: var(--panel); border: var(--hairline); border-top: 2px solid var(--gold); border-radius: 0 0 var(--radius-card) var(--radius-card); }
     .bk__body { display: flex; flex-direction: column; grid-column: 6 / -1; }
     .bk__trip { padding-bottom: var(--space-7); }
     .bk__anglers { min-height: 5.5rem; }

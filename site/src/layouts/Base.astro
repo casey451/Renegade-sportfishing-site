@@ -56,7 +56,7 @@ const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0C1D2E" />
+    <meta name="theme-color" content="#000000" />
     <!-- Social cards (04 §6). The share image is one 1200 x 630 still for every page. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Renegade Sportfishing" />
@@ -74,8 +74,8 @@ const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload
     <meta name="twitter:image" content={shareImage} />
     <meta name="twitter:image:alt" content={SHARE.alt} />
     {ld && <script type="application/ld+json" set:html={ld}></script>}
-    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/archivo-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-display.v1.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/archivo-text.v1.woff2" as="font" type="font/woff2" crossorigin />
     <!-- No script: the Menu button gives way to a link that opens the menu as a :target. With no sentinel the
          header is solid from the top; where the browser has scroll timelines, CSS alone clears it at the top
          of the page and fills it over the first 80px. -->

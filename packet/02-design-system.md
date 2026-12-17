@@ -1,6 +1,8 @@
 # Design system
 
-The site should feel like standing on the water at first light: calm, wide, expensive, quiet. The video does the talking. Words are labels, numbers and one button.
+**Restyled Dec 17, 2026.** Casey, word for word: "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home use this theme as a guide and restyle the site". The site now wears the look of Jimmy's Version 23: vintage Southern California sportfishing with a modern, easy booking experience. Black and cream with mustard gold, heavy condensed capitals, plain text, simple cards and panels. This reverses Casey's line of the same morning ("The overall theme of the site will be unchanged") and replaces the Dec 14 midnight-navy and serif look. §2 to §5 below are the new look; §1 and §7 to §9 (principles, copy, word budget, glossary) are unchanged.
+
+The moving picture of the boat still does the talking. Words are labels, numbers and one button.
 
 ## 1. Principles (testable)
 
@@ -11,94 +13,81 @@ The site should feel like standing on the water at first light: calm, wide, expe
 5. **Calm motion.** Nothing bounces, spins or shouts. Motion only confirms what the user did or reveals a section once.
 6. **Mobile first.** Every screen is designed at 390×844 first, then scaled up. The phone must be as impressive as desktop.
 
-## 2. Palette (approved by Casey, Dec 14 2026)
-
-Base: the logo's black/gold/cream, moved to midnight navy so the video feels like water, not a nightclub.
+## 2. Palette (v23's own values; Dec 17)
 
 | Token | Hex | Use |
 |---|---|---|
-| `--ink` | `#07111C` | Deepest background, footer |
-| `--navy` | `#0C1D2E` | Page background |
-| `--navy-2` | `#132A40` | Cards, panels |
-| `--line` | `rgba(243,235,221,.14)` | Hairlines, borders |
-| `--cream` | `#F3EBDD` | Main text on dark |
-| `--cream-2` | `#BFB6A6` | Secondary text (check 4.5:1 on `--navy`) |
-| `--brass` | `#C6A15B` | Softer, muted version of the logo's gold (changed Dec 14 at Casey's request; the old flat `#D4A93C` read too loud). **Used sparingly:** the Book button outline, the active-page underline, the progress line, small dots. Never large solid blocks. 7.0:1 on `--navy` |
-| `--brass-light` | `#DCC391` | Text inside brass-outlined buttons and small brass labels. 10:1 on `--navy` |
-| `--teal` | `#2E8C8A` | Rare: live readout dot, focus ring alternative |
+| `--ink` | `#000000` | Header, the hero's shades, phone menu, lightbox |
+| `--black` | `#0b0b0a` | Page background |
+| `--foot` | `#11110f` | Footer; the Private Charter band |
+| `--panel` | `#151513` | Cards, boards (tables and row lists), picture frames |
+| `--panel-2` | `#20201d` | A panel inside a panel, hover, the map's land |
+| `--line` | `#403c31` | Borders and rules (decoration) |
+| `--line-ui` | `#857e6b` | The edge of a control: inputs, the toggle, month buttons (4.5:1 or better on the page and on a panel; WCAG 1.4.11 asks 3:1) |
+| `--cream` | `#f7efd9` | Main text. 17.2:1 on the page |
+| `--cream-2` | `#c1b9a7` | Secondary text. 10.1:1 on the page, 9.4:1 on a panel |
+| `--gold` | `#d6ab3c` | Mustard. Primary actions (solid, black type), rules and bars, small labels, prices and figures. 9.1:1 on the page; `--gold-ink` `#0c0c0b` on it 9.1:1 |
+| `--gold-light` | `#efc65a` | The primary button's hover; the deposit line |
+| `--red` `--red-deep` | `#b7081a` `#870b17` | **The launch special only** (the band, its card on /trips/, the hero's launch tag). `--red-cream` `#fff8e9` on it: 5.5:1 at the brightest point |
+| `--accent-on-photo` | `#edd08a` | Small mustard type over a picture |
 
-Contrast checks Claude Code must run: cream on navy, cream-2 on navy and navy-2, brass-light on navy and on the button's tinted fill, the brass outline at 3:1 or more against what's behind it (WCAG 1.4.11), and all hero text over the **brightest frame** of each clip with its scrim. Body ≥4.5:1, large text and icons ≥3:1.
+Rules: mustard for primary actions, outlines for secondary ones, red for the launch special and nothing else. Contrast checks to run after any colour change: `npm run test:axe` and `npm run test:a11y` (text over pictures is measured against the real pixels).
 
-The flyer's cyan is not used on the site (it fights the calm tone). Ask Casey if he wants it kept for promos.
+## 3. Scene theming (the hero only)
 
-## 3. Scene theming (follows the live hero)
+The hero still picks a scene (04-technical-spec.md §4) and `data-scene` on `<html>` still tints its picture. **The accent no longer follows the sky**: it is mustard in every scene, because the look is one palette. Tints are neutral or warm, never the old navy.
 
-The hero picks a scene (see 04-technical-spec.md §4). The page sets `data-scene` on `<html>` and a few tokens shift. Only tint and accent change; layout never moves.
+## 4. Type (Dec 17)
 
-| Scene | `--tint` (scrim/overlay) | `--accent-soft` | Feel |
-|---|---|---|---|
-| dawn | `#2A1E2E` at 35% | `#E9B98A` | rose-gold |
-| day | `#0C1D2E` at 25% | `#C6A15B` | crisp |
-| dusk | `#2B160C` at 35% | `#E8A54B` | warm gold |
-| night | `#050B14` at 45% | `#AFC3D9` | moonlit silver-blue |
-| overcast | `#1B2630` at 35% | `#C9C2B5` | soft gray |
-| fog | `#D9DDE0` at 10% + navy text scrim | `#C9CCCF` | pale, hushed |
-| storm | `#0A0F14` at 45% | `#9FB0BF` | slate |
-
-The Book button stays brass in every scene so it is always findable. Theme changes cross-fade over 600 ms, once, at load.
-
-## 4. Type (premium pass, Dec 14)
-
-Two families, self-hosted, subset to Latin, both SIL Open Font License:
-- **Instrument Serif** (regular + italic) for display: the hero line, page titles, section titles, trip names, big stat numbers and prices. Mixed case, never all caps, tracking 0, line-height 0.98–1.05. This is what makes it read expensive.
-- **Archivo** for everything else. Labels, nav, buttons, eyebrows and table heads use Archivo at width 125 (expanded), weight 500–600, UPPERCASE, tracking 0.16–0.24em, 10–13 px. Body and table numbers use Archivo width 100, weight 400/500, sentence case, `tabular-nums`.
-- Italic serif is reserved for three things: the two slogans and prices on cards. Nothing else is italic.
-- Instrument Serif has no ¾ glyph. Set "¾ Day" as a small 3, a slash and a small 4 (an `<abbr>`-style fraction in CSS), never as "3/4".
-- Logo: the brush-script RENEGADE mark as an inline SVG (never set in a font). The mockup cuts it from Jimmy's logo card as a stand-in; the build needs the vector file.
+One family, **Archivo** (SIL Open Font License), self-hosted, two files, 47 KB together (budget 80 KB):
+- **Display** (`archivo-display.v1.woff2`, 14 KB): one fixed cut of Archivo, width 68, weight 860: condensed and heavy. Always in capitals, tracking 0.02em, line-height 0.94 to 1.02. Page titles, section titles, trip names, row names, prices and figures. v23 names Arial Narrow 900 with Impact and Arial behind it; most phones have no Arial Narrow and show plain Arial instead, which is why v23 looks wide and soft on a phone. This cut is what that stack is reaching for, the same on every device, and it is the heavy grotesque of old tackle-shop and landing signs. Arial Narrow, Impact and Arial stay in the stack behind it.
+- **Text** (`archivo-text.v1.woff2`, 33 KB): Archivo at normal width, weight 400 to 800. Body 16 to 18 px, line-height 1.6 (v23: Arial 16 px / 1.6; Archivo keeps Arial's proportions and looks the same on Android, where Arial does not exist). Labels, nav, buttons and eyebrows: bold capitals, 12 to 13 px, tracking 0.09em; eyebrows 0.2em.
+- **No italics and no script face.** The brush lettering lives in the logo artwork only. Emphasis is weight. The faith line, where it is set in type, is mustard display capitals.
+- **Georgia** (system) for the tribute on `/where-it-started/` only, as v23 sets it: a letter, with an italic farewell.
+- Fractions: "3/4 Day" as typed.
+- Both files come from `python3 -I scripts/fonts/make_fonts.py SRC_DIR` (source: @fontsource-variable/archivo 5.3.1). Both are preloaded. Fallback faces carry metric overrides so the swap moves nothing.
 
 Scale (fluid with `clamp()`):
 | Role | Phone | Desktop |
 |---|---|---|
-| Page title (inner pages) | 92 px serif | 132 px serif |
-| Hero line | 54 px serif | 92 px serif |
-| Section title | 50–56 px serif | 72 px serif |
-| Trip name / row | 30 px serif | 34–36 px serif |
-| Stat number | 44 px serif | 54 px serif |
-| Body | 15–17 px Archivo | 16–20 px Archivo |
-| Label / eyebrow / button | 9–12 px Archivo expanded caps | 10–13 px |
-
-Fallback while fonts load: serif → `"Instrument Serif", ui-serif, Georgia, serif`; sans → `"Archivo", ui-sans-serif, system-ui, sans-serif`, each with `size-adjust` metric overrides so nothing shifts. Preload only the serif regular and Archivo expanded 500.
+| Page title (inner pages) | 68 px | 104 px |
+| Hero line | 48 px | 58 to 72 px (fitted to the water left of the bow) |
+| Section title | 40 px | 60 px |
+| Trip name / row name | 24 px | 28 px |
+| Figure (stats, month names) | 40 px | 52 px |
+| Price | 28 px | 34 px |
+| Statement (lede) | 18 px text face | 22 px |
+| Body | 16 px | 18 px |
+| Label / eyebrow / button | 12 to 14 px bold caps | 13 to 14 px |
 
 ## 5. Space, shape, components
 
-- 8 px grid. Section padding: 96 px desktop, 64 px phone. Page gutter 24 px phone, 48 px desktop, max width 1200 px.
-- Corners: 2 px (buttons, cards). Sharp reads premium; pills read app-like.
-- Hairline borders (`--line`) instead of shadows.
-- **Book button:** a 1.25 px `--brass` outline around a dark fill (`--ink` at 37% with `--brass` at 12% over it), `--brass-light` text, 52 px tall (phone 56 px; header 36–40 px), min 44×44 hit area, 2 px radius, uppercase wide caps. It is the only outlined brass button, so it stays the easiest thing to find. Hover and press: the brass fill rises to 22% over 180 ms. Focus: 2 px cream outline offset 3 px.
-- **Header:** always visible; transparent over the hero with a dark top scrim, solid ink at 92% after 80 px of scroll; 72 px desktop, 64 px phone; the Book button is always in it, so there is no separate phone book bar (decided Dec 14; spec in 08 §1). **Phone menu:** full-screen ink overlay, numbered serif items, full-width Book a Trip, Call and Directions buttons (still `06-menu-phone.png`).
-- **Trip card:** name, length, depart–return times, "from $X" (only if live data; see 03-booking), one Book link. 12 words or fewer.
-- **Stat:** big number + 1–3 word label.
-- **Info row (accordion):** 2–4 word label, opens to 1–2 sentences. Native `<details>`.
-- **Pause button (hero):** 44×44, bottom-left of hero, icon only with `aria-label`, remembers choice.
-
-### Premium treatments (every page, not just home)
-- **Numbered sections.** Each home section opens with a small rose-gold index (`01`, `02`, `03`) above a serif title. Inner pages open with a small rose-gold eyebrow and a hairline dash.
-- **Hairline index lists** instead of cards for trips, rates, specs and info: a 1 px `--line` rule between rows, generous row height (74 px desktop, 70–78 px phone), serif name on the left, numbers right-aligned in tabular figures, a quiet `BOOK →` or chevron at the end.
-- **Scenic bands.** Inner pages open with a 520 px (desktop) / 360 px (phone) band of open sea and sky in the current scene, fading into the page. No boat in the band, so the hero boat stays special.
-- **Glass only for small floating things**: the promo chip and the header once it turns solid (20 px blur, ink at 30% opacity, 1 px cream hairline). Never glass cards full of text.
-- **Ink band** (`--ink` at 55%) to separate a secondary block on a page, like Private charter on /trips.
-- **Film grain** over the whole page at 2% and a soft vignette on photos. Scrims are gradients, never flat boxes.
-- **Toggles** are pill segmented controls with a cream fill on the selected side.
-- **Booking popup:** FareHarbor's Lightframe can't be styled. Keep it premium by opening it only from our own brass buttons, dimming the page with `--ink` at 70% behind it, and setting FareHarbor's dashboard colors to navy, cream and the brass (`#C6A15B`) so the hand-off feels continuous.
-- **Footer** on every page: full logo, "Built on Good Times" in rose-gold italic serif, one hairline, then three small caps lines (H&M Landing · 2803 Emerson St · Directions; Book Online · Instagram · Privacy; ©).
-- **Future pages** (/crew, /gallery, /reports, /gift-cards, /charters) use the same shell: scenic band, eyebrow, serif title, hairline lists or a single full-bleed image, the shared footer, and the same word budget per section.
+- 8 px grid. Section padding 72 to 128 px, gutter 24 to 72 px, max width 1440 px (unchanged).
+- Corners: 2 px on buttons, tags and inputs; 3 px on cards, boards and pictures. Nothing is a pill except the round icon buttons (Music, pause, lightbox).
+- Borders (`--line`) instead of shadows.
+- **Section opener:** a short mustard bar (48 × 4 px) with the section number beside it as a mustard eyebrow, then the title in display capitals. **Page head:** the scenic band with a 72 × 4 px mustard bar over the eyebrow and title (v23's page head, with our sea behind it).
+- **Book button (primary):** solid mustard, black type, weight 800, 14 px caps, 2 px corners, 52 px tall (56 on phones in the hero, 40 in the header), min 44 × 44 target. Hover: lighter mustard. Focus: 2 px cream outline offset 3 px. Same label rule as before (§1.2).
+- **Outline button (secondary):** cream type in a 1 px mustard outline; hover fills at 14% mustard.
+- **Quiet link:** bold caps, cream, a 2 px mustard underline and a mustard arrow.
+- **Header:** fixed, solid black from the top of every page, 64 px (72 desktop), with a dim mustard rule under it that fills to full mustard as the page is read (the tide-line). Compact logo, five items and More, Music, Book Online. Active page: mustard label and a 2 px mustard mark. More opens a panel with a mustard top edge.
+- **Phone menu:** full-screen black, five numbered items in display capitals, the other nine in bold caps two across, full-width Book a Trip, outline Directions.
+- **Boards:** every table and row list is a bordered panel. The charter rates have a mustard head row with black type (tablet up), striped rows, rates in mustard. The proposed schedule is one board per month under a dark bar that names the month in mustard. Trip Info and FAQ are boards of rows with a bold question and a mustard plus.
+- **Cards:** panel fill, 1 px border, 3 px corners; a picture card puts the picture, whole, on top and the words on the panel; a plain card has a 2 px mustard top edge. Hover: the border turns mustard.
+- **Notice:** a warm dark panel (`#201b10`) with a 3 px mustard left edge.
+- **Toggle and month buttons:** square, panel fill, the chosen one solid mustard with black type.
+- **Inputs (/book/):** boxes, `#111` fill, `--line-ui` edge, mustard on hover and focus.
+- **Launch special:** v23's red band: deep red with a brighter centre, cream type, the largest numerals on the site, a cream button with red type. The hero's launch tag is a small red plate.
+- **Pictures:** real pictures whole in a bordered frame (`Pic.astro`); AI pictures labelled "Rendering". Scenic bands, the wake and the closing pictures stay, fading into black instead of navy.
+- **Footer:** v23's grouped footer: a panel a shade off the page under a mustard rule; the full logo at the left, Explore and Plan a Trip beside it, then one ruled line of small print (address and Directions, Book Online, Privacy, Accessibility, ©).
+- **Glass, pills, rose-gold accents, italic serif lines and hairline-only lists are gone.** Film grain (2%) stays on the page background.
+- **Checkfront's hosted pages** (set in its dashboard when booking goes live): black `#0b0b0a`, cream `#f7efd9`, mustard `#d6ab3c`.
 
 ## 6. Motion
 
 The full spec, with techniques, fallbacks and hard performance rules, is **08-interaction-and-navigation.md**. The short version:
 
 - Easing: `cubic-bezier(0.22, 1, 0.36, 1)` for everything. Taps 100–150 ms; menu 200 ms; section reveals 500–700 ms (12 px rise and fade, once); video fade-in on `playing` 900 ms.
-- The site should feel alive as you scroll, phones first: the hero camera eases back as you leave it, trip rows slide in one after another, the vessel photo holds while its stats count up, Trip Info rows open smoothly, a thin brass progress line fills in the header, and pages cross-fade.
+- The site should feel alive as you scroll, phones first: the hero camera eases back as you leave it, trip rows slide in one after another, the vessel photo holds while its stats count up, Trip Info rows open smoothly, a thin mustard progress line fills in the header, and pages cross-fade.
 - Imagery may follow the scroll; text never does. Text appears once and stays.
 - Only `transform` and `opacity` animate. No mouse parallax, no gyroscope.
 - Seagull shadow overlay: see video-spec.md §12 (sunny daytime scenes only).

@@ -77,7 +77,7 @@ const groups = INFO_GROUPS.filter((g) => g.rows.some((r) => shipped(r)));
     min-height: 2.5rem;
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
-    background: rgb(7 17 28 / 0.92);
+    background: rgb(0 0 0 / 0.92);
     color: var(--accent-soft);
   }
   .group__map { margin-block: var(--space-5) var(--space-6); }
@@ -92,7 +92,7 @@ const groups = INFO_GROUPS.filter((g) => g.rows.some((r) => shipped(r)));
     .guide { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; padding-top: var(--space-8); }
     .guide .guide__nav { display: block; grid-column: 1 / span 3; --hold-top: calc(var(--header-h) + var(--space-7)); }
     .guide__nav a { position: relative; display: inline-flex; align-items: center; min-height: var(--tap); color: var(--cream-2); text-decoration: none; transition: color var(--dur-hover) var(--ease), transform var(--dur-hover) var(--ease); }
-    .guide__nav a::before { content: ''; position: absolute; left: 0; top: 50%; width: 1rem; height: 1px; background: var(--brass); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-hover) var(--ease); }
+    .guide__nav a::before { content: ''; position: absolute; left: 0; top: 50%; width: 1rem; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-hover) var(--ease); }
     .guide__nav a[aria-current] { color: var(--cream); transform: translateX(1.75rem); }
     .guide__nav a[aria-current]::before { left: -1.75rem; transform: none; }
     .guide__nav a:hover { color: var(--cream); }
