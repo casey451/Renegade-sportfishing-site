@@ -4,12 +4,17 @@
 // filters (month and trip together, the count line, the empty state, Clear filters), the old addresses
 // (/trips/#open, /trips/#charter) and the header (v23's eight items on one line from 1240 px, the menu under it). Checks, per page and width: no script errors, no failed requests, no sideways scroll, every
 // real picture whole (its frame has the picture's own shape, so nothing is cropped), and on /maxxn/ the dialog's
-// keyboard and focus behaviour and the hat switcher. Saves full-page stills at 390 and 1440.
+// keyboard and focus behaviour and the hat switcher. Home, Dec 18: the weather card on the sky and the pause button,
+// in each of the five pictures, clear of the boat (src/data/hero-sky.json); nothing else on the picture.
+// Saves full-page stills at 390 and 1440.
 // Usage, after a build: node scripts/v23/review.mjs OUT_DIR [--engine webkit] [--dist dist] [--shots all]
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { chromium, webkit } from 'playwright-core';
+
+const SKY = JSON.parse(readFileSync(new URL('../../src/data/hero-sky.json', import.meta.url), 'utf8'));
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -193,7 +198,7 @@ for (const width of WIDTHS) {
       boat: [left + bx0 * pw, left + bx1 * pw, top + by0 * ph, top + by1 * ph].map(Math.round), pic: [Math.round(pic.width), Math.round(pic.height)],
       buttons: [...document.querySelectorAll('.hero__actions a')].map((a) => a.getAttribute('href')).join(), h1: document.querySelector('.hero__h1').textContent.replace(/\s+/g, ' ').trim(),
       // Dec 17, 21:04 to 21:07 (Casey): no second logo under the header's, no "Rendering" label on the video (its alt
-      // says it), nothing laid on the boat under the split, the header's four controls inside the bar
+      // says it), the header's four controls inside the bar (what may lie on the picture: the Dec 18 check below)
       logos: document.querySelectorAll('.hero img[src*="logo"], .hero source[srcset*="logo"]').length, tag: /Rendering/.test(document.querySelector('.hero').innerText),
       alt: document.querySelector('.hero__fill').alt,
       picB: Math.round(pic.bottom),
@@ -207,7 +212,80 @@ for (const width of WIDTHS) {
   if (b0 < -2 || b1 > hero.pic[0] + 2 || b2 < -2 || b3 > hero.pic[1] + 2) note(`${engine} ${width}: hero: the boat is cut by the picture panel: boat ${hero.boat} in ${hero.pic}`);
   // upright phones and tablets: sky over the antennas and clear water under the hull (Casey: "Water is cut off")
   if (width < 992 && (b2 < hero.pic[0] * 0.03 || hero.pic[1] - b3 < hero.pic[0] * 0.07)) note(`${engine} ${width}: hero: too little sky or water around the boat: boat ${hero.boat} in ${hero.pic}`);
-  if (width < 992 && hero.bar && hero.bar[0] < hero.picB - 1) note(`${engine} ${width}: hero: the readout row sits on the picture`);
+  // Dec 18 (Casey: "Up here can we have some sort of semi transparent weather report"): the weather card may sit on
+  // the SKY of the picture, and the pause button too; nothing else may be on the picture, and neither may touch the
+  // boat, antennas included, in any of the five pictures. Where the sky is free: src/data/hero-sky.json (measured
+  // from the loops, scripts/hero/sky-bounds.py). Checked with the picture at rest both ways (plain, and drawn 1.04
+  // times by the pull-back effect), with a reading answered for each picture.
+  const FIVE = [
+    ['day-clear', '2026-12-17T20:00:00Z', { cloud: 0, windKt: 5 }],
+    ['day-overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }],
+    ['day-overcast-choppy', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7 }],
+    ['dusk-clear', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }],
+    ['night-clear', '2026-12-18T06:00:00Z', { cloud: 0, windKt: 5 }],
+  ];
+  for (const [picture, when, reading] of FIVE) {
+    where = `home-card ${picture}`;
+    await page.clock.setFixedTime(new Date(when));
+    await page.unroute('**/api/**');
+    await page.route('**/api/**', (r) => (r.request().url().includes('conditions') ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ windDeg: 280, humidity: 65, swellFt: 3, periodS: 13, waterF: 64, tempF: 68, visMi: 10, updated: new Date(Date.parse(when) - 42 * 6e4).toISOString(), ...reading }) }) : r.fulfill({ status: 503, body: '' })));
+    await page.goto(base + '/', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('.wxc.is-on') || matchMedia('(orientation: landscape) and (max-width: 61.99em)').matches, null, { timeout: 8000 }).catch(() => {});
+    const c = await page.evaluate(({ SKY, PULL }) => {
+      for (const a of document.querySelector('.wxc').getAnimations()) a.finish(); // the clock is held still here: end the fade by hand
+      const pic = document.querySelector('.hero__pic'), P = pic.getBoundingClientRect(), img = document.querySelector('.hero__fill');
+      const plate = matchMedia('(orientation: portrait)').matches ? 'p' : 'l';
+      const ar = plate === 'p' ? 9 / 16 : 16 / 9;
+      const ph = Math.max(P.width / ar, P.height), pw = ph * ar;
+      const [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const left = (P.width - pw) * ox, top = (P.height - ph) * oy;
+      const [tx, ty] = getComputedStyle(document.querySelector('.hero__media')).transformOrigin.split(' ').map(parseFloat);
+      const still = document.documentElement.dataset.still;
+      const free = SKY[plate][still];
+      const at = (x, y, s) => [tx + (left + x * pw - tx) * s, ty + (top + y * ph - ty) * s]; // a point of the plate, in the panel
+      const rel = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - P.left, t: b.top - P.top, r: b.right - P.left, b: b.bottom - P.top, w: b.width }; };
+      const inSky = (b, side) => [1, PULL].every((s) => free[side].some(([x, y]) => { const [X, Y] = at(x, y, s); return (side === 'left' ? b.r <= X : b.l >= X) && b.b <= Y; }));
+      // the boat's box on the plate (hero.css), for what sits on the water
+      const [bx0, bx1, by0, by1] = plate === 'p' ? [0.115, 0.92, 0.22, 0.55] : [0.359, 0.963, 0.04, 0.72];
+      const offBoat = (b) => [1, PULL].every((s) => { const [X0, Y0] = at(bx0, by0, s), [X1, Y1] = at(bx1, by1, s); return b.r <= X0 || b.l >= X1 || b.b <= Y0 || b.t >= Y1; });
+      const card = document.querySelector('.wxc'), pause = document.querySelector('[data-hero-pause]');
+      pause.hidden = false; // this build has no loops: show the button where it would be
+      const shown = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+      const out = { still, plate, split: P.left > 1, sideways: matchMedia('(orientation: landscape) and (max-width: 61.99em)').matches };
+      if (shown(card)) {
+        const b = rel(card);
+        out.card = { tier: card.dataset.tier, box: [b.l, b.t, b.r, b.b].map(Math.round), sky: inSky(b, 'left'), in: b.l >= 0 && b.t >= 0 && b.r <= P.width && b.b <= P.height, on: +getComputedStyle(card).opacity,
+          spill: [...card.querySelectorAll('.wxc__place, .wxc__cond, .wxc__rows > div')].filter((e) => e.scrollWidth > e.clientWidth + 1).length,
+          say: card.querySelector('[data-wxc-say]').textContent, drawn: card.querySelector('.wxc__in').getAttribute('aria-hidden'), glyph: card.querySelector('svg').childElementCount };
+      }
+      const pb = rel(pause);
+      out.pause = { box: [pb.l, pb.t, pb.r, pb.b].map(Math.round), onPic: pb.b > 0 && pb.t < P.height && pb.r > 0 && pb.l < P.width, clear: out.split ? offBoat(pb) : inSky(pb, 'right'), target: (() => { const a = getComputedStyle(pause, '::after'); return pb.w - parseFloat(a.left) - parseFloat(a.right); })() };
+      // anything else laid on the picture: nothing may be
+      const known = new Set(['hero__media', 'hero__dim', 'hero__tint', 'hero__veil', 'hero__seam', 'wxc']);
+      out.extra = [...pic.children].filter((e) => ![...e.classList].some((k) => known.has(k))).map((e) => e.className || e.tagName);
+      for (const e of document.querySelectorAll('.hero__bar *, .hero__copy *')) {
+        if (e === pause || pause.contains(e) || !shown(e) || e.children.length) continue;
+        const b = rel(e);
+        if (b.w && b.b > 1 && b.t < P.height - 1 && b.r > 1 && b.l < P.width - 1) out.extra.push(e.className || e.tagName);
+      }
+      out.readout = shown(document.querySelector('[data-hero-readout]'));
+      return out;
+    }, { SKY, PULL: 1.04 });
+    if (c.still !== picture) note(`${engine} ${width}: weather card: expected the ${picture} picture, got ${c.still}`);
+    if (c.extra.length) note(`${engine} ${width} ${picture}: something else is laid on the hero picture: ${c.extra.join(', ')}`);
+    if (c.sideways) {
+      if (c.card || !c.readout) note(`${engine} ${width} ${picture}: on its side under the split the readings belong in the row under the picture: ${JSON.stringify(c)}`);
+    } else {
+      if (!c.card) note(`${engine} ${width} ${picture}: the weather card is not showing`);
+      else if (!c.card.sky || !c.card.in || c.card.on < 0.99 || c.card.spill || c.card.drawn !== 'true' || !c.card.glyph || !/^San Diego weather, 42 minutes ago: (Clear|Overcast), 68 degrees\. Wind west at \d+ knots/.test(c.card.say)) note(`${engine} ${width} ${picture}: weather card: ${JSON.stringify(c.card)}`);
+      if (c.readout) note(`${engine} ${width} ${picture}: the readings are shown twice (card and row)`);
+      if (!c.pause.onPic || !c.pause.clear || c.pause.target < 44) note(`${engine} ${width} ${picture}: pause button: ${JSON.stringify(c.pause)}`);
+    }
+    if (picture === 'night-clear' && (width === 390 || width === 412 || width === 1440)) await page.screenshot({ path: `${out}/${engine}-home-card-${width}.jpg`, quality: 85 });
+  }
+  await page.unroute('**/api/**');
+  await page.route('**/api/**', (r) => r.fulfill({ status: 503, body: '' }));
+  await page.clock.setFixedTime(new Date('2026-12-17T20:00:00Z'));
   if (hero.logos || hero.tag || !/^Rendering of the Renegade/.test(hero.alt) || hero.head.includes(false) || !hero.actions) note(`${engine} ${width}: hero first screen: ${JSON.stringify(hero)}`);
   if ((width >= 992) !== hero.split || (width < 992) !== hero.stacked) note(`${engine} ${width}: hero layout: ${JSON.stringify(hero)}`);
   if (hero.buttons !== '/open-party/,/charters/' || hero.h1 !== 'A new standard in sportfishing.' || !hero.h1fits) note(`${engine} ${width}: hero copy: ${JSON.stringify(hero)}`);

@@ -11,6 +11,7 @@
 //   &rain=drizzle|light|moderate|heavy   &thunder=1   &fog=1 (or fog=dense)   &mist=1   &haze=1   &smoke=1
 //   &vis=MILES   &cloud=0..4   &wind=KNOTS   &gust=KNOTS   &dir=DEGREES   &humidity=PERCENT
 //   &swell=FEET   &period=SECONDS   &sea=calm|moderate|choppy (sets wind and swell to make that sea state)
+//   &age=MINUTES    how old the reading is (the weather card says it)
 //   &still          hold everything still, as reduced motion does
 //   &sky=clear|overcast|fog|storm   the old switch: kept for scripts/hero/capture.mjs
 // e.g. /lab/hero/?rain=heavy&fog=1   /lab/hero/?time=night&wx=thunder   /lab/hero/?wx=santa-ana&time=dusk
@@ -55,6 +56,7 @@ if(q.get('haze')){c.obsc='haze';c.visMi=5}
 if(q.get('smoke')){c.obsc='smoke';c.visMi=3}
 N('vis','visMi');N('cloud','cloud');N('wind','windKt');N('gust','gustKt');N('dir','windDeg');N('humidity','humidity');N('swell','swellFt');N('period','periodS');
 if((v=q.get('sea'))){c.windKt=v=='choppy'?19:v=='moderate'?12:5;c.swellFt=v=='choppy'?7:v=='moderate'?5:3;delete c.gustKt}
+if((v=q.get('age')))c.updated=new Date(Date.now()-v*6e4).toISOString();
 g=window.fetch;window.fetch=function(u){return String(u).indexOf('conditions')>0?Promise.resolve(new Response(JSON.stringify(c))):g.apply(this,arguments)};
 window.labConditions=c;
 if(k){if(k!='clear'&&!(k=='overcast'&&t=='night'))e.dataset.scene=k;if(t)e.dataset.still=${JSON.stringify(still)}[t+k]}

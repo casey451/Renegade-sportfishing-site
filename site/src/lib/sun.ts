@@ -46,3 +46,19 @@ export function sunrise(ms: number): number {
   }
   return b;
 }
+
+/** The sun's next turn, for the weather card (Dec 18): tonight's sunset while it is up, the coming sunrise
+ *  while it is down. `rise` says which; `at` is epoch ms, to within 20 seconds. */
+export function sunTurn(ms: number): { rise: boolean; at: number } {
+  const up = (t: number) => sun(t).alt > -0.833;
+  const now = up(ms);
+  let a = ms;
+  for (let i = 0; i < 300 && up(a + 3e5) === now; i++) a += 3e5; // five-minute steps to the crossing (under a day away)
+  let b = a + 3e5;
+  while (b - a > 2e4) {
+    const m = (a + b) / 2;
+    if (up(m) === now) a = m;
+    else b = m;
+  }
+  return { rise: !now, at: b };
+}

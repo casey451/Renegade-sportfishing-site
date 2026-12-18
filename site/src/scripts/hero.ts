@@ -1,5 +1,5 @@
 // Hero (04 §3, DESIGN-DECISIONS §2.3 and §4): the still is already painted by the time this runs. This file
-// adds, in order and only where allowed: the weather tint, the live readout, the hero loop (or the retired
+// adds, in order and only where allowed: the weather tint, the weather card on the sky (card.ts), the hero loop (or the retired
 // moving sea, if SEA_LIVE were switched back on), the gull shadows and the live weather (rain, fog, haze, wind:
 // wx.ts, loaded only when the reading calls for it).
 // When the scene changes (day into golden hour, the marine layer burning off) the old picture cross-fades
@@ -13,6 +13,7 @@ import { GEO, lookFor, matteFor, SEA_LIVE } from '../data/sea';
 import { startScene, sunriseText, type Conditions, type Scene } from './scene';
 import { showsWx } from '../data/weather';
 import type { WxFx } from './wx';
+import type { Card } from './card';
 import type { Sea } from './sea';
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -23,6 +24,7 @@ if (hero) {
   const tint = $('tint');
   const button = $<HTMLButtonElement>('pause');
   const readout = $('readout');
+  const cardEl = $('card');
   const portrait = matchMedia(PORTRAIT);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
@@ -42,6 +44,7 @@ if (hero) {
   };
 
   let scene: Scene | undefined;
+  let conditions: Conditions | null = null; // the last reading, for the card when its module arrives
   let stillKey = document.documentElement.dataset.still || 'day-clear'; // boot.js chose it before paint
   let clipKey = '';
   const broken = new Set<string>(); // clips that could not load or decode this visit: not asked for again
@@ -65,6 +68,9 @@ if (hero) {
   let wx: WxFx | undefined;
   let wxLoad = false;
   let fxOn = !quiet() && !stored();
+  // The weather card on the sky (card.ts, Dec 18): fetched with the first reading that has something to show.
+  let card: Card | undefined;
+  let cardLoad = false;
   // The lab page can hold the weather still for a capture (`?still`), as reduced motion would.
   const wxLab = lab ? new URLSearchParams(location.search) : undefined;
 
@@ -261,7 +267,17 @@ if (hero) {
     sync();
   };
 
+  /** The readings: the card on the sky; on a phone held sideways, the caption under the picture (hero.css). */
   const fill = (c: Conditions | null) => {
+    if (card) card.set(c, scene?.weather, scene!.time);
+    else if (!cardLoad && c && [c.tempF, c.windKt, c.swellFt, c.waterF].some(Number.isFinite)) {
+      cardLoad = true;
+      void import('./card').then((m) => {
+        card = m.startCard(cardEl, still, media, portrait, reduce);
+        card.set(conditions, scene?.weather, scene!.time);
+        if (lab) (window as unknown as { card: Card }).card = card;
+      }, () => {});
+    }
     const water = Number.isFinite(c?.waterF);
     const swell = Number.isFinite(c?.swellFt);
     if (!water && !swell) return void (readout.hidden = true); // no data, no readout (04 §4)
@@ -307,7 +323,7 @@ if (hero) {
     sync();
   });
   // the sea is drawn to the hero's own size: re-measure when it changes (address bar, rotation, window)
-  new ResizeObserver(() => (sea?.fit(), wx?.fit())).observe(hero);
+  new ResizeObserver(() => (sea?.fit(), wx?.fit(), card?.fit())).observe(hero);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     sync();
@@ -315,7 +331,7 @@ if (hero) {
   document.addEventListener('visibilitychange', sync);
   // Back from another page (Safari keeps the page whole, with its video paused): pick the loop up again.
   addEventListener('pageshow', (e) => e.persisted && sync());
-  portrait.addEventListener('change', () => (wx?.fit(), (video || sea) && load()));
+  portrait.addEventListener('change', () => (wx?.fit(), card?.fit(), (video || sea) && load()));
   // reduced motion switched on while the page is open: stop (the visitor can still press play)
   reduce.addEventListener('change', () => {
     if (!reduce.matches) return;
@@ -344,8 +360,9 @@ if (hero) {
     still.addEventListener('error', fade, { once: true });
   };
 
-  startScene((next, conditions) => {
+  startScene((next, reading) => {
     scene = next;
+    conditions = reading;
     const key = sceneFor(next.time, next.sky, next.weather?.sea);
     // A sky the picture does not show is told by the weather layers (wx.ts: grade, veil, rain). The flat tint
     // is only their stand-in: for a reading they have nothing for, and until they have loaded.
@@ -361,7 +378,7 @@ if (hero) {
       if (sea) still.addEventListener('load', () => sea && load(), { once: true }); // the sea reads the new still
     }
     if (SEA_LIVE) sea?.look(lookFor(next.time, next.sky));
-    fill(conditions);
+    fill(reading);
     setWx();
     afterLoad(setClip);
   });

@@ -234,6 +234,19 @@ if (existsSync(videoDir)) {
   if (/preload\s*=\s*['"]none|createElement\(['"]source/.test(wake)) fail('wake.ts: preload="none" or <source> on the wake loop (breaks Safari)');
 }
 
+// The weather card (Dec 18) is placed by where the sky is free in each picture: every picture needs its measure.
+{
+  const sky = JSON.parse(readFileSync(new URL('../src/data/hero-sky.json', import.meta.url), 'utf8'));
+  let bad = 0;
+  for (const plate of ['p', 'l'])
+    for (const key of PICTURES) {
+      const f = sky[plate]?.[key];
+      const steps = (a) => Array.isArray(a) && a.length > 0 && a.every(([x, y]) => x >= 0 && x <= 1 && y > 0.05 && y < 0.6);
+      if (!f || !steps(f.left) || !steps(f.right)) { fail(`src/data/hero-sky.json has no measure for ${key} (${plate}): python3 -I scripts/hero/sky-bounds.py`); bad++; }
+    }
+  if (!bad) console.log(`ok   hero-sky.json: free sky measured for ${PICTURES.length} pictures, both plates`);
+}
+
 // The hero loop must never be a <video preload="none"> with <source> children: WebKit (Safari, every iPhone
 // browser) does not start that download after play(), and the loop never shows (found live, Dec 15).
 {

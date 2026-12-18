@@ -5,6 +5,7 @@
 // Private Charters) beside the boat; on phones the boat is on top. Ours is that, and the boat is the living
 // picture: the hero loop in San Diego's light and weather, in its own panel (`.hero__pic`), whole, with no shade
 // over her (v23: "Do not add a dark image overlay"); the seam between panel and picture is a short fade, not a box.
+// Dec 18: the live readings are a small glass card on the picture's sky (`.wxc`, src/scripts/card.ts).
 // Markup and first paint only; behaviour is in src/scripts/hero.ts and scene.ts.
 // Load order (04 §3): 1. boot.js in <head> picks the scene (time of day, and the sky from the last page view)
 // and preloads its poster. 2. This markup paints: scene-coloured gradient, then the poster (the LCP element,
@@ -64,10 +65,31 @@ const ALT = 'Rendering of the Renegade on the water, her name on the hull';
     <div class="hero__tint" data-hero-tint></div>
     <div class="hero__veil" data-veil></div>
     <div class="hero__seam"></div>
+    <!-- The weather card (Casey, Dec 18: "Up here can we have some sort of semi transparent weather report"): on
+         the sky, top left, never on the boat. Filled, sized and shown by src/scripts/card.ts once a reading is in
+         and the poster has painted. One sentence for screen readers; the drawn card is hidden from them. -->
+    <div class="wxc" data-hero-card data-budget-ignore role="group" aria-label="San Diego weather" hidden>
+      <p class="sr-only" data-wxc-say></p>
+      <div class="wxc__in" aria-hidden="true">
+        <p class="wxc__place"><span><i></i>Live</span><span data-wxc-age>Now</span></p>
+        <p class="wxc__now">
+          <svg class="wxc__glyph" data-wxc-glyph viewBox="0 0 24 24" focusable="false"></svg>
+          <span class="wxc__temp" data-wxc-temp><b></b>°</span>
+        </p>
+        <p class="wxc__cond" data-wxc-cond></p>
+        <dl class="wxc__rows">
+          <div data-wxc-row="wind"><dt>Wind</dt><dd></dd></div>
+          <div data-wxc-row="swell"><dt>Swell</dt><dd></dd></div>
+          <div data-wxc-row="water"><dt>Water</dt><dd></dd></div>
+          <div data-wxc-row="sun"><dt>Sunset</dt><dd></dd></div>
+        </dl>
+      </div>
+    </div>
   </div>
-  <!-- Under the picture on phones and tablets, on its water (lower left) in the split: the live readout and the
-       pause button. Never on the boat (Casey, Dec 17, 21:04: the plates sat on the hull and the lettering). The
-       row keeps its height whether or not they show, so nothing moves when they arrive. -->
+  <!-- The pause button, and the readings where the card cannot be. Upright phones and tablets: the button alone, in
+       the top right of the sky (the readings are in the card). The split: the button on the picture's water, lower
+       left. A phone or small window on its side (no sky to spare): a 40 px row under the picture with the readings
+       as a caption and the button, as on Dec 17. Never on the boat. -->
   <div class="hero__bar">
     <p class="hero__readout label" data-hero-readout data-budget-ignore hidden>
       <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>

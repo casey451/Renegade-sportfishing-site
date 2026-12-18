@@ -22,17 +22,19 @@
   color: var(--cream);
   isolation: isolate;
   --pull-range: 70svh;
+  --wxc-inset: clamp(0.5rem, 2.6vw, 0.75rem); /* the card and the pause button from the picture's edges */
   --pull-origin: 50% 46%;
 }
 
 /* ---------- the picture ---------- */
 .hero__pic {
   position: relative;
+  grid-area: 1 / 1;
   /* upright (the 9:16 plate): what the first screen has left once the header, the row under the picture, the
      headline, the promise and both buttons are in it (--hero-rest), but never under 72vw (the whole boat with
      sky and water; the buttons then start below the fold of a short phone) and never over 88vw */
   height: clamp(72vw, 100svh - var(--hero-rest), 88vw);
-  --hero-rest: 25.25rem;
+  --hero-rest: 22.75rem;
   overflow: clip;
   background: var(--hero-ph-p, var(--black)); /* scene-coloured gradient behind the still while it loads */
   --hero-pos: 52% 32%;
@@ -97,48 +99,157 @@
    Wide: its left edge does. Short, and clear of the hull. */
 .hero__seam { background: linear-gradient(rgb(0 0 0 / 0) 90%, rgb(0 0 0 / 0.5) 97%, #000); }
 
-/* The row under the picture: the live readout as a caption (left), the pause button (right). Quiet, small, and
-   off the boat. It is always 40 px tall, so the readout and the button arrive without moving anything. */
+/* ---------- the weather card (Dec 18) ----------
+   Casey, with a box drawn on the empty sky left of the antennas: "Up here can we have some sort of semi
+   transparent weather report … Make it visually appealing". A small pane of smoked glass in the top left of the
+   sky. It is the ONE thing allowed on the picture besides the pause button, and never on the boat: card.ts takes
+   the first size (`data-tier` 1 to 5) that stays inside the sky measured free for the picture showing
+   (src/data/hero-sky.json). Everything in it is sized in em off one font-size, so it scales as one piece.
+   It fades in once the poster is in (`is-on`); it is absolutely placed, so nothing moves. */
+.wxc {
+  position: absolute;
+  z-index: 1;
+  top: var(--wxc-inset);
+  left: var(--wxc-inset);
+  width: 10.9em;
+  padding: 0.72em 1em 0.78em;
+  border: 1px solid rgb(247 239 217 / 0.2);
+  border-radius: 0.6em;
+  /* smoked glass: the sky blurred behind a dark wash (--wxc-a, by scene, so cream type keeps AA over the brightest
+     sky and the night stays see-through), a soft light across the top left corner, a hairline, a lit top edge */
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0) 46%),
+    rgb(7 9 13 / var(--wxc-a, 0.6));
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow: 0 0.6em 1.8em rgb(0 0 0 / 0.2), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  color: var(--cream);
+  font: 400 clamp(10px, 2.6vw, 14px) / 1 var(--font-sans);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.3);
+  opacity: 0;
+  pointer-events: none;
+}
+.wxc[hidden] { display: none; }
+.wxc.is-on { opacity: 1; }
+:root[data-scene='day'] .wxc { --wxc-a: 0.56; }
+:root:is([data-scene='dawn'], [data-scene='dusk']) .wxc { --wxc-a: 0.6; }
+:root:is([data-scene='overcast'], [data-scene='fog'], [data-scene='storm']) .wxc { --wxc-a: 0.66; }
+/* measured over every scene and weather at 412 px (notes.md, Dec 18): labels 5:1 or better, values 6:1 or better */
+:root[data-time='night'] .wxc { --wxc-a: 0.34; }
+.wxc p, .wxc dl, .wxc dd { margin: 0; }
+/* live, and how old the reading is */
+.wxc__place {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5em;
+  margin-bottom: 0.7em !important;
+  color: rgb(247 239 217 / 0.86);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.wxc__place i { display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.6em; border-radius: 50%; background: var(--gold); vertical-align: 0.04em; }
+.wxc__place [data-wxc-age] { color: var(--accent-on-photo); letter-spacing: 0.08em; }
+/* now: the glyph and the air temperature */
+.wxc__now { display: flex; align-items: center; gap: 0.7em; }
+.wxc__glyph { flex: none; width: 2.7em; height: 2.7em; fill: none; stroke: var(--cream); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.wxc__glyph .a { stroke: var(--gold); }
+.wxc__glyph .d { stroke-width: 2; }
+.wxc__temp { font: 400 3.3em / 0.86 var(--font-display); letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.wxc__temp[hidden] { display: none; }
+.wxc__temp b { font-weight: inherit; }
+.wxc__cond { margin-top: 0.5em !important; font-size: 1.06em; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+.wxc__rows { display: grid; gap: 0.45em; margin-top: 0.68em !important; padding-top: 0.68em; border-top: 1px solid rgb(247 239 217 / 0.2); }
+.wxc__rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 0.4em; white-space: nowrap; }
+.wxc__rows > div[hidden] { display: none; }
+.wxc__rows dt { color: rgb(247 239 217 / 0.88); font-size: 0.78em; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.wxc__rows dd { font-size: 1.06em; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* smaller cards for less sky (card.ts): 2 drops the place line, 3 the sun as well, 4 keeps the glyph, the
+   temperature and the condition, 5 is a pill: glyph and temperature */
+.wxc:is([data-tier='2'], [data-tier='3'], [data-tier='4'], [data-tier='5']) .wxc__place,
+.wxc:is([data-tier='3'], [data-tier='4'], [data-tier='5']) [data-wxc-row='sun'],
+.wxc:is([data-tier='4'], [data-tier='5']) .wxc__rows,
+.wxc[data-tier='5'] .wxc__cond { display: none; }
+.wxc[data-tier='5'] { width: auto; padding: 0.5em 0.9em 0.5em 0.6em; border-radius: 2em; }
+.wxc[data-tier='5'] .wxc__glyph { width: 1.9em; height: 1.9em; }
+.wxc[data-tier='5'] .wxc__temp { font-size: 2em; }
+.wxc[data-tier='5'] .wxc__now { gap: 0.45em; }
+@media (prefers-reduced-motion: no-preference) {
+  .wxc { transition: opacity var(--dur-reveal) ease-out; }
+}
+
+/* The pause button, and the readings where the card cannot be.
+   Upright, under the split: the button alone in the top right of the sky, opposite the card: a 28 px ring in a
+   44 px target (WCAG 2.5.8; 2.2.2 asks that it is there at all), clear of the antennas (hero-sky.json `right`). */
 .hero__bar {
-  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: 2.5rem;
-  padding-inline: var(--gutter);
-  background: var(--ink);
+  margin: var(--wxc-inset);
+  pointer-events: none;
 }
-.hero__bar::after { content: ''; position: absolute; inset: auto var(--gutter) 0; height: 1px; background: var(--line); }
-/* pause: a 28 px ring in a 44 px target (WCAG 2.5.8; 2.2.2 asks that it is there at all) */
-.hero__pause { position: relative; width: 1.75rem; height: 1.75rem; margin-left: auto; border-color: var(--line-ui); color: var(--cream-2); }
+.hero__bar > * { pointer-events: auto; }
+.hero__pause { position: relative; width: 1.75rem; height: 1.75rem; margin-left: auto; background: rgb(7 9 13 / 0.36); border-color: rgb(247 239 217 / 0.6); color: var(--cream); }
 .hero__pause::after { content: ''; position: absolute; inset: -0.5rem; }
 .hero__pause svg { width: 0.625rem; height: 0.625rem; }
 .hero__pause svg + svg, .hero__pause[data-state='paused'] svg { display: none; }
 .hero__pause[data-state='paused'] svg + svg { display: block; }
-.hero__readout {
-  /* One line that can never run into the button: the parts sit in a wrapping row one line tall, so a part that
-     does not fit drops to a second line nobody sees, its dot with it. Order is what stays longest. */
-  display: flex;
-  flex-wrap: wrap;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 1.5rem; /* one line exactly: a wrapped part is wholly out of sight */
-  overflow: hidden;
-  color: var(--cream-2);
-  font-size: 0.6875rem;
-  line-height: 1.5rem;
-  letter-spacing: 0.1em;
-  white-space: nowrap;
+/* a 320 px phone: the header's Music button hangs under the bar at the right (header.css); the pause button goes under it */
+@media (max-width: 21.2em) and (orientation: portrait) {
+  .hero__bar { margin-top: 3.75rem; }
 }
-.hero__readout[hidden] { display: none; }
-.hero__readout [data-r] { flex: none; }
-.hero__readout b { font-weight: inherit; color: var(--cream); }
-.hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; color: var(--gold); }
-.hero__readout .hero__wide { display: none; }
+.hero__readout { display: none; } /* the readings are in the card, except on a phone held sideways (below) */
+/* On its side under the split (a phone turned, a small window): no sky to spare beside the boat. The card stays
+   away; the readings are a caption in a 40 px row under the picture with the pause button at its right, as on
+   Dec 17. The row keeps its height whether or not they show, so nothing moves when they arrive. */
+@media (orientation: landscape) and (max-width: 61.99em) {
+  .wxc { display: none; }
+  .hero__bar {
+    position: relative;
+    grid-area: 2 / 1;
+    align-self: auto;
+    justify-self: stretch;
+    height: 2.5rem;
+    margin: 0;
+    padding-inline: var(--gutter);
+    background: var(--ink);
+    pointer-events: auto;
+  }
+  .hero__bar::after { content: ''; position: absolute; inset: auto var(--gutter) 0; height: 1px; background: var(--line); }
+  .hero__pause { background: none; border-color: var(--line-ui); color: var(--cream-2); }
+  .hero__readout {
+    /* One line that can never run into the button: the parts sit in a wrapping row one line tall, so a part that
+       does not fit drops to a second line nobody sees, its dot with it. Order is what stays longest. */
+    display: flex;
+    flex-wrap: wrap;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 1.5rem; /* one line exactly: a wrapped part is wholly out of sight */
+    overflow: hidden;
+    color: var(--cream-2);
+    font-size: 0.6875rem;
+    line-height: 1.5rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .hero__readout[hidden] { display: none; }
+  .hero__readout [data-r] { flex: none; }
+  .hero__readout b { font-weight: inherit; color: var(--cream); }
+  .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; color: var(--gold); }
+  .hero__readout .hero__wide { display: none; }
+  .hero__copy { grid-row: 3; }
+}
 
 /* ---------- the copy ---------- */
 .hero__copy {
   position: relative;
+  grid-row: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
@@ -160,13 +271,14 @@
 .hero__actions { margin-top: var(--space-2); width: 100%; }
 .hero__actions > :is(.book, .btn) { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; } /* always side by side: two ways in, one row */
 
-@media (min-width: 36em) {
+@media (orientation: landscape) and (min-width: 36em) and (max-width: 61.99em) {
   .hero__readout .hero__wide { display: inline; }
 }
 /* Tablets held upright, and small windows: the picture on top still; under it the headline beside the promise
    and the buttons, so the first screen holds the boat, the headline and both buttons. */
 @media (min-width: 48em) and (max-width: 61.99em) {
-  .hero__pic { --hero-rest: 21rem; }
+  .hero { --wxc-inset: 1rem; }
+  .hero__pic { --hero-rest: 18.5rem; }
   .hero__copy {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: 'eyebrow eyebrow' 'h1 promise' 'h1 actions';
@@ -191,13 +303,12 @@
   }
   .hero__pic { grid-area: 1 / 2; height: auto; min-height: 100%; --hero-pos: 52% 30%; }
   .hero__seam { background: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5) 5%, rgb(0 0 0 / 0) 13%); }
-  /* on the picture's water, lower left, clear of the hull: the readout on a small plate, the button beside it */
-  .hero__bar { grid-area: 1 / 2; align-self: end; justify-self: start; z-index: 1; height: auto; margin: 0 0 var(--space-5) var(--space-6); padding: 0; background: none; gap: var(--space-2); pointer-events: none; }
-  .hero__bar > * { pointer-events: auto; }
-  .hero__bar::after { content: none; }
-  .hero__pause { order: -1; margin: 0; width: 2.25rem; height: 2.25rem; background: rgb(0 0 0 / 0.55); border-color: rgb(247 239 217 / 0.4); color: var(--cream); }
+  /* the card: top left of the sky, past the dark of the seam; the pause button on the picture's water, lower left,
+     clear of the hull */
+  .wxc { left: max(1.5rem, 5.5%); top: 1.5rem; font-size: clamp(12px, 0.95vw, 14px); }
+  .hero__bar { grid-area: 1 / 2; align-self: end; justify-self: start; margin: 0 0 var(--space-5) var(--space-6); gap: var(--space-2); }
+  .hero__pause { margin: 0; width: 2.25rem; height: 2.25rem; background: rgb(0 0 0 / 0.55); border-color: rgb(247 239 217 / 0.4); }
   .hero__pause::after { inset: -0.25rem; }
-  .hero__readout { flex: none; height: 1.625rem; padding: 0 0.625rem; border-radius: var(--radius); background: rgb(0 0 0 / 0.55); line-height: 1.625rem; }
   .hero__h1 { font-size: clamp(2.5rem, min(4.1vw, 7.4svh), 4rem); } /* 41 at 992 → 59 at 1440 × 900: "IN SPORTFISHING." (8.2 em) fits the 43% panel */
   .hero__copy { grid-area: 1 / 1; gap: clamp(1rem, 2.2svh, 1.75rem); padding: var(--space-5) var(--space-6) var(--space-5) var(--gutter); }
   .hero__actions { margin-top: var(--space-2); flex-wrap: nowrap; }
