@@ -111,10 +111,14 @@ export const CODECS: Record<Plate, [codec: string, codecs: string][]> = {
 export const CLIP_VERSION = 'v3';
 export const SEA_CLIP_VERSION = 'v3';
 export const clipVersion = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? CLIP_VERSION : SEA_CLIP_VERSION);
-/** The rougher-water loops sit one folder down on R2 (and in public/hero/video/ locally), where they were
- *  uploaded on Dec 15: hero/renegade-hero-videos/renegade-choppy-clips/. */
-export const SEA_CLIP_DIR = 'renegade-choppy-clips/';
-const clipDir = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? '' : SEA_CLIP_DIR);
+/** Where the v3 loops sit under MEDIA_BASE (Dec 17, evening). Casey dragged the whole folder of 30 into R2, so
+ *  they landed one folder down: hero/renegade-hero-videos/renegade-livery-upload/ holds the 24 scene loops, and
+ *  its renegade-choppy-clips/ the 6 rougher-water ones. The local copy in public/hero/video/ has the same two
+ *  folders, so dev, the preview and scripts/test-scene.mjs read the same paths. PUBLIC_MEDIA_BASE is unchanged.
+ *  (The retired v1 and v2 loops stay where they were, one level up; the wake has its own folder, photos.ts WAKE.) */
+export const CLIP_DIR = 'renegade-livery-upload/';
+export const SEA_CLIP_DIR = `${CLIP_DIR}renegade-choppy-clips/`;
+export const clipDir = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? CLIP_DIR : SEA_CLIP_DIR);
 const encodes = (key: PictureKey, plate: Plate): ClipFile[] =>
   CODECS[plate].map(([codec, codecs]) => ({
     src: `${clipDir(key)}${key}.${plate}.${clipVersion(key)}.${codec}.mp4`,
