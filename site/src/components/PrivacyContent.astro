@@ -6,13 +6,13 @@
 import { ADDRESS, EMAIL, PHONE } from '../data/site';
 import { ACTIVE_PROVIDER } from '../scripts/booking';
 
-const SERVICE: Record<string, string> = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' };
+const SERVICE: Record<string, string> = { interim: 'Checkfront', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' };
 const service = SERVICE[ACTIVE_PROVIDER];
 const interim = ACTIVE_PROVIDER === 'interim';
 const sections = [
   ['What this site collects', ['This site has no forms, accounts, ads or sign-ups, and it does not ask for your name, phone or email.', 'Our host, Cloudflare, handles your IP address to deliver the pages and keep them secure. We may count visits with Cloudflare Web Analytics, which does not use cookies and does not identify you.', 'Your browser keeps two settings for this site on your own device: whether you paused the video, and the last weather shown. They are not sent to us.', 'The weather and water readings on the home page come from NOAA through our own server. Nothing about you is sent to NOAA.']],
   ['Booking and payments', [interim
-    ? `When you tap Book you leave this site for ${service}'s booking page, which takes your name, contact details and payment and sets its own cookies. Its privacy policy applies there. We do not see your card details.`
+    ? `Online booking is not open yet. When it opens, ${service} takes your name, contact details and payment and sets its own cookies. Its privacy policy applies there. We do not see your card details.`
     : `When you tap Book, ${service} takes your name, contact details and payment and sets its own cookies, in a window over this site or on its own page. Its privacy policy applies, and it is linked on its booking page. We do not see your card details.`]],
   ['Cookies and Do Not Track', ['This site sets no cookies and does not track you across other sites. The video on the home page comes from our own media address and sets none either.', 'Because it does not track visitors, it treats everyone the same whether or not your browser sends a Do Not Track signal.']],
   ['Your California rights', ['If you live in California you can ask what personal information we hold about you and ask us to delete it. Contact us using the details below.']],

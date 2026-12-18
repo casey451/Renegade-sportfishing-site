@@ -29,7 +29,7 @@ import { ACTIVE_PROVIDER, bookLink, calendarLive } from '../scripts/booking';
 // Proposed dates show only while no booking feed is live, and only while one is still ahead.
 const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);
 const proposed = !calendarLive && PROPOSED.some((p) => p.departs >= today);
-const CHECKOUT = { interim: 'H&M Landing', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
+const CHECKOUT = { interim: 'Checkfront', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
 const STEPS = [
   ['Pick a date', 'Open Party or Private Charter.'],
   ['Pay securely', `Checkout by ${CHECKOUT}.`],

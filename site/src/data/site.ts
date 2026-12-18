@@ -11,8 +11,8 @@
 export const BOOKING = {
   provider: 'checkfront' as 'interim' | 'fareharbor' | 'checkfront' | 'xola',
   live: false,
-  /** Until a service is live: H&M Landing's page for the boat, open-trips tab (checked Dec 14, 2026). */
-  interim: { href: 'https://www.hmlanding.com/boat/daiwa-pacific#tab-open-trips' },
+  /** Until a service is live: our own trips page (Jimmy, Dec 17: never link to H&M Landing's site or the old Instagram). */
+  interim: { href: '/trips/#open' },
   /** TODO: shortname and flow ids from Jimmy's FareHarbor dashboard. */
   fareharbor: { shortname: '', flows: { openParty: '', charter: '' } },
   /** Checkfront talks to our Worker only (host, key and secret are Cloudflare secrets); nothing needed here. */

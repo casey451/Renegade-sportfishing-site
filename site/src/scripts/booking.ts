@@ -72,9 +72,9 @@ const tripIds = (trip: TripLength | undefined, kind: BookingKind = 'open-party')
   return kind === 'charter' ? ids?.charter : ids?.openParty;
 };
 
-// Interim (active): H&M Landing's own page for the boat, open-trips tab. Verified Dec 14, 2026.
+// Interim (active): our own trips page, open party or charter (Jimmy, Dec 17: no links to H&M Landing's site).
 const interim: BookingAdapter = {
-  href: () => BOOKING.interim.href,
+  href: ({ kind }) => (kind === 'charter' ? '/trips/#charter' : BOOKING.interim.href),
 };
 
 // FareHarbor. TODO before switching on:
@@ -170,7 +170,7 @@ export function bookLink(req: BookingRequest = {}) {
 }
 
 /** "Full Schedule": H&M's open trips while interim; our own /trips/ page once a service is live. */
-export const scheduleHref = ACTIVE_PROVIDER === 'interim' ? BOOKING.interim.href : '/trips/#open';
+export const scheduleHref = '/trips/#open';
 
 /** Level 3 live dates: a service is live and its feed comes through our Worker. */
 export const calendarLive = ACTIVE_PROVIDER !== 'interim';
