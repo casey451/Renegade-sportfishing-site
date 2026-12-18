@@ -34,7 +34,7 @@ def boat(plate: str) -> np.ndarray:
     W, H = w * 2, h * 2
     union = np.zeros((H, W), np.float32)
     for scene in SCENES:
-        img = cv2.imread(str(SRC / f"{scene}-{NAME[plate]}.v3.webp"))
+        img = cv2.imread(str(SRC / f"{scene}-{NAME[plate]}.v4.webp"))
         img = cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
         mask = np.full((H, W), cv2.GC_BGD, np.uint8)
         x0, y0, x1, y1 = BOX[plate]

@@ -114,6 +114,8 @@ export interface Pic {
   rendering?: boolean;
   /** Folder under public/ (default /v23/). */
   dir?: string;
+  /** File version (default v1). */
+  v?: string;
 }
 export const PICS = {
   galley: { name: 'galley', w: 1132, h: 1390, widths: [600, 900, 1132], alt: 'Rendering of the planned galley: dark walnut table, booth seating, counter stools and a television', made: 'supplied', rendering: true },
@@ -124,22 +126,24 @@ export const PICS = {
   family: { name: 'family-1970s', w: 1206, h: 1062, widths: [600, 900, 1206], alt: 'My mother in a yellow jacket and Uncle Burnt in a plaid shirt fishing side by side at the rail', made: 'supplied' },
 } satisfies Record<string, Pic>;
 export type PicName = keyof typeof PICS;
-export const picSet = (p: Pic, format: 'avif' | 'webp') => p.widths.map((w) => `${p.dir ?? '/v23/'}${p.name}-${w}.${V}.${format} ${w}w`).join(', ');
-export const picSrc = (p: Pic) => `${p.dir ?? '/v23/'}${p.name}-${p.widths[Math.min(1, p.widths.length - 1)]}.${V}.webp`;
+export const picSet = (p: Pic, format: 'avif' | 'webp') => p.widths.map((w) => `${p.dir ?? '/v23/'}${p.name}-${w}.${p.v ?? V}.${format} ${w}w`).join(', ');
+export const picSrc = (p: Pic) => `${p.dir ?? '/v23/'}${p.name}-${p.widths[Math.min(1, p.widths.length - 1)]}.${p.v ?? V}.webp`;
 
 // ---- our pictures of the boat (Dec 17) ------------------------------------------------------------------
 // The boat's outside, wherever a page shows her below the hero. AI-MADE, like the hero loop they come from
 // (`made: 'ai'`, the IPTC "generated" label in every file, checked by scripts/test-scene.mjs) and labelled
 // "Rendering" on the page: never call one a photo. Files public/boat/, made by scripts/boat/make_boat.py from the
-// lettered master (../art/processed/) and the dusk loop's start frame (../art/boat/). They are cut to the shape
+// two masters that scripts/boat/livery.py letters with the Renegade's livery (../art/processed/, ../art/boat/). They are cut to the shape
 // they are shown at, so Pic shows OURS whole like any other picture. When real photographs of the finished boat
 // arrive, they replace these.
 const BOAT_DIR = '/boat/';
+/** v2 (Dec 17): the boat carries the Renegade's livery (scripts/boat/livery.py). No page may ask for a v1 boat picture. */
+export const BOAT_V = 'v2';
 export const OURS = {
   /** /renegade/: the whole boat lying to at golden hour, the city far off (the hero's dusk picture). */
-  rest: { name: 'at-rest', dir: BOAT_DIR, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade lying to on calm water at golden hour, the San Diego skyline far off', made: 'ai', rendering: true },
+  rest: { name: 'at-rest', dir: BOAT_DIR, v: BOAT_V, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade lying to on calm water at golden hour, the San Diego skyline far off', made: 'ai', rendering: true },
   /** /story/: the whole boat underway in daylight. */
-  underway: { name: 'underway', dir: BOAT_DIR, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade underway offshore, her name on the bow', made: 'ai', rendering: true },
+  underway: { name: 'underway', dir: BOAT_DIR, v: BOAT_V, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade underway offshore, her name on the bow', made: 'ai', rendering: true },
 } satisfies Record<string, Pic>;
 export type OurName = keyof typeof OURS;
 
@@ -147,9 +151,9 @@ export type OurName = keyof typeof OURS;
 interface Variant { media?: string; name: string; widths: number[]; w: number; h: number; sizes: string }
 export interface Shot { alt: string; made: 'ai'; rendering: boolean; dir: string; variants: Variant[] }
 export const SHOTS = {
-  /** Home 02: the bow quarter underway, her name large. Phone and tablet 3:4 (held full-screen), desktop 21:9. */
+  /** Home 02: the hull side underway, her name large (re-cut round the livery, Dec 17). Phone and tablet 3:4 (held full-screen), desktop 21:9. */
   bow: {
-    alt: 'Rendering of the bow of the Renegade underway, her name on the hull',
+    alt: 'Rendering of the Renegade underway, her name on the hull',
     made: 'ai',
     rendering: true,
     dir: BOAT_DIR,
@@ -160,5 +164,5 @@ export const SHOTS = {
   },
 } satisfies Record<string, Shot>;
 export const shotSet = (s: Shot, v: Variant, format: 'avif' | 'webp') =>
-  (format === 'avif' ? v.widths : v.widths.slice(-1)).map((w) => `${s.dir}${v.name}${w}.${V}.${format} ${w}w`).join(', ');
-export const shotSrc = (s: Shot, v: Variant) => `${s.dir}${v.name}${v.widths.at(-1)}.${V}.webp`;
+  (format === 'avif' ? v.widths : v.widths.slice(-1)).map((w) => `${s.dir}${v.name}${w}.${BOAT_V}.${format} ${w}w`).join(', ');
+export const shotSrc = (s: Shot, v: Variant) => `${s.dir}${v.name}${v.widths.at(-1)}.${BOAT_V}.webp`;
