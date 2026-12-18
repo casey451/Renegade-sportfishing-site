@@ -92,6 +92,10 @@ Text or email is fine for everything here. Photos and files are easiest as a sha
 - ☐ Captain and crew names, and a photo of each, if you'd like them on the site
 - ☐ Year the boat was built, and the year of its last big refit (optional)
 
+### Two questions from your December 18 changes
+1. **The drone picture.** Is it a photo you took, a stock picture, or made by a computer? Tell Casey which. If it is not your own photo, the site will say so beside it.
+2. **The MAXXN and Renegade giveaway.** Before it opens, send Casey the official rules: who can enter, the start and end dates, how to enter without buying anything, and how the winner is picked. The site says "Not open for entries yet" until then.
+
 ### Trips and prices
 - ☐ Open-party ticket price for each trip length (half day, 3/4 day, full day, overnight, 1.5 day, 2 day, 2.5 day)
 - ☐ Leaving and return times for each trip length

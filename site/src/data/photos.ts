@@ -123,6 +123,11 @@ export const PICS = {
   jimmy: { name: 'jimmy', w: 1206, h: 1509, widths: [480, 800, 1206], alt: 'Jimmy Wilkie with his daughter', made: 'supplied' },
   fred: { name: 'fred', w: 900, h: 1600, widths: [480, 900], alt: 'Fred Redick aboard a sportfishing boat', made: 'supplied' },
   jason: { name: 'jason', w: 1206, h: 1592, widths: [480, 800, 1206], alt: 'Jason holding a dorado on deck', made: 'supplied' },
+  // Version 51 (Dec 18; originals in ../art/v51/, files in public/v51/): Captain Johnny, and the drone for
+  // Innovation on the Water. Jimmy's new exterior rendering of the boat is NOT here and on no page: Casey kept our
+  // own boat (Dec 18), and `npm run test:v23` fails if a page asks for it.
+  johnny: { name: 'johnny', dir: '/v51/', w: 945, h: 1260, widths: [480, 945], alt: 'Captain Johnny holding a tuna aboard a sportfishing boat', made: 'supplied' },
+  drone: { name: 'drone', dir: '/v51/', w: 900, h: 600, widths: [600, 900], alt: 'Camera drone scouting offshore waters', made: 'supplied' },
   family: { name: 'family-1970s', w: 1206, h: 1062, widths: [600, 900, 1206], alt: 'My mother in a yellow jacket and Uncle Burnt in a plaid shirt fishing side by side at the rail', made: 'supplied' },
 } satisfies Record<string, Pic>;
 export type PicName = keyof typeof PICS;

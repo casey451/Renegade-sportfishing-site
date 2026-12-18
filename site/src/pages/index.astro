@@ -4,9 +4,12 @@
 // Renegade family · 5 Explore. Ours, in that order:
 //   hero         v23's copy panel beside OUR boat picture: the hero loop, live weather (Hero.astro)
 //   launch       the red May special (LaunchBand); it retires itself after May 31, 2027
+//   collab       MAXXN × Renegade, coming soon: "GEAR UP. GET rewarded." and the prize (Version 51, Dec 18; CollabBand)
 //   family       "Join the Renegade family.", the statement, Our Story and Where It Started side by side
+//   redefining   "Redefining Sportfishing in Southern California" (Version 51, Dec 18; Jimmy's words, exact)
 //   explore      the boat (our picture of the bow, labelled Rendering), the galley and the bunk room (Jimmy's
-//                renderings, whole), then Innovation and MAXXN: v23's five cards as one board
+//                renderings, whole), then Innovation with Jimmy's drone picture (Dec 18) and MAXXN: v23's five
+//                cards as one board
 //   closing      the gull over the swell (AI-made scenery), into the footer
 // Charter rates, the stats and the Trip Info rows that were on home until today live on /charters/, /renegade/
 // and /info/: v23's home sends people on, it does not repeat the pages (notes.md, Dec 17 "copy this site").
@@ -21,8 +24,9 @@ import CloseBand from '../components/CloseBand.astro';
 import Pic from '../components/Pic.astro';
 import Shot from '../components/Shot.astro';
 import LaunchBand from '../components/LaunchBand.astro';
+import CollabBand from '../components/CollabBand.astro';
 import Arrow from '../components/Arrow.astro';
-import { EXPLORE, EXPLORE_MORE, FAMILY } from '../data/content';
+import { EXPLORE, EXPLORE_MORE, FAMILY, REDEFINING } from '../data/content';
 import { DIRECTIONS_HREF, EMAIL, INSTAGRAM, LANDING, PHONE, SHARE } from '../data/site';
 import { PICS, type PicName } from '../data/photos';
 
@@ -60,6 +64,8 @@ const localBusiness = {
 
     <LaunchBand />
 
+    <CollabBand />
+
     <section class="sec family" data-budget="family" aria-labelledby="h-family">
       <div class="wrap family__grid">
         <div class="family__head">
@@ -74,6 +80,17 @@ const localBusiness = {
             <a class="btn" href="/where-it-started/">Where It Started</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="sec redef far" data-budget="redefining" aria-labelledby="h-redef">
+      <div class="wrap redef__grid">
+        <h2 class="redef__title" id="h-redef" data-rise>{REDEFINING.title[0]} <span>{REDEFINING.title[1]}</span></h2>
+        <div class="redef__text">
+          <p class="prose prose--dim" data-rise>{REDEFINING.parts[0]}</p>
+          <p class="redef__goal" data-rise>{REDEFINING.parts[1]}</p>
+        </div>
+        <p class="redef__tag label" data-rise data-line>{REDEFINING.tagline}</p>
       </div>
     </section>
 
@@ -101,15 +118,28 @@ const localBusiness = {
               </a>
             </li>
           ))}
-          <li class="board__cell board__more">
-            {EXPLORE_MORE.map((e) => (
-              <a class="card card--top" href={e.href} data-rise data-press>
-                <span class="card__title">{e.name}</span>
-                <span class="card__text">{e.line}</span>
-                <span class="card__go">Explore <Arrow /></span>
-              </a>
-            ))}
-          </li>
+        </ul>
+        <ul class="board board--more">
+          {EXPLORE_MORE.map((e) => (
+            <li class="board__cell" data-rise>
+              {e.pic ? (
+                <a class="card card--photo wide" href={e.href} data-press>
+                  <Pic pic={e.pic} sizes="(min-width: 64em) 30vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" />
+                  <span class="card__body">
+                    <span class="card__title">{e.name}</span>
+                    <span class="card__text">{e.line}</span>
+                    <span class="card__go">Explore <Arrow /></span>
+                  </span>
+                </a>
+              ) : (
+                <a class="card card--top" href={e.href} data-press>
+                  <span class="card__title">{e.name}</span>
+                  <span class="card__text">{e.line}</span>
+                  <span class="card__go">Explore <Arrow /></span>
+                </a>
+              )}
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -126,8 +156,9 @@ const localBusiness = {
   .family__links { margin-top: var(--space-2); }
 
   /* Explore: v23's five cards as one board. The boat leads, edge to edge of the column; the galley and the bunk
-     room stand the same height beside the two plain cards, each picture whole. */
-  .explore { padding-bottom: var(--section-pad); contain-intrinsic-size: auto 110rem; }
+     room stand the same height in one row, each picture whole; under them Innovation with the drone picture
+     (v51) beside MAXXN's plain card. */
+  .explore { padding-bottom: var(--section-pad); contain-intrinsic-size: auto 140rem; }
   .lead { margin-bottom: var(--space-5); }
   .lead__pic { display: block; aspect-ratio: 1 / 1; }
   .lead__pic :global(.shot__img) { object-position: 46% 42%; }
@@ -135,24 +166,39 @@ const localBusiness = {
   .lead__title { font-size: var(--fs-stat); }
   .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .board__cell { display: grid; min-width: 0; }
-  .board__more { gap: var(--space-5); }
 
+  /* Redefining Sportfishing in Southern California (v51): the title large at the left, the statement and the goal
+     beside it, the three-part tagline under a mustard rule that draws in. */
+  .redef { padding-block: var(--space-7) var(--space-8); contain-intrinsic-size: auto 40rem; }
+  .redef__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .redef__title { font-size: var(--fs-section); line-height: 0.98; text-wrap: balance; }
+  .redef__title span { display: block; color: var(--gold); }
+  .redef__text { display: grid; gap: var(--space-5); }
+  .redef__goal { max-width: 22em; color: var(--cream); font-size: var(--fs-lede); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+  .redef__tag { --rule: var(--gold); margin-top: var(--space-3); padding-top: var(--space-5); color: var(--gold); font-family: var(--font-display); font-size: var(--fs-trip); font-weight: 400; letter-spacing: var(--tracking-display); line-height: 1.2; text-wrap: balance; }
+
+  .board--more { margin-top: var(--space-5); }
   @media (min-width: 48em) {
-    .board { display: flex; flex-wrap: wrap; align-items: stretch; }
-    .board__cell { flex: var(--ar) 1 0; }
-    .board__more { flex: 1 0 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board:not(.board--more) { display: flex; align-items: stretch; }
+    .board:not(.board--more) .board__cell { flex: var(--ar) 1 0; }
+    .wide { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+    .wide :global(.pic) { align-self: center; }
+    .wide :global(.card__body) { align-content: center; border-left: var(--hairline); }
     .lead__pic { aspect-ratio: 16 / 9; }
   }
   @media (min-width: 64em) {
     .family__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
     .family__head { grid-column: 1 / span 5; }
     .family__text { grid-column: 7 / -1; margin-top: calc(var(--bar) + var(--space-4)); }
-    .explore { contain-intrinsic-size: auto 62rem; }
+    .redef__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
+    .redef__title { grid-column: 1 / span 6; }
+    .redef__text { grid-column: 8 / -1; }
+    .redef__tag { grid-column: 1 / -1; margin-top: var(--space-6); }
+    .explore { contain-intrinsic-size: auto 78rem; }
     .lead { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto; }
     .lead__pic { aspect-ratio: 21 / 9; }
     .lead__pic :global(.shot__img) { object-position: 60% 45%; }
     .lead__body { align-content: center; border-left: var(--hairline); }
-    .board { flex-wrap: nowrap; }
-    .board__more { flex: 0.9 1 0; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; }
+    .board--more { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   }
 </style>

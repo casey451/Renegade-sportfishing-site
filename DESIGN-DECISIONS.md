@@ -2,6 +2,21 @@
 
 Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
 
+## 0c. Dec 18: Jimmy's Version 51 changes (Fable). This section wins over §0b and everything below.
+
+Source: `packet/13-v51-changes.md` (Jimmy's updated preview, relayed by Casey, Dec 18, 08:08 and 08:11 MST). Reasons and checks: `notes.md`, "Dec 18: Version 51".
+
+| Part | Now |
+|---|---|
+| Hero, under the picture | "San Diego, California", then **the full Renegade Sportfishing logo** (Jimmy: "If they can add renegade sportfishing under the boat"; Casey: "Yes, Jimmy's way"), then the headline, the promise, the two buttons. Phones 144 to 168 px wide; tablets 200 px, over the headline; the split 176 to 248 px. Never on the picture. This is the one place a second logo stands on a screen with the header's; the footer still has none. |
+| Header logo | "A little larger" (Jimmy): 44 px tall on phones (was 36), 48 px on tablets (was 40), 56 px from 1024 px (was 48). The bar's height did not change. |
+| Hero at night | **The Renegade's night lights**, on our own night loop and its poster: a pool of light in the water at the stern that moves teal, blue, violet, pink, green (six seconds each, two of them cross-fading) with two bright sources at the waterline; warm white in the three galley windows; red in the three wheelhouse panes. Placed by measured data (`src/data/hero-lights.json`) and moved with the loop's frames, so the light rides with the boat. In the picture's own layer: under the weather, the card and the pause button. Reduced motion: on, teal, still. The visitor's pause holds the colour too. |
+| Home | Hero → red launch special → **MAXXN × Renegade, coming soon** (the offer and the two marks left, the prize as a ticket right, the sweepstakes line under both) → Join the Renegade family → **Redefining Sportfishing in Southern California** (title left, statement right, the tagline under a mustard rule) → Explore board (the boat leads; galley and bunk room in one row; **Innovation with the drone picture** beside MAXXN) → the gull → footer. |
+| Open Party | Every proposed trip carries **Book Now in waiting**: the Book button's plate in outline, "Book Now" and "Booking opens soon", disabled, not a link. At the row's end from 768 px; across the row's foot on phones. It took the place of the row's "Proposed" label. |
+| `/innovation/` | No longer text only: Jimmy's drone picture, whole, under the title (beside the wording from 1024 px, where title and picture hold while the text scrolls). Still no boat picture on this page. |
+| `/crew/` | Jimmy (his new account, two paragraphs, Where It Started) → **Captain Johnny** (photo and introduction) → the Second Captain's place, one slim card → Fred → Jason. Portraits take turns left and right from 768 px. |
+| The boat's outside | Still ours everywhere (Casey, Dec 18: "Keep our video"). Jimmy's new exterior rendering stays in `art/v51/` and is on no page: it is a different boat from the one in our hero, and two boats on one site would undo the livery work of Dec 17. |
+
 ## 0b. Dec 17, evening: the structure is now Version 23's too (Fable). This section wins over §0 and everything below.
 
 **Casey, Dec 17, 17:56 MST, word for word:** "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home copy this site. Just add some polish. Use out boat video with the new graphics and anything else fable says. It needs to be like this one just better"

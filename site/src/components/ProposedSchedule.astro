@@ -1,8 +1,13 @@
 ---
 // The proposed 2027 open-party dates (Jimmy's Version 23; src/data/schedule.ts: 96 departures), in OUR calendar's
 // own list rows (TripCalendar's `.cal__row`), shown only while the booking feed is off. Every screen of it says
-// what it is: PROPOSED dates, times to be announced, nothing on sale. No row has a Book link, because no seat
-// can be bought yet; once Checkfront is live the real TripCalendar takes this component's place (trips.astro).
+// what it is: PROPOSED dates, times to be announced, nothing on sale.
+// Book Now (Dec 18; Jimmy: "put the 'book now' button as those are going to be actual trips"; Casey: show
+// 'Booking opens soon'): every date carries the Book Now button in waiting: a real <button>, disabled, that says
+// "Book Now" and "Booking opens soon" (its visible words are its name to a screen reader: "Book Now Booking opens soon"). It stands at the row's end (across its foot on a phone), is not a link and goes
+// nowhere, because no seat can be bought yet; once Checkfront is live the real TripCalendar, with its real Book
+// buttons, takes this component's place (open-party.astro). It replaced the row's "Proposed" label; the board's
+// head and the section's tag still say proposed.
 // Filters (Dec 17 evening, v23's Open Party page: month buttons beside a date range and a duration select). Ours
 // are two rows of square buttons, Month and Trip: the same two questions (when, how long) with no date fields to
 // fill on a phone, and a tap shows the answer. Choosing a month keeps the trip, as v23 does; "Clear filters"
@@ -87,8 +92,10 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
               <div class="ps__go">
                 <span class="cal__price" data-sample>{cost(p).price}</span>
                 {cost(p).note && <span class="ps__card">{cost(p).note}</span>}
-                <span class="ps__state label">Proposed</span>
               </div>
+              <button class="ps__book" type="button" disabled>
+                <span class="ps__book-label label">Book Now</span>{' '}<span class="ps__book-soon">Booking opens soon</span>
+              </button>
             </li>
           ))}
         </ul>
@@ -190,7 +197,14 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
   .ps__meta { display: grid; gap: 0.125rem; line-height: 1.4; font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; text-transform: none; } /* phones: plain small text, so each fact keeps to one line */
   .ps__go { display: grid; justify-items: end; gap: var(--space-1); text-align: end; }
   .ps__card { color: var(--cream-2); font-size: var(--fs-small); line-height: 1.3; white-space: nowrap; }
-  .ps__state { margin-top: var(--space-2); color: var(--cream-2); }
+  /* Book Now, in waiting: the Book button's plate in outline, mustard on a mustard wash, with what it waits for
+     beside or under the label. Disabled, so it takes no tab stop and no press; it is never dimmed (on the row:
+     the label 6.8:1 or better, the line 12.8:1). Phones: one line across the row's foot, under the trip and its
+     price. From tablet up: a plate at the row's end, the line under the label. */
+  .ps__book { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.125rem 0.625rem; min-height: var(--tap); margin-top: var(--space-3); padding: 0.75rem 0.375rem 0.6875rem; border: 1px solid var(--gold); border-radius: var(--radius); background: rgb(214 171 60 / 0.1); color: var(--gold); cursor: default; }
+  .ps__book-label { font-size: 0.8125rem; letter-spacing: 0.1em; line-height: 1.1; }
+  .ps__book-soon { color: var(--cream); font-size: 0.75rem; line-height: 1.2; white-space: nowrap; }
+  @media (forced-colors: active) { .ps__book { border-color: GrayText; color: GrayText; } .ps__book-soon { color: GrayText; } }
   /* Phones (Dec 17, 21:04): the board's head names the month, so the rows do not say it again 31 times; the trip's
      place keeps to one line beside the card total */
   @media (max-width: 47.99em) {
@@ -204,7 +218,10 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
   @media (min-width: 48em) {
     .ps__meta { display: flex; gap: 0; font-size: var(--fs-label); font-weight: 700; letter-spacing: var(--tracking-label); text-transform: uppercase; }
     .ps__meta span + span::before { content: '·'; margin-inline: 0.6em; }
-    .ps__row { align-items: center; padding: var(--space-4) var(--space-5); min-height: 6rem; grid-template-columns: 6rem minmax(0, 1fr) auto; column-gap: var(--space-4); }
+    .ps__row { align-items: center; padding: var(--space-4) var(--space-5); min-height: 6rem; grid-template-columns: 6rem minmax(0, 1fr) auto auto; column-gap: var(--space-4); }
+    .ps__book { grid-column: auto; display: grid; justify-items: center; gap: 0.1875rem; min-width: 8.25rem; margin: 0 0 0 var(--space-2); padding: 0.4375rem 0.75rem 0.375rem; }
+    .ps__book-label { font-size: 0.75rem; }
+    .ps__book-soon { font-size: 0.6875rem; }
     .ps__month { padding-inline: var(--space-5); }
     .ps__rot { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
   }
@@ -212,6 +229,5 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
   @media (max-width: 22.49em) {
     .ps__row { grid-template-columns: 2.75rem minmax(0, 1fr); row-gap: var(--space-2); }
     .ps__go { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: var(--space-1) var(--space-3); text-align: start; }
-    .ps__state { margin-top: 0; }
   }
 </style>

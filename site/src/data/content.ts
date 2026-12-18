@@ -4,7 +4,9 @@
 // The wording is v23's. The only changes are the ones the copy rules force (02 §9, scripts/copy-check.mjs):
 // "guests" -> "anglers", "dining" -> "galley" / "meals", "fish cleaning" -> "fish processing", "reserve" -> "book",
 // "state-of-the-art" dropped, em dashes -> commas or colons. Jimmy's own first-person words and the tribute are
-// NOT touched: they live in verbatim.json and are checked word for word by the copy check.
+// NOT touched: they live in verbatim.json and are checked word for word by the copy check. So are the words of
+// Version 51 (Dec 18, packet/13-v51-changes.md): the owner's account, Captain Johnny, the MAXXN x Renegade promotion
+// and "Redefining Sportfishing in Southern California".
 //
 // Nothing here is a date, a seat count or a live price: those come from the booking feed (schedule.ts holds the
 // proposed 2027 dates until then).
@@ -107,16 +109,37 @@ export const HOME = {
   open: 'Open Party Trips',
   charter: 'Private Charters',
 };
-/** Home: the ways on (v23 home 5): three picture cards, then two plain ones. Lines are v23's ("dining" is "meals": 02 §9). */
+/**
+ * Home: the ways on (v23 home 5): three picture cards, then two more. Lines are v23's ("dining" is "meals": 02 §9).
+ * Dec 18 (Version 51): Innovation on the Water carries Jimmy's drone picture (`pic`, a name in PICS), so the board
+ * is four picture cards and MAXXN's plain one.
+ */
 export const EXPLORE = [
   { href: '/renegade/', name: 'Explore the Renegade', line: 'Meet our newly redesigned vessel and planned amenities.' },
   { href: '/galley/', name: 'The Galley', line: 'Top-shelf meals and a comfortable galley.' },
   { href: '/experience/', name: 'The Renegade Experience', line: 'More room, better service and a higher standard of comfort.' },
 ] as const;
 export const EXPLORE_MORE = [
-  { href: '/innovation/', name: 'Innovation on the Water', line: 'A planned onboard drone scouting system combines fishing knowledge with modern technology.' },
-  { href: '/maxxn/', name: 'MAXXN, our sister brand', line: 'Fishing, surf and coastal lifestyle apparel. Built on Good Times.' },
+  { href: '/innovation/', name: 'Innovation on the Water', line: 'A planned onboard drone scouting system combines fishing knowledge with modern technology.', pic: 'drone' },
+  { href: '/maxxn/', name: 'MAXXN, our sister brand', line: 'Fishing, surf and coastal lifestyle apparel. Built on Good Times.', pic: undefined },
 ] as const;
+
+/**
+ * Home, Version 51 (Dec 18; packet/13 items 3 and 6). Every string is Jimmy's, exact (verbatim.json): the MAXXN x
+ * Renegade promotion that is coming (nothing can be entered or bought yet, and it says so) and "Redefining
+ * Sportfishing in Southern California". `bold` is the part of the offer line he sets in bold.
+ */
+const V51 = verbatim['/'];
+export const COLLAB = {
+  kicker: V51.collabKicker,
+  title: V51.collabTitle,
+  offer: V51.collabOffer,
+  bold: '$250 on MAXXN gear',
+  rules: V51.collabRules,
+  prize: V51.prize,
+  cta: 'Explore MAXXN',
+};
+export const REDEFINING = { title: V51.redefiningTitle, parts: V51.redefining, tagline: V51.redefiningTagline };
 
 /** /experience/: v23's page-head line. */
 export const EXPERIENCE = { line: 'Limited loads. Personalized service. A higher standard of comfort.' };
@@ -144,7 +167,7 @@ export const RENEGADE = {
   ] as [string, string][],
 };
 
-/** Text only (v23 guide 05: no boat picture here). Range is potential only; every condition is kept. */
+/** No boat picture here (v23 guide 05). Since Version 51 (Dec 18) the page carries Jimmy's drone picture. Range is potential only; every condition is kept. */
 export const INNOVATION = {
   line: 'Combining traditional fishing knowledge with modern technology.',
   title: 'Advanced onboard scouting',
@@ -169,10 +192,12 @@ export const GALLEY = {
   notice: 'Final meals and pricing will be announced before launch.',
 };
 
+/** /crew/ (Version 51, Dec 18): Jimmy's own account and Captain Johnny's introduction are Jimmy's words, exact (verbatim.json). */
 export const CREW = {
   line: 'The people behind the Renegade.',
-  jimmy: { role: 'Owner', name: 'Jimmy Wilkie', text: verbatim['/crew/'].jimmy },
-  pending: ['Captain', 'Second Captain'],
+  jimmy: { role: 'Owner', name: 'Jimmy Wilkie', parts: verbatim['/crew/'].jimmy },
+  johnny: { role: 'Captain', name: 'Captain Johnny', text: verbatim['/crew/'].johnny },
+  pending: ['Second Captain'],
   pendingLine: 'Crew introduction coming soon.',
   fred: { role: 'Chef', name: 'Fred Redick', text: 'With over a decade of experience as a sportfishing chef, Fred brings his passion for great food, fishing and hospitality aboard Renegade.' },
   jason: {

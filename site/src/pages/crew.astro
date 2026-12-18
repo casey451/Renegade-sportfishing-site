@@ -1,7 +1,8 @@
 ---
-// /crew/ (Dec 17; v23 07 "Meet the Owner & Crew"; evening: v23's layout, each person a split, the open roles two cards): Jimmy and his daughter first, in his own words (exact:
-// verbatim.json), with the way on to Where It Started; the bird holds the place of the Captain and the Second
-// Captain until Jimmy approves their introductions; then Fred and Jason. Every photo is shown whole (Pic).
+// /crew/ (Dec 17; v23 07 "Meet the Owner & Crew"; Dec 18: Version 51's page, packet/13 item 5). Each person is a
+// split, the portrait whole. In v51's order: Jimmy and his daughter, in his own words (exact: verbatim.json), with
+// the way on to Where It Started; Captain Johnny (new, Jimmy's words, exact); the Second Captain, whose place the
+// bird holds until Jimmy approves an introduction; then Fred and Jason. Every photo is shown whole (Pic).
 // Effects by name: arrive, rise (each picture and text block), line-draw (between people).
 import '../styles/ui.css';
 import '../styles/page.css';
@@ -16,11 +17,11 @@ import type { PicName } from '../data/photos';
 
 const SIZES = '(min-width: 48em) 30rem, 17rem';
 const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
-  { who: CREW.fred, pic: 'fred', flip: true },
-  { who: CREW.jason, pic: 'jason', flip: false },
+  { who: CREW.fred, pic: 'fred', flip: false },
+  { who: CREW.jason, pic: 'jason', flip: true },
 ];
 ---
-<Base band="out" title="Meet the Owner & Crew | Renegade Sportfishing" description="The people behind the Renegade: owner Jimmy Wilkie, chef Fred Redick and Jason, Lead Deckhand & Deck Boss.">
+<Base band="out" title="Meet the Owner & Crew | Renegade Sportfishing" description="The people behind the Renegade: owner Jimmy Wilkie, Captain Johnny, chef Fred Redick and Jason, Lead Deckhand & Deck Boss.">
   <main id="main">
     <ScenicBand view="out" title="Meet the Owner & Crew" line={CREW.line} x={0.85} y={60} />
 
@@ -31,12 +32,21 @@ const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
           <div class="split__text">
             <p class="eyebrow label" data-rise>{CREW.jimmy.role}</p>
             <h2 class="split__title" data-rise>{CREW.jimmy.name}</h2>
-            <p class="lede" data-rise>{CREW.jimmy.text}</p>
+            {CREW.jimmy.parts.map((text, i) => <p class={i ? 'prose' : 'lede'} data-rise>{text}</p>)}
             <p data-rise><a class="btn" href="/where-it-started/">Where It Started</a></p>
           </div>
         </article>
 
-        <ul class="cards cards--2 pending">
+        <article class="split split--flip person far">
+          <div class="split__pic--narrow" data-rise><Pic pic="johnny" sizes={SIZES} /></div>
+          <div class="split__text">
+            <p class="eyebrow label" data-rise>{CREW.johnny.role}</p>
+            <h2 class="split__title" data-rise>{CREW.johnny.name}</h2>
+            <p class="prose" data-rise>{CREW.johnny.text}</p>
+          </div>
+        </article>
+
+        <ul class="pending">
           {CREW.pending.map((role) => (
             <li class="card pending__cell" data-rise>
               <span class="pending__mark">
@@ -45,14 +55,16 @@ const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
                   <img class="pending__bird" src={BIRD.src} srcset={BIRD.webp} sizes="3rem" width={BIRD.w} height={BIRD.h} alt="" loading="lazy" decoding="async" />
                 </picture>
               </span>
-              <h2 class="card__title">{role}</h2>
-              <p class="card__text">{CREW.pendingLine}</p>
+              <div class="pending__text">
+                <h2 class="card__title">{role}</h2>
+                <p class="card__text">{CREW.pendingLine}</p>
+              </div>
             </li>
           ))}
         </ul>
 
-        {people.map(({ who, pic }) => (
-          <article class="split person far">
+        {people.map(({ who, pic, flip }) => (
+          <article class:list={['split person far', flip && 'split--flip']}>
             <div class="split__pic--narrow" data-rise><Pic pic={pic} sizes={SIZES} /></div>
             <div class="split__text">
               <p class="eyebrow label" data-rise>{who.role}</p>
@@ -68,9 +80,11 @@ const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
 </Base>
 
 <style>
-  /* v23: each person is a split, the portrait whole at the left; the two open roles are cards with the bird in a
-     mustard square. */
+  /* v23 and v51: each person is a split, the portrait whole, sides taking turns from tablet up; the open role is
+     one slim card across the column, the bird in a mustard square beside its words. */
   .pending { margin-block: var(--space-7); }
+  .pending__cell { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--space-5); }
+  .pending__text { display: grid; gap: var(--space-2); }
   .pending__mark { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; padding: 0.5rem; border: 1px solid var(--gold); border-radius: var(--radius); }
   .pending__mark picture { display: block; width: 100%; }
   .pending__bird { display: block; width: 100%; height: auto; object-fit: contain; opacity: 0.85; } /* contain: the small file is a pixel off the mark's own shape; it is never stretched */
@@ -78,6 +92,7 @@ const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
   @media (max-width: 47.99em) { .person :global(.split__pic--narrow) { max-width: 17rem; justify-self: start; } } /* a phone: the portrait whole, and the page head still the first thing painted */
   @media (min-width: 64em) {
     .person { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .person.split--flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
     .pending { margin-block: var(--space-8); }
   }
 </style>

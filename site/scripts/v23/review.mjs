@@ -5,7 +5,9 @@
 // (/trips/#open, /trips/#charter) and the header (v23's eight items on one line from 1240 px, the menu under it). Checks, per page and width: no script errors, no failed requests, no sideways scroll, every
 // real picture whole (its frame has the picture's own shape, so nothing is cropped), and on /maxxn/ the dialog's
 // keyboard and focus behaviour and the hat switcher. Home, Dec 18: the weather card on the sky and the pause button,
-// in each of the five pictures, clear of the boat (src/data/hero-sky.json); nothing else on the picture.
+// in each of the five pictures, clear of the boat (src/data/hero-sky.json); nothing else on the picture. Dec 18,
+// Version 51: the full logo under the hero picture and the larger header logo, the night lights on the night picture
+// only (on the boat, colour still under reduced motion), Book Now in waiting on every proposed trip.
 // Saves full-page stills at 390 and 1440.
 // Usage, after a build: node scripts/v23/review.mjs OUT_DIR [--engine webkit] [--dist dist] [--shots all]
 import { createServer } from 'node:http';
@@ -67,7 +69,7 @@ for (const width of WIDTHS) {
     const r = await page.evaluate(() => {
       const de = document.documentElement;
       const bad = [];
-      for (const img of document.querySelectorAll('.pic__frame img, .tile__pic img, .hat__main img, .pending__bird, .soon__bird, .mx__logo, .site-header__logo img, .footer__logo img')) {
+      for (const img of document.querySelectorAll('.pic__frame img, .tile__pic img, .hat__main img, .pending__bird, .soon__bird, .mx__logo, .site-header__logo img, .footer__logo img, .hero__logo img, .collab__mark img')) {
         const b = img.getBoundingClientRect();
         if (!b.width) continue; // in a section that is not laid out right now (content-visibility) or hidden
         if (!img.naturalWidth) { bad.push(`not loaded: ${img.currentSrc || img.src}`); continue; }
@@ -144,6 +146,19 @@ for (const width of WIDTHS) {
   const shown = () => page.evaluate(() => [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length);
   const t = await page.evaluate(() => ({ rows: document.querySelectorAll('.ps__row').length, shown: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, launch: !!document.querySelector('.launch') && !document.querySelector('.launch').hidden, book: document.querySelectorAll('.ps a').length, live: document.querySelector('[data-ps-live]').textContent }));
   if (t.rows !== 96 || t.shown !== 31 || !t.launch || t.book || t.live !== 'Proposed schedule · 31 departures') note(`${engine} ${width}: /open-party/ ${JSON.stringify(t)}`);
+  // Dec 18 (Jimmy: "put the 'book now' button"; Casey: show "Booking opens soon"): every proposed trip carries the
+  // Book Now button in waiting: a disabled button that says both, never a link, inside its row, 44 px tall.
+  const bk = await page.evaluate(() => {
+    const all = [...document.querySelectorAll('.ps__row')].map((r) => ({ r, b: r.querySelector('button.ps__book') }));
+    const seen = all.filter(({ r }) => r.getClientRects().length);
+    return {
+      all: all.length, with: all.filter(({ b }) => b && b.disabled && /^\s*Book Now\s+Booking opens soon\s*$/.test(b.textContent) && !b.hasAttribute('aria-label')).length,
+      inRow: seen.every(({ r, b }) => { const R = r.getBoundingClientRect(), B = b.getBoundingClientRect(); return B.left >= R.left - 1 && B.right <= R.right + 1 && B.top >= R.top - 1 && B.bottom <= R.bottom + 1; }),
+      tall: Math.min(...seen.map(({ b }) => Math.round(b.getBoundingClientRect().height))),
+      spill: seen.filter(({ r }) => [...r.querySelectorAll('.ps__go, .ps__book, .ps__book-soon')].some((e) => e.scrollWidth > e.clientWidth + 1)).length,
+    };
+  });
+  if (bk.all !== 96 || bk.with !== 96 || !bk.inRow || bk.tall < 44 || bk.spill) note(`${engine} ${width}: /open-party/ Book Now in waiting: ${JSON.stringify(bk)}`);
   await page.locator('.ps__m', { hasText: 'June' }).click();
   if ((await shown()) !== 13) note(`${engine} ${width}: June shows ${await shown()} dates, expected 13`);
   await page.locator('[data-k="full"]').click(); // June, Full Day: the four Tuesdays from June 8; the month is kept (v23)
@@ -199,7 +214,18 @@ for (const width of WIDTHS) {
       buttons: [...document.querySelectorAll('.hero__actions a')].map((a) => a.getAttribute('href')).join(), h1: document.querySelector('.hero__h1').textContent.replace(/\s+/g, ' ').trim(),
       // Dec 17, 21:04 to 21:07 (Casey): no second logo under the header's, no "Rendering" label on the video (its alt
       // says it), the header's four controls inside the bar (what may lie on the picture: the Dec 18 check below)
-      logos: document.querySelectorAll('.hero img[src*="logo"], .hero source[srcset*="logo"]').length, tag: /Rendering/.test(document.querySelector('.hero').innerText),
+      // Dec 18 (Jimmy: "If they can add renegade sportfishing under the boat"; Casey: "Yes, Jimmy's way"): exactly one
+      // logo in the hero, the full mark, in the copy: after "San Diego, California", before the headline, whole,
+      // and never on the picture
+      logos: document.querySelectorAll('.hero img[src*="logo"]').length,
+      logo: (() => {
+        const img = document.querySelector('.hero__copy .hero__logo img'); if (!img) return null;
+        const b = img.getBoundingClientRect(), e = q('.hero__eyebrow'), h = q('.hero__h1');
+        return { full: /logo-full/.test(img.currentSrc || img.src), w: Math.round(b.width), shape: +(b.width / b.height / (img.naturalWidth / img.naturalHeight || 1)).toFixed(2), afterPlace: b.top >= e.bottom - 1, beforeHead: b.bottom <= h.top + 1,
+          offPic: b.right <= pic.left + 1 || b.left >= pic.right - 1 || b.top >= pic.bottom - 1, in: b.left >= 0 && b.right <= document.documentElement.clientWidth };
+      })(),
+      headLogo: Math.round(q('.site-header__logo img').height),
+      tag: /Rendering/.test(document.querySelector('.hero').innerText),
       alt: document.querySelector('.hero__fill').alt,
       picB: Math.round(pic.bottom),
       bar: q('.hero__bar') && [Math.round(q('.hero__bar').top), Math.round(q('.hero__bar').bottom)],
@@ -271,6 +297,34 @@ for (const width of WIDTHS) {
       out.readout = shown(document.querySelector('[data-hero-readout]'));
       return out;
     }, { SKY, PULL: 1.04 });
+    // Dec 18 (Jimmy: "stern underwater color changing lights, natural lighting in the galley and red lights in the
+    // wheel house"): at night, and only at night, the lights are on the boat: three red panes and three warm ones
+    // inside the boat's box, the pool of light at the stern, all in the picture's own layer and clear of the card.
+    // This run asks for reduced motion: the colour must hold still (no animation running).
+    if (picture === 'night-clear') await page.waitForFunction(() => document.querySelector('.nl.is-on .nl__pane'), null, { timeout: 8000 }).catch(() => {});
+    const nl = await page.evaluate(() => {
+      const root = document.querySelector('.nl');
+      if (!root || !root.classList.contains('is-on')) return { on: false };
+      const P = document.querySelector('.hero__pic').getBoundingClientRect(), img = document.querySelector('.hero__fill');
+      const plate = matchMedia('(orientation: portrait)').matches ? 'p' : 'l';
+      const ar = plate === 'p' ? 9 / 16 : 16 / 9;
+      const ph = Math.max(P.width / ar, P.height), pw = ph * ar;
+      const [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+      const left = P.left + (P.width - pw) * ox, top = P.top + (P.height - ph) * oy;
+      const [bx0, bx1, by0, by1] = plate === 'p' ? [0.115, 0.92, 0.22, 0.55] : [0.359, 0.963, 0.04, 0.72];
+      const box = (e) => e.getBoundingClientRect();
+      const onBoat = (e) => { const b = box(e); return b.width > 2 && b.left >= left + bx0 * pw - 2 && b.right <= left + bx1 * pw + 2 && b.top >= top + by0 * ph - 2 && b.bottom <= top + by1 * ph + 2; };
+      const card = document.querySelector('.wxc'), cb = card.getClientRects().length ? box(card) : null;
+      const clear = (e) => { const b = box(e); return !cb || b.right <= cb.left || b.left >= cb.right || b.bottom <= cb.top || b.top >= cb.bottom; };
+      const wheel = [...root.querySelectorAll('.nl__pane--wheel')], galley = [...root.querySelectorAll('.nl__pane--galley')], sea = root.querySelector('.nl__sea'), s = box(sea);
+      return { on: true, inMedia: !!root.closest('.hero__media'), hidden: root.getAttribute('aria-hidden'), wheel: wheel.length, galley: galley.length, onBoat: [...wheel, ...galley].every(onBoat), clear: [...wheel, ...galley].every(clear),
+        wheelOverGalley: Math.max(...wheel.map((e) => box(e).bottom)) <= Math.min(...galley.map((e) => box(e).top)) + 1,
+        stern: [Math.round(s.left - left - 0.5 * (bx0 + bx1) * pw), Math.round(s.top - top - by0 * ph), Math.round(top + by1 * ph - s.top)], hues: root.querySelectorAll('.nl__hue').length,
+        moving: root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.animationName).length, first: +getComputedStyle(root.querySelector('.nl__hue')).opacity };
+    });
+    if (picture === 'night-clear') {
+      if (!nl.on || !nl.inMedia || nl.hidden !== 'true' || nl.wheel !== 3 || nl.galley !== 3 || !nl.onBoat || !nl.clear || !nl.wheelOverGalley || nl.stern[0] <= 0 || nl.stern[1] <= 0 || nl.stern[2] < -2 || nl.hues !== 5 || nl.moving || nl.first !== 1) note(`${engine} ${width}: night lights: ${JSON.stringify(nl)}`);
+    } else if (nl.on) note(`${engine} ${width} ${picture}: the night lights are on in a picture that is not the night`);
     if (c.still !== picture) note(`${engine} ${width}: weather card: expected the ${picture} picture, got ${c.still}`);
     if (c.extra.length) note(`${engine} ${width} ${picture}: something else is laid on the hero picture: ${c.extra.join(', ')}`);
     if (c.sideways) {
@@ -286,7 +340,11 @@ for (const width of WIDTHS) {
   await page.unroute('**/api/**');
   await page.route('**/api/**', (r) => r.fulfill({ status: 503, body: '' }));
   await page.clock.setFixedTime(new Date('2026-12-17T20:00:00Z'));
-  if (hero.logos || hero.tag || !/^Rendering of the Renegade/.test(hero.alt) || hero.head.includes(false) || !hero.actions) note(`${engine} ${width}: hero first screen: ${JSON.stringify(hero)}`);
+  const lg = hero.logo;
+  if (hero.logos !== 1 || !lg || !lg.full || lg.w < 120 || Math.abs(lg.shape - 1) > 0.03 || !lg.afterPlace || !lg.beforeHead || !lg.offPic || !lg.in) note(`${engine} ${width}: hero: the full logo belongs under the picture, between the place and the headline, whole: ${JSON.stringify(hero.logo)} (${hero.logos} logos)`);
+  // the header's logo, "a little larger" (Jimmy, Dec 18): 44 px on phones, 48 on tablets, 56 from 1024 px (at a 16 px root)
+  if (hero.headLogo < (width < 768 ? 44 : width < 1024 ? 48 : 56)) note(`${engine} ${width}: the header's logo is ${hero.headLogo} px tall`);
+  if (hero.tag || !/^Rendering of the Renegade/.test(hero.alt) || hero.head.includes(false) || !hero.actions) note(`${engine} ${width}: hero first screen: ${JSON.stringify(hero)}`);
   if ((width >= 992) !== hero.split || (width < 992) !== hero.stacked) note(`${engine} ${width}: hero layout: ${JSON.stringify(hero)}`);
   if (hero.buttons !== '/open-party/,/charters/' || hero.h1 !== 'A new standard in sportfishing.' || !hero.h1fits) note(`${engine} ${width}: hero copy: ${JSON.stringify(hero)}`);
   if (width === 390 || width === 412 || width === 1440) await page.screenshot({ path: `${out}/${engine}-home-first-screen-${width}.jpg`, quality: 85 });

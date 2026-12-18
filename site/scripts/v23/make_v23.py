@@ -14,6 +14,7 @@ than 2 of 255). No lettering, bird or line is redrawn or moved.
 
 Writes (from site/):  python3 -I scripts/v23/make_v23.py [--only NAME,NAME]
   public/v23/{name}-{width}.v1.{avif,webp}     pictures, product tiles and enlarged views
+  public/v51/{name}-{width}.v1.{avif,webp}     the Version 51 pictures (Dec 18): the drone, Captain Johnny
   public/brand/{logo,logo-full,maxxn,bird}-…   logos
   public/favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png   the supplied bird on the site's ink
   public/og/share.v2.jpg                        1200 x 630 share card: the full official logo on ink
@@ -31,6 +32,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(os.path.dirname(HERE))
 SRC = os.path.join(os.path.dirname(SITE), 'art', 'v23')
+SRC51 = os.path.join(os.path.dirname(SITE), 'art', 'v51')
 PUB = os.path.join(SITE, 'public')
 ENC = os.path.join(SITE, 'scripts', 'encode-images.py')
 INK = (7, 17, 28)
@@ -45,6 +47,14 @@ PICTURES = {
     'fred': ('fred.webp', [480, 900], 100, 150),
     'jason': ('jason.jpeg', [480, 800, 1206], 110, 170),
     'family-1970s': ('family-1970s.webp', [600, 900, 1206], 90, 130),
+}
+# Version 51 (Dec 18, packet/13-v51-changes.md): Jimmy's two new pictures, from ../art/v51/, by the same rule: a
+# plain resize in proportion and nothing else. Written to public/v51/.
+# His new exterior rendering (renegade-offshore-antennas.webp) is NOT made: Casey kept our own boat (Dec 18: "Keep
+# our video"), and it is a different boat from the one in the hero, so it stays in the archive like boat.webp.
+PICTURES_V51 = {
+    'drone': ('drone-scouting.webp', [600, 900], 70, 100),
+    'johnny': ('captain-johnny.webp', [480, 945], 100, 150),
 }
 # MAXXN: 17 tiles. Tile widths, then the enlarged view at the original's own width (capped by its size).
 PRODUCTS = {
@@ -110,6 +120,9 @@ def main():
     for name, (file, widths, budget, webp) in PICTURES.items():
         if want(name):
             encode(os.path.join(SRC, file), v23, name, widths, budget, webp)
+    for name, (file, widths, budget, webp) in PICTURES_V51.items():
+        if want(name):
+            encode(os.path.join(SRC51, file), os.path.join(PUB, 'v51'), name, widths, budget, webp)
     for name, file in PRODUCTS.items():
         if want(name):
             path = os.path.join(SRC, file)

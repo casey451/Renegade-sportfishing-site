@@ -2,7 +2,8 @@
 // Home hero (05 task 3; Dec 17 evening: Version 23's first screen with OUR picture). Casey, word for word: "copy
 // this site. Just add some polish. Use out boat video with the new graphics". v23: a black copy panel (San Diego,
 // California · the full official logo · "A new standard in sportfishing." · the promise · Open Party Trips and
-// Private Charters) beside the boat; on phones the boat is on top. Ours is that, and the boat is the living
+// Private Charters) beside the boat; on phones the boat is on top. (The full logo left the hero on Dec 17 and came
+// back on Dec 18 at Jimmy's word, under the picture, between the place and the headline.) Ours is that, and the boat is the living
 // picture: the hero loop in San Diego's light and weather, in its own panel (`.hero__pic`), whole, with no shade
 // over her (v23: "Do not add a dark image overlay"); the seam between panel and picture is a short fade, not a box.
 // Dec 18: the live readings are a small glass card on the picture's sky (`.wxc`, src/scripts/card.ts).
@@ -22,6 +23,7 @@ import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
 import { HERO_SIZES } from '../data/layout';
 import { HOME } from '../data/content';
+import { LOGO_FULL, SHARE } from '../data/site';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
 const { p, l } = STILLS;
@@ -42,6 +44,8 @@ const sizes = HERO_SIZES;
 // screen; the picture still says what it is to anyone who cannot see it (the poster's alt), and every file keeps
 // its IPTC "generated" label.
 const ALT = 'Rendering of the Renegade on the water, her name on the hull';
+// the full logo's drawn width (hero.css `.hero__logo`)
+const LOGO_SIZES = '(min-width: 62em) 16rem, (min-width: 48em) 14rem, 11rem';
 ---
 <style is:inline set:html={ph}></style>
 <section class="hero" data-hero data-budget="hero">
@@ -104,6 +108,13 @@ const ALT = 'Rendering of the Renegade on the water, her name on the hull';
 
   <div class="hero__copy">
     <p class="hero__eyebrow label" data-fold>{HOME.eyebrow}</p>
+    <!-- The full official logo under the picture (Jimmy, Dec 18: "If they can add renegade sportfishing under the
+         boat"; Casey: "Yes, Jimmy's way"). His artwork, whole, scaled and nothing else. The one place a second
+         logo stands on a screen with the header's. -->
+    <picture class="hero__logo" data-budget-ignore>
+      <source type="image/avif" srcset={LOGO_FULL.avif} sizes={LOGO_SIZES} />
+      <img src={LOGO_FULL.src} srcset={LOGO_FULL.webp} sizes={LOGO_SIZES} width={LOGO_FULL.w} height={LOGO_FULL.h} alt={SHARE.alt} decoding="async" />
+    </picture>
     <h1 class="hero__h1" data-fold>
       {HOME.title.map((line, i) => <>{i > 0 && ' '}<span class="hero__line arrive-line" style={i ? `--i:${i}` : undefined}><span>{line}</span></span></>)}
     </h1>

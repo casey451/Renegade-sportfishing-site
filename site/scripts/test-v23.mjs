@@ -3,10 +3,12 @@
 //     (packet/v23/): id, departure, return, price, load.
 //  2. The originals in ../art/v23/ are untouched: every file matches the SHA-256 in v23's own manifest.csv.
 //  3. Every picture the built pages ask for under /v23/ and /brand/ is on disk.
-//  4. The 1970s family photo and the tribute are on /where-it-started/ and on no other page.
+//  4. The 1970s family photo and the tribute are on /where-it-started/ and on no other page (Jimmy's own account
+//     on /crew/ names Uncle Burnt since Version 51; no other page does).
 //  5. The Starlink sentence is exact on the four pages v23 names (Experience, The Renegade, Private Charters, FAQ).
 //  6. /maxxn/ has 17 tiles, three hat views, no gray reference hat, no price.
-//  7. /innovation/ has no picture in its content; the drone range keeps every condition.
+//  7. /innovation/ shows Jimmy's drone picture and no other (Version 51, Dec 18; it was text only), never a picture
+//     of the boat; the drone range keeps every condition.
 //  8. The launch special's card total is the amount plus trips.ts CARD_FEE_PERCENT; no phone or email on /contact/.
 //  9. No page uses the old stand-in files or the old drawn logo files.
 // 10. Jimmy's exterior boat rendering is on no page and not in public/ (Casey, Dec 17: "Dont use this. Use the
@@ -15,6 +17,10 @@
 //     of our boat a page asks for is a livery version: hero posters v4 or later, /boat/ pictures v2 or later, hero
 //     loops v3 or later. No older boat file is left in public/. Every picture on every page comes from a folder
 //     this check knows (LIVERY_FOLDERS: which show the boat and which do not), so a new one cannot slip past it.
+// 13. Version 51 (Dec 18, packet/13-v51-changes.md): the three originals in ../art/v51/ are untouched; Jimmy's new
+//     exterior rendering is on no page; the drone and Captain Johnny are where v51 puts them; every proposed trip
+//     carries the Book Now button in waiting and no link; the MAXXN x Renegade promotion and "Redefining
+//     Sportfishing" are on home; the full logo stands under the hero picture and nowhere else but the promotion.
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -63,7 +69,7 @@ const main = (html) => /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
 // 3
 let files = 0;
 for (const [page, html] of Object.entries(pages)) {
-  for (const [url] of html.matchAll(/\/(?:v23|brand|og|boat)\/[\w.-]+\.(?:avif|webp|png|jpg)/g)) {
+  for (const [url] of html.matchAll(/\/(?:v23|v51|brand|og|boat)\/[\w.-]+\.(?:avif|webp|png|jpg)/g)) {
     files++;
     if (!existsSync(join(root, 'public', url))) fail(`${page} asks for ${url}, which is not in public/`);
   }
@@ -72,8 +78,9 @@ if (!failed) ok(`${files} references to Jimmy's pictures and logos, every file o
 
 // 4
 for (const [page, html] of Object.entries(pages)) {
-  const has = html.includes('family-1970s') || /Uncle Burnt/.test(text(html));
-  if (page === '/where-it-started/' ? !html.includes('family-1970s') || !/In loving memory of Uncle Burnt/.test(text(html)) : has) fail(`${page}: the family photo and tribute belong on /where-it-started/ only`);
+  const t = text(html);
+  const has = html.includes('family-1970s') || /In loving memory|Fair winds and following seas/.test(t) || (page !== '/crew/' && /Uncle Burnt/.test(t));
+  if (page === '/where-it-started/' ? !html.includes('family-1970s') || !/In loving memory of Uncle Burnt/.test(t) : has) fail(`${page}: the family photo and tribute belong on /where-it-started/ only`);
 }
 // 5
 const WIFI = 'Starlink Wi-Fi is available on board. Fees may apply.';
@@ -88,7 +95,11 @@ if (/maxxn-cap|waterproof|pullover/i.test(mx)) fail('/maxxn/: gray reference hat
 if (/\$\s?\d/.test(text(main(mx)))) fail('/maxxn/: a price is shown');
 // 7
 const inno = main(pages['/innovation/'] ?? '');
-if (/<img|<picture|<video/.test(inno.replace(/<header class="band[\s\S]*?<\/header>/, ''))) fail('/innovation/: text only, no picture');
+{
+  const pics = [...inno.replace(/<header class="band[\s\S]*?<\/header>/, '').matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
+  if (pics.length !== 1 || !/\/v51\/drone-/.test(pics[0]) || !/alt="Camera drone scouting offshore waters"/.test(pics[0])) fail(`/innovation/: one picture, Jimmy's drone (Version 51), with its alt text; found ${pics.length}`);
+  if (/<video|\/boat\/|\/hero\//.test(inno.replace(/<header class="band[\s\S]*?<\/header>/, ''))) fail('/innovation/: no boat picture on this page (v23 guide 05)');
+}
 for (const word of ['up to two miles when permitted', 'weather', 'safety', 'visual-line-of-sight', 'regulations']) if (!text(inno).includes(word)) fail(`/innovation/: "${word}" is missing from the drone conditions`);
 // 8
 const cardTotal = Math.round(PROMO.amount * (100 + CARD_FEE_PERCENT)) / 100;
@@ -108,8 +119,8 @@ for (const [page, file] of [['/', '/boat/bow-p-'], ['/renegade/', '/boat/at-rest
 }
 if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/ and /story/, each labelled Rendering; the supplied exterior rendering on no page');
 // 10b (Dec 17, 21:06 and 21:07, Casey: "Dont need to see the same thing twice in one frame", "That video doent need
-// to say rendering"): the header's logo is the only logo on a page; the hero video has no printed label, and its
-// poster's alt text says what it is.
+// to say rendering"): the hero video has no printed label, and its poster's alt text says what it is. The logo
+// rule changed on Dec 18 (below).
 {
   const home = pages['/'];
   const from = home.indexOf('<section class="hero"');
@@ -117,8 +128,15 @@ if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/
   if (from < 0 || !hero) fail('/: the hero was not found');
   if (/>Rendering</.test(hero)) fail('/: the hero video must not print "Rendering" (Casey, Dec 17); its alt text says it');
   if (!/alt="Rendering of the Renegade[^"]*"/.test(hero)) fail('/: the hero poster\'s alt text must say it is a rendering of the Renegade');
-  for (const [page, html] of Object.entries(pages)) if (/logo-full/.test(html)) fail(`${page}: a second logo (the full mark) is back on the page; the header's logo is the only one (Casey, Dec 17)`);
-  if (!failed) ok('one logo a screen; the hero video unlabelled on screen, named a rendering in its alt text');
+  // Dec 18 (Jimmy: "If they can add renegade sportfishing under the boat"; Casey: "Yes, Jimmy's way"): the full
+  // mark stands under the hero picture, in the copy, between the place and the headline; and once more beside
+  // MAXXN's in the promotion (Version 51). On no other page, and never on the picture.
+  for (const [page, html] of Object.entries(pages)) if (page !== '/' && /logo-full/.test(html)) fail(`${page}: the full logo is on this page; it belongs under the home hero's picture and in the MAXXN x Renegade promotion only`);
+  if (/logo-full/.test(hero)) fail('/: the full logo is on the hero picture; it belongs under it');
+  const copy = home.slice(home.indexOf('class="hero__copy"', from), home.indexOf('</section>', from));
+  if (!/San Diego, California[\s\S]*class="hero__logo"[\s\S]*logo-full[\s\S]*<h1/.test(copy)) fail('/: under the hero picture: "San Diego, California", the full Renegade Sportfishing logo, then the headline (Jimmy, Dec 18)');
+  if ((home.match(/<img[^>]*logo-full/g) ?? []).length !== 2) fail('/: the full logo should be on home twice: under the hero picture and in the MAXXN x Renegade promotion');
+  if (!failed) ok('the full logo under the hero picture and in the promotion only; the hero video unlabelled on screen, named a rendering in its alt text');
 }
 
 // 11
@@ -128,6 +146,7 @@ const LIVERY_FOLDERS = {
   '/hero/': { boat: true, from: 4, what: 'hero posters' },          // {scene}-{l|p}{width}.vN; wx-* and sea-* are masks, no picture
   '/boat/': { boat: true, from: 2, what: 'our boat pictures' },     // bow, at-rest, underway
   '/plates/': { boat: false },                                       // sea-and-sky scenery, the wake, the closing pictures
+  '/v51/': { boat: false },                                          // Version 51: the drone, Captain Johnny (his new exterior boat is barred by check 13)
   '/v23/': { boat: false },                                          // Jimmy's galley, bunk room, people, MAXXN (his exterior boat is barred by check 10)
   '/brand/': { boat: false },                                        // logos, the bird, the grain
   '/og/': { boat: false },                                           // the share card: the logo on ink
@@ -176,5 +195,39 @@ if (!failed) ok(`livery: ${boatRefs} references to pictures of the boat on ${Obj
   if (!failed) ok("v23's structure: eight menu items in its order and Book Now, every v23 page and every old address present, no dead link, no link to H&M Landing's site or Instagram");
 }
 
-if (!failed) ok(`v23 content: family photo on one page, Starlink sentence exact on 4 pages, 17 MAXXN tiles, text-only Innovation, launch special ${PROMO_PRICE.price} (${PROMO_PRICE.note}), ${Object.keys(pages).length} pages`);
+// 13
+{
+  const V51 = {
+    'renegade-offshore-antennas.webp': 'e2c903db06e7b9c790ba9ca8e88ada09f4b32127eb8ad998ee9abc9ce562c997',
+    'drone-scouting.webp': 'bab3ac826e66dfb2f000af6b9fc9ef90b8f108ad1312afd78ad29a61ddc4fee6',
+    'captain-johnny.webp': 'de8f1670a9e7e3de692095f93edd0eefec76b9ce45e63fe33da4fc2b2a4d3bd8',
+  };
+  const dir = join(root, '../art/v51');
+  for (const [file, sha] of Object.entries(V51)) {
+    if (!existsSync(join(dir, file))) fail(`art/v51/${file} is missing`);
+    else if (createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha) fail(`art/v51/${file} is not the file Jimmy supplied (hash differs)`);
+  }
+  if (readdirSync(dir).length !== 3) fail('art/v51/ holds Jimmy\'s three files and nothing else');
+  for (const [page, html] of Object.entries(pages)) if (/offshore-antennas|\/v51\/(?!drone-|johnny-)/.test(html)) fail(`${page}: shows a Version 51 picture that is not the drone or Captain Johnny (Jimmy's new exterior rendering is on no page: Casey kept our boat, Dec 18)`);
+  if (readdirSync(join(root, 'public/v51')).some((f) => !/^(drone|johnny)-\d+\.v1\.(avif|webp)$/.test(f))) fail('public/v51/ holds a file that is not the drone or Captain Johnny');
+  const crew = text(main(pages['/crew/']));
+  const order = ['Jimmy Wilkie', 'Where It Started', 'Captain Johnny', 'Second Captain', 'Fred Redick', 'Jason'].map((w) => crew.indexOf(w));
+  if (order.includes(-1) || order.some((at, i) => i && at < order[i - 1])) fail(`/crew/: Version 51's order is the owner, Where It Started, Captain Johnny, the Second Captain's place, Fred, Jason (${order})`);
+  if (!/\/v51\/johnny-[^>]*alt="Captain Johnny holding a tuna aboard a sportfishing boat"|alt="Captain Johnny holding a tuna aboard a sportfishing boat"[^>]*\/v51\/johnny-/.test(pages['/crew/'])) fail('/crew/: Captain Johnny\'s photo with its alt text');
+  const home = pages['/'];
+  const at = ['class="launch', 'class="collab', 'id="h-family"', 'id="h-redef"', 'id="h-explore"'].map((w) => home.indexOf(w));
+  if (at.slice(1).includes(-1) || at.some((v, i) => i && v < at[i - 1] && at[i - 1] >= 0)) fail(`/: home's order is the hero, the launch special, the MAXXN x Renegade promotion, the family, Redefining Sportfishing, Explore (${at})`);
+  if (!/\/v51\/drone-/.test(home) || !/href="\/innovation\/"[\s\S]{0,1500}Innovation on the Water/.test(home)) fail('/: the Innovation on the Water card with the drone picture');
+  const collab = /<section class="collab[\s\S]*?<\/section>/.exec(home)?.[0] ?? '';
+  const links = [...collab.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  if (links.join() !== '/maxxn/') fail(`/: the promotion's one link is Explore MAXXN (found ${links.join() || 'none'})`);
+  if (/<form|<input|<button/.test(collab)) fail('/: the promotion takes no entries and sells nothing yet: no form or button in it');
+  // Book Now on the proposed trips
+  const rows = [...pages['/open-party/'].matchAll(/<li class="cal__row ps__row[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  const waiting = rows.filter((r) => /<button class="ps__book[^>]*\bdisabled\b[^>]*>[\s\S]*?Book Now<\/span>\s+<span[^>]*>Booking opens soon<\/span>\s*<\/button>/.test(r) && !/aria-label/.test(r) && !/<a\b/.test(r));
+  if (!rows.length || waiting.length !== rows.length) fail(`/open-party/: every proposed trip carries the Book Now button in waiting ("Booking opens soon"), disabled, and no link: ${waiting.length} of ${rows.length}`);
+  if (!failed) ok(`Version 51: 3 originals in art/v51/ untouched, the new exterior rendering on no page, the drone on home and /innovation/, Captain Johnny on /crew/, the promotion and Redefining Sportfishing on home, Book Now in waiting on ${rows.length} proposed trips`);
+}
+
+if (!failed) ok(`v23 content: family photo on one page, Starlink sentence exact on 4 pages, 17 MAXXN tiles, launch special ${PROMO_PRICE.price} (${PROMO_PRICE.note}), ${Object.keys(pages).length} pages`);
 process.exit(failed ? 1 : 0);

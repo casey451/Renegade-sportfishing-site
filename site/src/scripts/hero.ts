@@ -14,8 +14,11 @@ import { startScene, sunriseText, type Conditions, type Scene } from './scene';
 import { showsWx } from '../data/weather';
 import type { WxFx } from './wx';
 import type { Card } from './card';
+import type { Lights } from './lights';
 import type { Sea } from './sea';
 
+/** The one picture the night lights are measured for (src/data/hero-lights.json). */
+const NIGHT = 'night-clear';
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
   const $ = <T extends HTMLElement>(name: string) => hero.querySelector<T>(`[data-hero-${name}]`)!;
@@ -71,6 +74,9 @@ if (hero) {
   // The weather card on the sky (card.ts, Dec 18): fetched with the first reading that has something to show.
   let card: Card | undefined;
   let cardLoad = false;
+  // The Renegade's night lights (lights.ts, Dec 18): fetched when the night picture shows, placed by measured data.
+  let lights: Lights | undefined;
+  let lightsLoad = false;
   // The lab page can hold the weather still for a capture (`?still`), as reduced motion would.
   const wxLab = lab ? new URLSearchParams(location.search) : undefined;
 
@@ -89,6 +95,7 @@ if (hero) {
     sea?.run(run);
     wx?.motion(fxOn);
     wx?.run(fxOn && inView && !document.hidden);
+    lights?.run(fxOn && inView && !document.hidden);
     if (run && scene?.sunny && !reduce.matches && liveOn) {
       if (!stopGulls) {
         stopGulls = () => {}; // claimed while the module loads
@@ -107,7 +114,10 @@ if (hero) {
     v.replaceChildren();
     v.load(); // lets the browser free the decoder
     v.remove();
-    if (v === video) video = undefined;
+    if (v === video) {
+      video = undefined;
+      lights?.follow(undefined);
+    }
   };
 
   const dropSea = () => {
@@ -238,6 +248,7 @@ if (hero) {
         if (old && old.dataset.key !== key) v.classList.add('hero__video--cross');
         v.classList.add('is-on');
         liveOn = true;
+        lights?.follow(key === NIGHT ? v : undefined);
         if (old) setTimeout(() => drop(old), 2600);
         show();
         sync();
@@ -313,6 +324,24 @@ if (hero) {
     show();
   };
 
+  /** The night lights: on the night picture only (Jimmy, Dec 18). Fetched the first time it shows. */
+  const setLights = () => {
+    const on = stillKey === NIGHT;
+    if (lights) lights.show(on);
+    else if (on && !lightsLoad) {
+      lightsLoad = true;
+      void import('./lights').then((m) => {
+        lights = m.startLights(media, still, portrait);
+        if (video?.dataset.key === NIGHT && video.classList.contains('is-on')) lights.follow(video);
+        const go = () => lights!.show(stillKey === NIGHT);
+        // never before the poster: the lamps come on over a picture that is there
+        still.complete && still.naturalWidth ? requestAnimationFrame(go) : still.addEventListener('load', go, { once: true });
+        if (lab) (window as unknown as { lights: Lights }).lights = lights;
+        sync();
+      }, () => {});
+    }
+  };
+
   button.addEventListener('click', () => {
     playing = fxOn = !(clip || canSea ? playing : fxOn);
     try {
@@ -323,7 +352,7 @@ if (hero) {
     sync();
   });
   // the sea is drawn to the hero's own size: re-measure when it changes (address bar, rotation, window)
-  new ResizeObserver(() => (sea?.fit(), wx?.fit(), card?.fit())).observe(hero);
+  new ResizeObserver(() => (sea?.fit(), wx?.fit(), card?.fit(), lights?.fit())).observe(hero);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     sync();
@@ -331,7 +360,7 @@ if (hero) {
   document.addEventListener('visibilitychange', sync);
   // Back from another page (Safari keeps the page whole, with its video paused): pick the loop up again.
   addEventListener('pageshow', (e) => e.persisted && sync());
-  portrait.addEventListener('change', () => (wx?.fit(), card?.fit(), (video || sea) && load()));
+  portrait.addEventListener('change', () => (wx?.fit(), card?.fit(), lights?.fit(), (video || sea) && load()));
   // reduced motion switched on while the page is open: stop (the visitor can still press play)
   reduce.addEventListener('change', () => {
     if (!reduce.matches) return;
@@ -380,6 +409,7 @@ if (hero) {
     if (SEA_LIVE) sea?.look(lookFor(next.time, next.sky));
     fill(reading);
     setWx();
+    setLights();
     afterLoad(setClip);
   });
 }

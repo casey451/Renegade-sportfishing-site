@@ -1,0 +1,100 @@
+---
+// MAXXN × Renegade, coming soon (Version 51, Dec 18; packet/13 item 3): on home, after the launch special. Every
+// word is Jimmy's, exact (content.ts COLLAB, verbatim.json): the kicker, "GEAR UP. GET rewarded.", the offer, the
+// sweepstakes line, and the prize, a 1.5 day offshore trip. Nothing can be bought or entered here yet and the
+// panel says so twice ("Coming soon", "Not open for entries yet"); its one action is the way to /maxxn/.
+// The two official marks stand side by side, each its own artwork, scaled and nothing else (v23: each brand's
+// line stays with its own artwork). The prize is a ticket: a mustard frame with notched sides.
+// Effects by name: rise (each block), press (the button). Nothing here animates by itself.
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import { COLLAB } from '../data/content';
+import { LOGO_FULL, LOGO_MAXXN } from '../data/site';
+
+const [before, after] = COLLAB.offer.split(COLLAB.bold);
+const [enter, days, trip, value, free] = COLLAB.prize;
+const marks = [
+  { ...LOGO_MAXXN, alt: 'MAXXN', sizes: '7rem' },
+  { ...LOGO_FULL, alt: 'Renegade Sportfishing', sizes: '9rem' },
+];
+---
+<section class="collab" data-budget="collab" aria-labelledby="h-collab">
+  <div class="wrap collab__in">
+    <div class="collab__copy">
+      <p class="collab__kicker label" data-rise>{COLLAB.kicker}</p>
+      <h2 class="collab__title" id="h-collab" data-rise>{COLLAB.title[0]} <span>{COLLAB.title[1]}</span></h2>
+      <p class="collab__offer" data-rise>{before}<strong>{COLLAB.bold}</strong>{after}</p>
+      <div class="collab__marks" data-rise data-budget-ignore>
+        {marks.map((m, i) => (
+          <>
+            {i > 0 && <span class="collab__x" aria-hidden="true">×</span>}
+            <picture class={`collab__mark collab__mark--${i}`}>
+              <source type="image/avif" srcset={m.avif} sizes={m.sizes} />
+              <img src={m.src} srcset={m.webp} sizes={m.sizes} width={m.w} height={m.h} alt={m.alt} loading="lazy" decoding="async" />
+            </picture>
+          </>
+        ))}
+      </div>
+      <p data-rise><a class="btn" href="/maxxn/" data-press>{COLLAB.cta}</a></p>
+    </div>
+    <div class="collab__prize" data-rise>
+      <p class="collab__enter label">{enter}</p>
+      <p class="collab__days">{days}</p>
+      <p class="collab__trip">{trip}</p>
+      <p class="collab__value label">{value}</p>
+      <p class="collab__free label">{free}</p>
+    </div>
+    <p class="collab__rules" data-rise>{COLLAB.rules}</p>
+  </div>
+</section>
+
+<style>
+  .collab { padding-block: var(--space-8) var(--space-7); background: var(--ink); content-visibility: auto; contain-intrinsic-size: auto 52rem; }
+  .collab__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+  .collab__copy { display: grid; gap: var(--space-4); justify-items: start; }
+  .collab__kicker { color: var(--gold); letter-spacing: 0.2em; }
+  .collab__title { font-size: var(--fs-section); line-height: 0.98; text-wrap: balance; }
+  .collab__title span { display: block; color: var(--gold); }
+  .collab__offer { max-width: 30em; color: var(--cream-2); font-size: var(--fs-lede); line-height: 1.5; text-wrap: pretty; }
+  .collab__offer strong { color: var(--cream); font-weight: 700; }
+  .collab__marks { display: flex; align-items: center; gap: var(--space-4); margin-block: var(--space-2); }
+  .collab__mark { display: block; flex: none; }
+  .collab__mark img { display: block; width: 100%; height: auto; }
+  .collab__mark--0 { width: 6.25rem; }
+  .collab__mark--1 { width: 8.25rem; }
+  .collab__x { color: var(--gold); font-size: 1.25rem; line-height: 1; }
+  /* The prize, a ticket: mustard frame, a wash of mustard light from the top, a notch bitten out of each side. */
+  .collab__prize {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--space-5);
+    border: 1px solid var(--gold);
+    border-radius: var(--radius-card);
+    background: radial-gradient(ellipse 90% 70% at 50% 0%, rgb(214 171 60 / 0.18), rgb(214 171 60 / 0) 70%), var(--panel);
+    text-align: center;
+  }
+  .collab__prize::before, .collab__prize::after { content: ''; position: absolute; top: 50%; width: 1.25rem; height: 1.25rem; margin-top: -0.625rem; border: 1px solid var(--gold); border-radius: 50%; background: var(--ink); }
+  .collab__prize::before { left: -0.6875rem; clip-path: inset(0 0 0 50%); }
+  .collab__prize::after { right: -0.6875rem; clip-path: inset(0 50% 0 0); }
+  .collab__enter { color: var(--gold); letter-spacing: 0.2em; }
+  .collab__days { font-family: var(--font-display); font-size: clamp(4.5rem, 22vw, 7.5rem); line-height: 0.86; color: var(--cream); }
+  .collab__trip { font-family: var(--font-display); font-size: var(--fs-trip); line-height: 1.05; color: var(--gold); }
+  .collab__value { margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px dashed rgb(214 171 60 / 0.5); width: 100%; color: var(--cream); line-height: 1.5; }
+  .collab__free { color: var(--cream-2); }
+  .collab__rules { max-width: 56em; padding-top: var(--space-4); border-top: var(--hairline); color: var(--cream-2); font-size: var(--fs-small); line-height: 1.55; }
+  @media (min-width: 48em) {
+    .collab__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-7); align-items: center; }
+    .collab__rules { grid-column: 1 / -1; }
+    .collab__mark--0 { width: 7rem; }
+    .collab__mark--1 { width: 9rem; }
+  }
+  @media (min-width: 64em) {
+    .collab { padding-block: var(--space-9) var(--space-8); }
+    .collab__in { column-gap: var(--space-9); }
+    .collab__prize { padding: var(--space-7) var(--space-6); }
+    .collab__days { font-size: clamp(6rem, 9vw, 9rem); }
+  }
+</style>

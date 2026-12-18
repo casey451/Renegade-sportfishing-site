@@ -935,3 +935,57 @@ Casey uploaded the 30 livery loops by dragging the whole folder into the bucket,
 - Scroll trace of the lab hero (4× CPU, software GPU) with and without the card: the same within the run-to-run spread (the loop itself is what that machine drops frames on, as before).
 - **Not checked:** a real phone (the blur behind the glass over a playing loop is a small area, but a phone's GPU is the judge), WebKit, and the card against live readings from the Worker (the lab answers with named readings; the Worker's JSON is the same shape).
 - Lab: `&age=MINUTES` sets the reading's age; `window.card` is the card.
+
+## Dec 18: Version 51: night lights, Book Now, the promotion, Captain Johnny, the logo under the boat (Fable)
+Brief: `packet/13-v51-changes.md` (Jimmy's updated preview, style `warm-galley-51`, relayed by Casey at 08:08 and 08:11 MST). Map: DESIGN-DECISIONS §0c.
+
+**Jimmy, word for word.** "update the outside boat photos to what it will be … get rid of the old style boat, also for night feature we will have stern underwater color changing lights, natural lighting in the galley and red lights in the wheel house." · "put the 'book now' button as those are going to be actual trips." · (08:11, with a screenshot) "If they can add renegade sportfishing under the boat, and size the one a little larger in the top left hand corner."
+**Casey, Dec 18.** On Jimmy's new still of the boat against our hero: "Keep our video (Recommended)". On Book Now while Checkfront is not set up: "Show 'Booking opens soon'". On the full logo going back under the picture: "Yes, Jimmy's way". On the three new pictures: "Yes, download them".
+
+**Rules this changes** (CLAUDE.md and the checks say so now):
+- Dec 17, 21:06 "one logo a screen": one exception. The full logo stands under the hero picture, between "San Diego, California" and the headline. It is also in the promotion on home, beside MAXXN's, because Jimmy's design names the two marks. The footer still has none.
+- The header's logo is a size up: 44 px on phones (36), 48 px on tablets (40), 56 px from 1024 px (48). The bar is as tall as before; the eight menu items still hold one line from 1240 px.
+- `/innovation/` is no longer text only: it carries Jimmy's drone picture. Still no boat picture there.
+- "No Book links on proposed dates" stands, and each date now carries the Book Now button in waiting.
+- "Uncle Burnt on `/where-it-started/` only" now reads: the family photo and the tribute there only; Jimmy's own account on `/crew/` names him.
+
+### 1. The night lights
+- **What:** on the night picture (loop and poster), a pool of coloured light in the water at the stern with two bright sources at the waterline; warm white in the three galley windows with a little of it on the house side; red in the three wheelhouse panes with a faint red on the white round them. The colour runs Jimmy's cycle, teal, blue, violet, pink, green, six seconds each, the last two of each cross-fading into the next (30 s round).
+- **Measured, not placed by eye:** `scripts/hero/night-lights.py` reads the two night loops. Frame 1: the lit panes are found as warm bright shapes (the aftmost three are the house side), the wheelhouse panes as dark shapes ringed by the white upper house (a pane cut in two by the handrail in front of it is joined again), the stern as the aft end of the bulwark, and under it, down one column, the foot of the black boot stripe: the waterline. Then the rigid boat is tracked through all 225 and 226 frames (affine, ECC, each frame started from the one before, smoothed across the loop's seam). Through the loop the boat moves 44 by 37 px on the upright plate and more on the wide one, so lights fixed to the plate would slide off the windows. Written to `src/data/hero-lights.json` (8.7 KB; every third frame). Seam: 0.3 px upright, 0.95 px wide.
+- **How they ride:** `lights.ts` lays the plate's box over the picture and gives the boat's lights the measured poses as keyframes of two transform animations as long as the loop, run by the compositor and held to the video's clock (started from its time, paused with it, set right if more than a frame out). **Decided differently on the way:** the first build wrote the transform from script on every video frame; on the 4× CPU scroll trace that cost frames (2.4 to 2.6% dropped against 1.1 to 1.3% with the lights hidden). As animations: 0.5% dropped, no long task (limit 1%).
+- **Where in the stack:** inside `.hero__media`, over the loop, under the weather layers, so rain and fog veil the lights like the rest of the scene; under the card and the pause button. The pool is blended as light (screen), cut off where the hull stands in the water, and thins away forward along the hull.
+- **Reduced motion:** on, teal, still. The pause button, an off-screen hero and a hidden tab hold the colour. Forced colours: off (it is a picture's light).
+- **Weight:** its own chunk and style sheet, fetched only when the night picture shows; nothing by day. The colour effect is `stern-lights` in `motion.css`.
+- **Limits, said plainly:** the wheelhouse red and the galley's white are light laid on our AI picture of the boat; they are not a new picture and no clip was generated. The galley windows in the loop were already lit amber; they are now whiter. A new night loop needs `night-lights.py` run again.
+
+### 2. Book Now on the proposed trips
+Each of the 96 dates has the Book button's plate in outline: "Book Now" and "Booking opens soon". A real `<button>`, disabled: no link, no tab stop, nothing happens on a tap. Its visible words are its name ("Book Now Booking opens soon"); an `aria-label` with a dot between them failed axe (label and visible text must match), so there is none. From 768 px it sits at the row's end after the price; on phones it runs across the row's foot, one line, 44 px (in the price column it pushed the return date off its line at 360 to 390 px). It took the place of the row's "Proposed" label; the section's tag, the count line and Jimmy's own sentence ("Dates and ticket availability are all subject to confirmation") still say what the list is. When `BOOKING.live` goes true this list is not rendered and the real calendar's Book buttons take over.
+
+### 3. MAXXN × Renegade (home, after the launch special)
+Jimmy's words, exact, in `verbatim.json`. Left: kicker, "GEAR UP. GET" with "rewarded." in mustard, the offer with his bold, the two official marks with a mustard × between, Explore MAXXN. Right: the prize as a ticket (mustard frame, a notch in each side). Under both: the sweepstakes line. No form, no button but the one link; `test:v23` fails if one appears before the promotion is real.
+**For Jimmy before it opens (not legal advice):** a sweepstakes with a purchase offer beside it needs official rules, eligibility, dates and a free way to enter that is as easy to find as the purchase; California has its own rules. The page says "Not open for entries yet" and promises nothing more.
+
+### 4. The drone, Innovation on the Water
+`art/v51/drone-scouting.webp` → `public/v51/drone-{600,900}.v1.*`, a plain resize. On home it is the picture of the Innovation card (picture left, words right from 768 px), beside MAXXN's plain card, in a second row under the galley and the bunk room. On `/innovation/` it stands under the title. Alt: Jimmy's, "Camera drone scouting offshore waters". It carries no "Rendering" label: Jimmy supplied it without one and the page says the system is planned. **Question for Jimmy:** if it is an AI-made or stock picture, say so and it gets the label or a credit.
+
+### 5. The crew
+Jimmy's new account replaces the v23 line (two paragraphs, the first set larger), then Where It Started. Captain Johnny: `art/v51/captain-johnny.webp` → `public/v51/johnny-{480,945}.v1.*`, his introduction exact. The Second Captain's place is one slim card. Fred, Jason unchanged. Portraits take turns left and right from 768 px.
+
+### 6. Redefining Sportfishing in Southern California
+After the family. Title at the left ("in Southern California" in mustard), the statement and the goal at the right, the tagline in the display face under a mustard rule that draws in. Jimmy's em dash and "Unforgettable" are his words: they are in `verbatim.json`, which the copy check leaves alone, exactly as v23's first-person text was handled. No copy rule was loosened.
+
+### 7. The logo under the boat, the header's logo
+Under the picture: the place, the full logo (whole, his artwork scaled), the headline. Phones: `--hero-rest` grew by the logo's height, so the picture is shorter where the screen is short: on Casey's phone (412 × 745) it is 0.73 of the width tall (it was 0.86) and both buttons still end on the first screen; the whole boat with sky and water is in at every size (the review's 3% sky and 7% water hold). The weather card takes a smaller size where the sky is shorter, by its own rule.
+
+### Decided differently from the brief, and why
+1. **Jimmy's new exterior rendering is on no page.** The brief left it to Fable. It is a different boat from the one in our hero (another house, other windows, other antennas); beside the hero it would show two Renegades. Casey kept our video, and Dec 17's rule is that she carries one livery everywhere. It is in `art/v51/`, checked by hash, ready if Casey wants it on a page. **The open question is bigger than a picture:** Jimmy asked for the outside photos to show "what it will be", and our boat is not his new design. That is for Casey and Jimmy.
+2. **The motion of the lights is animation on the compositor, not script per frame** (above).
+3. **Book Now on phones is across the row's foot,** not in the price column (above).
+4. **Word budget:** home 330 → 400 (388 now), new sections `collab` 85 and `redefining` 60. Jimmy's words, none added.
+
+### Checked
+- `npm run build && npm test` (CHROME_PATH=/usr/bin/google-chrome): all pass: scene (with the new hero-lights check), v23 checks 1 to 13, worker 38 of 38, word budget, copy check (21 pages, 0 hits), axe (21 pages at two widths), /book/, Lighthouse CI on 21 pages. Lighthouse, best of three: home LCP 1.8 s, 202 KB, CLS 0; `/crew/` 1.6 s; `/innovation/` 1.4 s; `/open-party/` 1.4 s; every page 1.1 to 1.8 s, CLS 0.
+- `node scripts/v23/review.mjs`, Chrome and WebKit, 360 to 1440: all pages and widths clean. New in it: the full logo under the picture (one, whole, between the place and the headline, off the picture), the header logo's size, the night lights on the night picture only (three red panes over three warm ones inside the boat's box, clear of the card, the stern in the water, nothing moving under reduced motion), Book Now in waiting on all 96 rows (disabled, both lines, inside its row, 44 px).
+- The lights with the real loops (lab build, `PUBLIC_MEDIA_BASE=/hero/video/`), Chrome and WebKit, 390 and 1440: on the windows and the stern at 0.5, 2.6, 3.2, 5.0, 5.2, 6.4 and 7.4 s of the loop, every colour looked at; pause holds the loop, the lights and the colour; by day the chunk is not fetched. Scroll trace of the night hero (4× CPU, software GPU): 7 and 8 of about 1530 frames dropped, no long task.
+- Stills: `/mnt/user-data/outputs/v51-review/`.
+- **Not checked:** a real phone (the blend of the stern light over a playing loop is small, but a phone's GPU is the judge); the lights against a live night reading from the Worker (the lab's readings are the same shape); in headless WebKit the loop sometimes stalls, as noted on Dec 17, so the drift correction was watched in Chrome only.

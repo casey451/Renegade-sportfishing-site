@@ -10,8 +10,9 @@
            every scene; the rougher-water loop sits lowest). The panel is 0.72 to 0.88 of its width tall, so there
            is sky over the antennas and clear water under the hull (Casey, Dec 17, 21:04: "Water is cut off").
    Nothing is laid on the picture under the split: the readout and the pause button sit in a slim row under it.
-   The full logo is no longer in the hero (Casey, 21:06: "We dont need renegade in the top and below the image"):
-   the header's logo is the brand mark of every first screen. No "Rendering" label on it (Casey, 21:07). */
+   The full logo left the hero on Dec 17 (Casey, 21:06) and is back since Dec 18 (Jimmy: "If they can add renegade
+   sportfishing under the boat"; Casey: "Yes, Jimmy's way"): under the picture, between "San Diego, California" and
+   the headline (`.hero__logo`), never on the picture. No "Rendering" label on the video (Casey, Dec 17, 21:07). */
 
 .hero {
   position: relative;
@@ -34,7 +35,7 @@
      headline, the promise and both buttons are in it (--hero-rest), but never under 72vw (the whole boat with
      sky and water; the buttons then start below the fold of a short phone) and never over 88vw */
   height: clamp(72vw, 100svh - var(--hero-rest), 88vw);
-  --hero-rest: 22.75rem;
+  --hero-rest: 27.5rem; /* Dec 18: 22.75rem and the full logo under the picture (4.75rem with its gap) */
   overflow: clip;
   background: var(--hero-ph-p, var(--black)); /* scene-coloured gradient behind the still while it loads */
   --hero-pos: 52% 32%;
@@ -259,6 +260,9 @@
   background: var(--ink);
 }
 .hero__eyebrow { color: var(--gold); letter-spacing: 0.2em; }
+/* The full official logo (Dec 18, Jimmy). Its own shape, whole; sized by its width. */
+.hero__logo { display: block; width: clamp(9rem, 40vw, 10.5rem); }
+.hero__logo img { display: block; width: 100%; height: auto; }
 .hero__h1 { font-size: var(--fs-hero); line-height: 0.98; text-wrap: balance; }
 .hero__line {
   display: block;
@@ -278,15 +282,16 @@
    and the buttons, so the first screen holds the boat, the headline and both buttons. */
 @media (min-width: 48em) and (max-width: 61.99em) {
   .hero { --wxc-inset: 1rem; }
-  .hero__pic { --hero-rest: 18.5rem; }
+  .hero__pic { --hero-rest: 23.5rem; }
   .hero__copy {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: 'eyebrow eyebrow' 'h1 promise' 'h1 actions';
-    grid-template-rows: auto auto 1fr;
+    grid-template-areas: 'eyebrow eyebrow' 'logo promise' 'h1 promise' 'h1 actions';
+    grid-template-rows: auto auto auto 1fr;
     column-gap: var(--space-6);
     padding-block: var(--space-6) var(--space-7);
   }
   .hero__eyebrow { grid-area: eyebrow; }
+  .hero__logo { grid-area: logo; width: 12.5rem; margin-bottom: var(--space-2); }
   .hero__h1 { grid-area: h1; font-size: min(3.25rem, 5vw); } /* "IN SPORTFISHING." (8.2 em) on one line in its column */
   .hero__promise { grid-area: promise; }
   .hero__actions { grid-area: actions; flex-wrap: nowrap; align-self: start; }
@@ -309,6 +314,7 @@
   .hero__bar { grid-area: 1 / 2; align-self: end; justify-self: start; margin: 0 0 var(--space-5) var(--space-6); gap: var(--space-2); }
   .hero__pause { margin: 0; width: 2.25rem; height: 2.25rem; background: rgb(0 0 0 / 0.55); border-color: rgb(247 239 217 / 0.4); }
   .hero__pause::after { inset: -0.25rem; }
+  .hero__logo { width: clamp(11rem, min(15vw, 26svh), 15.5rem); }
   .hero__h1 { font-size: clamp(2.5rem, min(4.1vw, 7.4svh), 4rem); } /* 41 at 992 → 59 at 1440 × 900: "IN SPORTFISHING." (8.2 em) fits the 43% panel */
   .hero__copy { grid-area: 1 / 1; gap: clamp(1rem, 2.2svh, 1.75rem); padding: var(--space-5) var(--space-6) var(--space-5) var(--gutter); }
   .hero__actions { margin-top: var(--space-2); flex-wrap: nowrap; }
@@ -321,6 +327,7 @@
    it is a size smaller and both buttons keep to one row */
 @media (min-width: 62em) and (max-width: 71.99em) {
   .hero__copy { gap: 0.625rem; padding: var(--space-4) var(--space-5) var(--space-4) var(--gutter); }
+  .hero__logo { width: min(10rem, 22svh); }
   .hero__promise { font-size: 0.9375rem; line-height: 1.5; }
   .hero__actions { gap: var(--space-2); }
   .hero__actions > :is(.book, .btn) { flex: 1 1 0; min-height: var(--tap); padding-inline: 0.375rem; font-size: 0.75rem; letter-spacing: 0.05em; }

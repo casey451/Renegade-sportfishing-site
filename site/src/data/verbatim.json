@@ -1,5 +1,5 @@
 {
-  "_note": "Words that stay EXACTLY as Jimmy wrote them (Version 23 handoff, Dec 17 2026): his first-person account and the tribute to Uncle Burnt on /where-it-started/, and his own line on /crew/. scripts/copy-check.mjs leaves these strings out of the banned-word check and FAILS if any of them is missing from its page, so nobody can edit them by accident.",
+  "_note": "Words that stay EXACTLY as Jimmy wrote them. Version 23 handoff, Dec 17 2026: his first-person account and the tribute to Uncle Burnt on /where-it-started/. Version 51, Dec 18 2026 (packet/13-v51-changes.md): his own account on /crew/ (it replaced the v23 line), Captain Johnny's introduction, and on the home page the MAXXN x Renegade promotion and \"Redefining Sportfishing in Southern California\" (the em dash and \"Unforgettable\" in it are his). scripts/copy-check.mjs leaves these strings out of the banned-word check and FAILS if any of them is missing from its page, so nobody can edit them by accident.",
   "/where-it-started/": {
     "caption": "My mother and my Uncle Burnt fishing our local waters off Southern California in the 1970s.",
     "account": [
@@ -16,6 +16,35 @@
     "signature": "With love, Jimmy"
   },
   "/crew/": {
-    "jimmy": "I started Renegade to bring back the kind of fishing I grew up with in Southern California, where the crew knows your name and there’s always room at the rail."
+    "jimmy": [
+      "My love for sportfishing began as a kid, aboard the Sea Spray out of Redondo Beach. Growing up fishing Catalina with my Uncle Burnt gave me memories that would shape my life and a dream of owning a boat of my own.",
+      "Renegade is my way of honoring that legacy, bringing fishing back to the good ole days and creating those same memories for others. By the grace of Jesus Christ, that childhood dream is now a reality."
+    ],
+    "johnny": "With 30 years in the sportfishing industry, Captain Johnny brings decades of experience to the Renegade. Over the past nine years, he has been running boats as both an operator and second captain, working alongside and under some of the best captains in the fleet. His experience and time on the water are at the heart of what he brings to the Renegade crew."
+  },
+  "/": {
+    "collabKicker": "Coming soon · MAXXN × Renegade",
+    "collabTitle": [
+      "GEAR UP. GET",
+      "rewarded."
+    ],
+    "collabOffer": "Spend $250 on MAXXN gear and receive a guaranteed bonus reward when the promotion launches.",
+    "collabRules": "Sweepstakes: no purchase necessary to enter or win. Equal entry opportunity for all eligible entrants. Official rules, reward details and dates coming soon. Not open for entries yet.",
+    "prize": [
+      "Enter for a chance to win",
+      "1.5 DAY",
+      "OFFSHORE FISHING TRIP",
+      "Aboard the Renegade · $600 value",
+      "No purchase necessary"
+    ],
+    "redefiningTitle": [
+      "Redefining Sportfishing",
+      "in Southern California"
+    ],
+    "redefining": [
+      "Renegade is designed to set a new standard in its class, combining modern luxury, advanced fishing technology, exceptional hospitality and affordability.",
+      "Our goal isn’t to simply compete with the fleet — it’s to raise the standard."
+    ],
+    "redefiningTagline": "First-class experiences. Unforgettable fishing. Built for everyone."
   }
 }

@@ -73,6 +73,12 @@
                                      second is the target). motion.ts stops the jump, keeps `aria-current`
                                      on the active link and cross-fades the panels.
                                                     instant swap, thumb still slides | instant
+   stern-lights .nl__hue            (lights.ts builds them, on the hero's night picture only) the Renegade's
+                                     underwater stern lights: five colour layers of one pool of light, teal,
+                                     blue, violet, pink, green (Jimmy, Dec 18), each on for six seconds and
+                                     cross-faded into the next over two; opacity only. Held while the hero is
+                                     paused, off screen or in a hidden tab (`.nl[data-still]`).
+                                                                    same | the lights are on, teal, and hold
    glow        .round[data-glow]     a round control that must be noticed and tapped: the Music button while the
                                      song waits (Header.astro; put on and taken off by sound.ts; Dec 17, made
                                      loud at Casey's word: "needs some sort of pulsing glow so it gets people
@@ -190,6 +196,15 @@
     animation: glow-ring 1600ms cubic-bezier(0.2, 0.6, 0.35, 1) 12, glow-ring 3200ms cubic-bezier(0.2, 0.6, 0.35, 1) 19200ms infinite;
   }
   .round[data-glow] svg { animation: glow-beat 1600ms var(--ease) 12, glow-beat 3200ms var(--ease) 19200ms infinite; }
+  /* stern-lights: each colour layer takes its turn (--i, 0 to 4): on for its six seconds of thirty, the last two
+     of them fading out while the next fades in, so the two always add up to one light. */
+  .nl__hue { animation: stern-hue 30s linear calc(var(--i) * 6s - 30s) infinite; }
+  .nl[data-still] .nl__hue { animation-play-state: paused; }
+  @keyframes stern-hue {
+    0%, 13.33% { opacity: 1; }
+    20%, 93.33% { opacity: 0; }
+    100% { opacity: 1; }
+  }
   @keyframes glow-ring {
     0% { opacity: 1; transform: scale(1); }
     75%, 100% { opacity: 0; transform: scale(2.1); }

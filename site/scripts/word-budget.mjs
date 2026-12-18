@@ -21,9 +21,11 @@ const dist = process.argv[2] ?? 'dist';
 // footer 50 -> 60 (v23's third group), title band 9 -> 20 (v23's page head carries one line under the title),
 // new home section `explore` 80 (v23's five cards). Home's old 01 Trips, 02 The Renegade and 04 Trip Info are
 // on /charters/, /renegade/ and /info/; their names stay here for any page that still marks one.
-const SECTION_MAX = { header: 16, hero: 40, trips: 70, renegade: 26, family: 130, explore: 80, info: 16, footer: 60, 'title-band': 20 };
+// Dec 18 (Version 51, packet/13): Jimmy's two new home sections, his words exact: `collab` 85 (the MAXXN x
+// Renegade promotion with its sweepstakes line and the prize) and `redefining` 60; home 330 -> 400 with them (388 today).
+const SECTION_MAX = { header: 16, hero: 40, trips: 70, renegade: 26, family: 130, explore: 80, collab: 85, redefining: 60, info: 16, footer: 60, 'title-band': 20 };
 const ELEMENT_MAX = { row: 12, step: 20, answer: 35, 'info-row': 20, 'info-answer': 35 };
-const PAGE_MAX = { '/': 330, '/404.html': 6 };
+const PAGE_MAX = { '/': 400, '/404.html': 6 };
 const FOLD_MAX = 40;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);

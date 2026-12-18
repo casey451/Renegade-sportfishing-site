@@ -12,6 +12,7 @@
 //     keeps the Safari rule.
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
 import { sun, sunrise } from '../src/lib/sun.ts';
 import { CODECS, clipDir, clipVersion, PICTURES, SCENES, SEA_CLIPS, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
 import { CLOSERS, OURS, PICS, SEA, SHOTS, VIEWS, WAKE, closeSet, picSet, seaSet, shotSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
@@ -245,6 +246,36 @@ if (existsSync(videoDir)) {
       if (!f || !steps(f.left) || !steps(f.right)) { fail(`src/data/hero-sky.json has no measure for ${key} (${plate}): python3 -I scripts/hero/sky-bounds.py`); bad++; }
     }
   if (!bad) console.log(`ok   hero-sky.json: free sky measured for ${PICTURES.length} pictures, both plates`);
+}
+
+// The night lights (Dec 18; Jimmy: stern underwater lights, a lit galley, a red wheelhouse) are placed by where
+// the panes and the stern are in the night loop, frame by frame: the measure must be there, whole, and as long as
+// the loop. Their colour may move only where motion is allowed.
+{
+  const lights = JSON.parse(readFileSync(new URL('../src/data/hero-lights.json', import.meta.url), 'utf8'));
+  let bad = 0;
+  const inPlate = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => v > 0 && v < 1);
+  for (const plate of ['p', 'l']) {
+    const m = lights[plate];
+    const why =
+      !m ? 'no measure'
+      : m.wheel?.length !== 3 || m.galley?.length !== 3 || ![...m.wheel, ...m.galley].every((q) => q.length >= 4 && q.every(inPlate)) ? 'the three wheelhouse panes and three galley windows'
+      : !inPlate(m.stern) || !inPlate(m.keel) || !(m.hull > 0.3 && m.hull < 1) ? 'the stern, the waterline or the hull length'
+      : m.pose?.length !== Math.ceil(m.frames / m.step) || !m.pose.every((t) => t.length === 6 && Math.abs(t[0] - 1) < 0.1 && Math.abs(t[3] - 1) < 0.1 && Math.abs(t[4]) < 0.1 && Math.abs(t[5]) < 0.1) ? 'the pose of every measured frame'
+      : '';
+    if (why) { fail(`src/data/hero-lights.json (${plate}): ${why}: python3 -I scripts/hero/night-lights.py`); bad++; continue; }
+    const file = new URL(`../public/hero/video/${clipDir('night-clear')}night-clear.${plate}.${clipVersion('night-clear')}.h264.mp4`, import.meta.url);
+    if (existsSync(file)) {
+      let frames = 0;
+      try { frames = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', file.pathname]).toString().trim()); } catch {} // no ffprobe: the length is not checked
+      if (frames && frames !== m.frames) { fail(`src/data/hero-lights.json (${plate}) was measured on a loop of ${m.frames} frames; the night loop has ${frames}: python3 -I scripts/hero/night-lights.py`); bad++; }
+    }
+  }
+  const css = readFileSync(new URL('../src/styles/lights.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  if (/animation|@keyframes/.test(css)) { fail('lights.css: no animation here; the stern lights\' colour is the stern-lights effect in motion.css, inside prefers-reduced-motion: no-preference'); bad++; }
+  const motion = readFileSync(new URL('../src/styles/motion.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  if (!/stern-hue/.test(motion) || /stern-hue/.test(motion.slice(0, motion.indexOf('@media (prefers-reduced-motion: no-preference)')))) { fail('motion.css: the stern-lights effect must be inside prefers-reduced-motion: no-preference'); bad++; }
+  if (!bad) console.log('ok   hero-lights.json: wheelhouse, galley and stern measured through the night loop, both plates; the colour moves only where motion is allowed');
 }
 
 // The hero loop must never be a <video preload="none"> with <source> children: WebKit (Safari, every iPhone

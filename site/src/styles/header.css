@@ -48,7 +48,7 @@
   flex: none;
   -webkit-tap-highlight-color: transparent;
 }
-.site-header__logo img { height: 2.5rem; width: auto; } /* 40px phone: the official lockup, 77 px wide */
+.site-header__logo img { height: 3rem; width: auto; } /* tablets: 48 px in the 64 px bar (Dec 18, Jimmy: "size the one a little larger in the top left hand corner"; it was 40) */
 
 /* Book in the header: 84 × 40 visual, 44px target. Desktop reads "Book Online": the word is in the HTML once. */
 .book--head {
@@ -179,7 +179,7 @@
    Menu sit in balance from 360 px up and none of them shouts. */
 @media (max-width: 47.99em) {
   .site-header__bar { gap: 0.625rem; }
-  .site-header__logo img { height: 2.25rem; }
+  .site-header__logo img { height: 2.75rem; } /* Dec 18: 44 px in the 56 px bar (it was 36) */
   .sound { width: 2.25rem; height: 2.25rem; }
   .sound::after { inset: -4px; }
   .sound svg { width: 1rem; height: 0.8rem; }
@@ -191,7 +191,7 @@
   .site-header__wide { display: inline; }
 }
 @media (min-width: 64em) {
-  .site-header__logo img { height: 3rem; } /* 48px */
+  .site-header__logo img { height: 3.5rem; } /* Dec 18: 56 px in the 72 px bar (it was 48) */
   .book--head { padding: 0 1.5rem; }
 }
 /* v23's eight items on one line (Dec 17 evening) need 1240 px with the logo, Music and Book Now; under that the
