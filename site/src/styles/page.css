@@ -97,6 +97,14 @@
 /* v23's page head: the short mustard bar over the title */
 .band__text::before { content: ''; width: 4.5rem; height: var(--bar); margin-bottom: var(--space-2); background: var(--gold); }
 .band--quiet .band__title { font-size: var(--fs-section); line-height: var(--lh-display); }
+/* The legal pages put a small eyebrow highest in the block, nearest the bright horizon (dawn, 320 px: 3.2:1 under
+   the shared shade; scripts/a11y-audit.mjs). A deeper, taller corner for them. */
+.band--quiet .band__scrim {
+  background:
+    linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
+    radial-gradient(150% 170% at 0% 100%, rgb(0 0 0 / 0.94), rgb(0 0 0 / 0.86) 58%, rgb(0 0 0 / 0) 100%),
+    linear-gradient(rgb(11 11 10 / 0) 50%, var(--black));
+}
 /* A line box for `arrive`: clipped, padded so no ascender or descender is cut, and no taller than its line. */
 .line { display: block; overflow: hidden; padding: 0.1em 0.06em 0.1em; margin: -0.1em -0.06em -0.1em; }
 .line > span { display: block; }
