@@ -1,5 +1,8 @@
 ---
 // Site footer, every page (05 task 7; DESIGN-DECISIONS §2.3 Footer, §5 Footer, O16; Dec 17: Version 23).
+// Dec 17 evening (Casey: "copy this site"): v23's three groups, in its order: Explore, Plan a Trip, and San
+// Diego, California (the landing, Contact & Directions, MAXXN). No link to H&M Landing's site (Jimmy, Dec 17):
+// the landing's name opens the map.
 // The FULL official logo (Jimmy's artwork: RENEGADE SPORTFISHING, the bird, COAST TO COAST and the faith line,
 // "Founded on Old Testament Values", all inside the artwork), then two groups of links as v23 asks (Explore, Plan a
 // Trip), then the meta line. Dec 17: the text line "Built on Good Times" left the footer. It is MAXXN's line and
@@ -31,12 +34,21 @@ const year = new Date().getFullYear();
           </ul>
         </div>
       ))}
+      <div class="footer__group" data-rise>
+        <p class="footer__head label">San Diego, California</p>
+        <ul>
+          <li><a class="label" href={DIRECTIONS_HREF}>{ADDRESS[0]}</a></li>
+          <li><a class="label" href="/contact/">Contact &amp; Directions</a></li>
+          <li><a class="label" href="/maxxn/">MAXXN</a></li>
+        </ul>
+      </div>
     </nav>
     <div class="footer__meta label" data-line>
       <p class="footer__addr"><span>{ADDRESS.join(' · ')}</span><span class="footer__sep" aria-hidden="true">·</span><a href={DIRECTIONS_HREF}>Directions</a></p>
       <nav aria-label="Footer">
         <ul class="footer__links">
-          <li><a {...bookLink()}>Book Online</a></li>
+          <li><a {...bookLink()}>Book Now</a></li>
+          <li><a href="/reports/">Fish Counts</a></li>
           {INSTAGRAM && <li><a href={INSTAGRAM.href}>Instagram</a></li>}
           <li><a href="/privacy/">Privacy</a></li>
           <li><a href="/accessibility/">Accessibility</a></li>
@@ -55,7 +67,7 @@ const year = new Date().getFullYear();
   .footer__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); max-width: var(--max-width); margin-inline: auto; }
   .footer__logo { display: block; width: 16rem; max-width: 100%; margin-left: -0.375rem; } /* the full mark, never upscaled (files 440 and 880) */
   .footer__logo img { width: 100%; height: auto; }
-  .footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-5); }
+  .footer__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
   .footer__head { margin: 0 0 var(--space-2); color: var(--cream); letter-spacing: 0.12em; }
   .footer__group a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--cream-2); font-size: var(--fs-small); font-weight: 400; letter-spacing: 0; text-transform: none; text-decoration: none; }
   .footer__meta { --rule: var(--line); display: grid; gap: 0; padding-top: var(--space-4); color: var(--cream-2); font-size: 0.75rem; letter-spacing: 0.06em; }
@@ -70,15 +82,16 @@ const year = new Date().getFullYear();
   }
   @media (min-width: 48em) {
     .footer { padding-top: var(--space-8); }
-    .footer__inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr); column-gap: var(--space-7); }
-    .footer__logo { width: 20rem; }
+    .footer__inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); column-gap: var(--space-7); }
+    .footer__nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .footer__logo { width: 16rem; }
     .footer__meta { grid-column: 1 / -1; grid-template-columns: 1fr auto; column-gap: var(--space-5); align-items: center; }
     .footer__copy { grid-column: 1 / -1; }
   }
   @media (min-width: 64em) {
-    .footer__inner { grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr); column-gap: var(--space-9); }
+    .footer__inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); column-gap: var(--space-8); }
     .footer__logo { width: 24rem; }
-    .footer__nav { justify-self: end; width: 100%; max-width: 34rem; }
+    .footer__nav { justify-self: end; width: 100%; max-width: 44rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .footer__meta { grid-template-columns: auto 1fr auto; }
     .footer__addr, .footer__links { flex-wrap: nowrap; white-space: nowrap; }
     .footer__links { justify-self: center; }

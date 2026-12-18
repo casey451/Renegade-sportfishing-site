@@ -39,19 +39,25 @@
   .rail .rail__foot { grid-column: 6 / -1; grid-row: 3; margin-top: 2.5rem; }
 }
 
-/* ---------- scenic band (§2.2) ---------- */
+/* ---------- page head (§2.2; Dec 17 evening: v23's page head over our sea) ----------
+   v23 opens a page with a short mustard bar, the title and one line that says what the page is, on a plain dark
+   panel. Ours is the same block, on the sea and sky of the hour: lower than the Dec 14 band (the page's own
+   content starts on the first screen), the words in the flow at its foot, so a title on two lines or a longer
+   line simply makes it a little taller. */
 .band {
-  --band-h: clamp(340px, 52svh, 460px);
+  --band-h: clamp(16.5rem, 36svh, 20rem);
   --pull-range: var(--band-h);
   --pull-origin: 50% 40%;
   position: relative;
-  height: var(--band-h);
+  display: grid;
+  align-items: end;
+  min-height: var(--band-h);
   overflow: clip;
   isolation: isolate;
   background: linear-gradient(115deg, #171714, var(--black)); /* v23's page head, until the plate arrives */
+  border-bottom: 1px solid var(--line);
 }
-.band--quiet { --band-h: 340px; }
-.band--two { --band-h: clamp(400px, 58svh, 500px); } /* a title on two lines (phones): room for it under the horizon */
+.band--quiet { --band-h: 15rem; }
 .band__media, .band__veil, .band__scrim { position: absolute; inset: 0; }
 /* The plate is drawn 30% wider than the band; --band-x slides the page along it. */
 .band__fill {
@@ -68,62 +74,43 @@
 .band__scrim {
   pointer-events: none;
   background:
-    /* Measured over the dawn and day plates (05 task 15, scripts/a11y-audit.mjs): the header's top shade and the
-       text corner are deep enough for the nav, Book Online and the brass eyebrow at 4.5:1 (were 3.6 and 1.8).
-       Dec 15: measured again over the scenery plates (a sun in the sky, glitter on the water): top shade deeper. */
+    /* the header's shade at the top; a deep corner under the words (every plate, every hour: scripts/a11y-audit.mjs);
+       the foot sinks into the page */
     linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
-    radial-gradient(110% 100% at 0% 100%, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.7) 50%, rgb(0 0 0 / 0) 100%),
-    linear-gradient(rgb(11 11 10 / 0) 60%, var(--black)); /* the bottom 40% fades into the page */
+    radial-gradient(125% 140% at 0% 100%, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.74) 50%, rgb(0 0 0 / 0) 100%),
+    linear-gradient(rgb(11 11 10 / 0) 50%, var(--black));
 }
 .band__text {
-  position: absolute;
-  inset: auto 0 0;
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* the column never grows past the screen, even with a reader's own text spacing (1.4.12) */
-  gap: var(--space-4);
+  justify-items: start;
+  gap: var(--space-3);
   width: 100%;
   max-width: var(--max-width);
   margin-inline: auto;
-  padding: 0 var(--gutter) var(--space-6);
+  padding: calc(var(--header-h) + var(--space-7)) var(--gutter) var(--space-6);
 }
 .band__eyebrow { color: var(--accent-on-photo); letter-spacing: 0.2em; }
-.band__title { font-size: var(--fs-page-title); line-height: var(--lh-title); text-shadow: 0 2px 1.5rem rgb(0 0 0 / 0.5); }
+.band__title { font-size: var(--fs-page-title); line-height: var(--lh-title); text-shadow: 0 2px 1.5rem rgb(0 0 0 / 0.5); text-wrap: balance; }
+.band__line { max-width: 40rem; color: var(--cream); font-size: var(--fs-lede); line-height: 1.45; text-wrap: pretty; text-shadow: 0 1px 0.75rem rgb(0 0 0 / 0.6); }
 /* v23's page head: the short mustard bar over the title */
-.band__text::before { content: ''; width: 4.5rem; height: var(--bar); background: var(--gold); }
+.band__text::before { content: ''; width: 4.5rem; height: var(--bar); margin-bottom: var(--space-2); background: var(--gold); }
 .band--quiet .band__title { font-size: var(--fs-section); line-height: var(--lh-display); }
-/* Long titles (Dec 17: "Experience", "Innovation on the Water", "Contact & Directions"): 52 at 390, one line from tablet up. */
-.band--long .band__title { font-size: min(13.4vw, 3.5rem); line-height: 0.98; }
-/* The short legal band puts its eyebrow on the horizon, over the brightest sky: a deeper corner (05 task 15). */
-.band--quiet .band__scrim {
-  background:
-    linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
-    radial-gradient(130% 130% at 0% 100%, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.82) 55%, rgb(0 0 0 / 0) 100%),
-    linear-gradient(rgb(11 11 10 / 0) 60%, var(--black));
-}
 /* A line box for `arrive`: clipped, padded so no ascender or descender is cut, and no taller than its line. */
 .line { display: block; overflow: hidden; padding: 0.1em 0.06em 0.1em; margin: -0.1em -0.06em -0.1em; }
 .line > span { display: block; }
-/* Phones: the band is nearly square, so the eyebrow sits close under the horizon, where the scenery plates are
-   brightest (sun path, marine layer). A deeper, wider corner there (measured Dec 15, scripts/a11y-audit.mjs). */
-@media (max-width: 47.99em) {
-  .band:not(.band--quiet) .band__scrim {
-    background:
-      linear-gradient(rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.52) 4.5rem, rgb(0 0 0 / 0) 9rem),
-      radial-gradient(150% 125% at 0% 100%, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.8) 58%, rgb(0 0 0 / 0) 100%),
-      linear-gradient(rgb(11 11 10 / 0) 60%, var(--black));
-  }
-}
 @media (min-width: 48em) {
-  .band, .band--two { --band-h: clamp(400px, 50svh, 520px); }
-  .band--quiet { --band-h: 400px; }
+  .band { --band-h: clamp(18rem, 38svh, 23rem); }
+  .band--quiet { --band-h: 16rem; }
   .band__fill { left: calc(var(--band-x, 0.5) * -25%); width: 125%; }
   .line { display: inline-block; vertical-align: top; }
-  .band--long .band__title { font-size: min(7vw, 5.5rem); }
 }
 @media (min-width: 64em) {
-  .band, .band--two { --band-h: clamp(30rem, 58svh, 38.75rem); }
-  .band--quiet { --band-h: 30rem; }
-  .band__text { padding-bottom: var(--space-7); gap: var(--space-5); }
+  .band { --band-h: clamp(21rem, 44svh, 27rem); }
+  .band--quiet { --band-h: 18rem; }
+  .band__text { padding-bottom: var(--space-7); gap: var(--space-4); }
+  .band__text::before { margin-bottom: var(--space-3); }
 }
 
 /* ---------- photo frames ---------- */
@@ -207,3 +194,80 @@
   .step__n { margin-bottom: var(--space-5); }
   .step__line { grid-column: 1; }
 }
+
+/* ---------- Version 23's page pieces (Dec 17 evening; Casey: "copy this site … just better") ----------
+   The layouts v23's pages are made of, on our grid and type: a section, a two-part split, the feature list,
+   cards, the empty state. Layout only: they move through the named effects (rise, line-draw, press). */
+.v-sec { padding-block: var(--space-7) var(--space-8); }
+.v-sec + .v-sec { padding-top: 0; }
+.v-sec--tight { padding-bottom: var(--space-8); }
+/* split (v23 `.split`): a picture and its words, side by side from tablet up, centred on each other. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: center; }
+.split + .split, .split + .cards, .cards + .split { margin-top: var(--space-8); }
+.split__text { display: grid; gap: var(--space-4); align-content: center; justify-items: start; }
+.split__text > .prose, .split__text > .lede { justify-self: stretch; }
+.split__pic--narrow { width: 100%; max-width: 26rem; justify-self: center; }
+.split__title { font-size: var(--fs-stat); line-height: 1.02; text-wrap: balance; }
+.split__title--gold { color: var(--gold); }
+.eyebrow { color: var(--gold); letter-spacing: 0.2em; }
+@media (min-width: 48em) {
+  .split { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7); }
+  .split--top { align-items: start; }
+  .split--flip > :first-child { order: 2; }
+  .split__pic--narrow { max-width: 30rem; }
+}
+@media (min-width: 64em) {
+  .split { gap: var(--space-9); }
+  .split--pic-wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .split--pic-slim { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+/* features (v23 `.feature-list`): two across, each under a mustard rule that draws in (line-draw). */
+.features { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-5); }
+.feature { --rule: var(--gold); display: grid; gap: var(--space-2); align-content: start; padding-block: var(--space-4) var(--space-5); }
+.feature::before { height: 2px; }
+.feature__name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: 1.3125rem; line-height: 1.1; color: var(--cream); }
+.feature__text { color: var(--cream-2); font-size: var(--fs-body); line-height: 1.5; }
+@media (min-width: 36em) {
+  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64em) {
+  .features--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .feature__name { font-size: 1.5rem; }
+}
+/* cards (v23 `.grid`, `.card`, `.photo-card`): panels in twos or threes. A picture card shows its picture whole
+   on top; a plain card carries a mustard top edge. A card that is one link lifts its border to mustard. */
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.card { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); background: var(--panel); border: var(--hairline); border-radius: var(--radius-card); color: var(--cream); text-decoration: none; }
+.card--top { border-top: 2px solid var(--gold); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.card__title { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: var(--fs-trip); line-height: 1.08; text-wrap: balance; }
+.card__text { color: var(--cream-2); line-height: 1.5; }
+.card__go { display: inline-flex; align-items: center; gap: 0.625rem; margin-top: var(--space-2); color: var(--cream); font-size: var(--fs-label); font-weight: 800; letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.card__go .quiet__arrow { color: var(--gold); }
+a.card { -webkit-tap-highlight-color: transparent; transition: border-color var(--dur-hover) var(--ease), transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+.card--photo { padding: 0; overflow: hidden; gap: 0; justify-items: stretch; grid-template-rows: auto 1fr; }
+.card--photo .pic__frame { border-radius: 0; }
+.card--photo .pic__frame::after { border-width: 0 0 1px; }
+.card__body { display: grid; gap: var(--space-3); align-content: start; justify-items: start; padding: var(--space-5); }
+@media (hover: hover) {
+  a.card:hover { border-color: var(--gold); }
+  a.card:hover .card__title { color: var(--gold); }
+  a.card:hover .quiet__arrow { transform: translateX(4px); }
+}
+@media (min-width: 40em) {
+  .cards--2, .cards--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64em) {
+  .cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { padding: var(--space-6); }
+  .card--photo { padding: 0; }
+  .card__body { padding: var(--space-5) var(--space-6) var(--space-6); }
+}
+@media (min-width: 64em) {
+  .v-sec { padding-block: var(--space-8) var(--space-9); }
+  .v-sec--tight { padding-bottom: var(--space-8); }
+}
+/* empty state (v23 `.empty`): a dashed panel, the bird, a title, a line and the way on. */
+.empty { display: grid; justify-items: center; gap: var(--space-5); padding: var(--space-8) var(--space-5); border: 1px dashed var(--line-ui); border-radius: var(--radius-card); background: #121210; text-align: center; }
+.empty__text { max-width: 34em; color: var(--cream-2); font-size: var(--fs-lede); line-height: 1.5; }
+/* the foot of a page: its actions under a drawn rule */
+.page-actions { --rule: var(--line); margin-top: var(--space-8); padding-top: var(--space-6); }

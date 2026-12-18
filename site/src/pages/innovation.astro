@@ -1,9 +1,10 @@
 ---
 // /innovation/ (Dec 17; v23 05 "Innovation on the Water"). TEXT ONLY: no boat picture on this page (owner
-// direction in the v23 guide) and no drone picture until Jimmy approves one. The wording is set large instead.
-// Range is "up to two miles when permitted", potential only, with every condition kept beside it: weather,
-// safety, visual line of sight, regulations. Nothing here promises a catch or a routine two-mile flight.
-// Effects by name: arrive, rise (each block), line-draw (the rule above the conditions).
+// direction in the v23 guide: "Remove it on this page and enlarge the wording") and no drone picture until Jimmy
+// approves one. v23's order: the line under the title, "Advanced onboard scouting", the two paragraphs, the
+// conditions as a notice. Range is "up to two miles when permitted", potential only, with every condition kept
+// beside it: weather, safety, visual line of sight, regulations. Nothing here promises a catch.
+// Effects by name: arrive, pull-back + veil (band), rise (each block), line-draw (page end).
 import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
@@ -13,12 +14,11 @@ import { INNOVATION } from '../data/content';
 ---
 <Base band="blue" title="Innovation on the Water | Renegade Sportfishing" description="Planned onboard drone scouting aboard the Renegade: traditional fishing knowledge with modern technology.">
   <main id="main">
-    <ScenicBand view="blue" long eyebrow="Planned onboard drone scouting" title={['Innovation', 'on the Water']} x={0.3} y={52} />
-    <section class="sec">
+    <ScenicBand view="blue" title="Innovation on the Water" line={INNOVATION.line} x={0.3} y={52} />
+    <section class="v-sec">
       <div class="wrap inno">
-        <p class="slogan inno__line" data-rise>{INNOVATION.line}</p>
+        <h2 class="split__title inno__title" data-rise>{INNOVATION.title}</h2>
         <div class="inno__body">
-          <h2 class="h-serif" data-rise>{INNOVATION.title}</h2>
           {INNOVATION.parts.map((text) => <p class="inno__text" data-rise>{text}</p>)}
           <p class="notice inno__notice" data-rise>{INNOVATION.notice}</p>
         </div>
@@ -29,14 +29,14 @@ import { INNOVATION } from '../data/content';
 </Base>
 
 <style>
-  .inno { display: grid; gap: var(--space-7); }
-  .inno__line { color: var(--accent-soft); max-width: 13em; }
-  .inno__body { display: grid; gap: var(--space-6); }
+  .inno { display: grid; gap: var(--space-5); }
+  .inno__title { max-width: 9em; }
+  .inno__body { display: grid; gap: var(--space-5); }
   .inno__text { font-size: clamp(1.25rem, 1.11rem + 0.57vw, 1.625rem); line-height: 1.45; text-wrap: pretty; max-width: 30em; color: var(--cream); }
-  .inno__notice { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); color: var(--cream); }
+  .inno__notice { margin-top: var(--space-3); font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); color: var(--cream); }
   @media (min-width: 64em) {
     .inno { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
-    .inno__line { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+    .inno__title { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--space-7)); }
     .inno__body { grid-column: 6 / -1; }
   }
 </style>

@@ -1,0 +1,68 @@
+---
+// /charters/ (Dec 17 evening; v23 10 "Private Charters"): the whole boat for one group. v23's order: the boat
+// beside "Your group. Your boat.", who it suits and the deposit terms → the rate sheet ("Full-vessel prices, not
+// individual tickets.") → the note on dates, fuel and meals → the first six benefits, with the exact Starlink
+// sentence in "Onboard amenities". The boat is OUR picture of her (photos.ts OURS, labelled Rendering).
+// No Select or checkout column: v23's demo checkout stays out. "Book a Charter" appears by itself once the
+// booking service is live (`calendarLive`); until then nothing on this page pretends a date can be bought.
+// Effects by name: arrive, pull-back + veil (band), rise, row + span (rates), line-draw (benefits).
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import TripCards from '../components/TripCards.astro';
+import Benefits from '../components/Benefits.astro';
+import Pic from '../components/Pic.astro';
+import PageEnd from '../components/PageEnd.astro';
+import { CHARTER } from '../data/content';
+import { bookLink, calendarLive } from '../scripts/booking';
+---
+<Base band="out" title="Private Charters and Charter Rates | Renegade Sportfishing" description="Book the entire Renegade for your group: private charter rates from half day to 2.5 day, out of H&M Landing, San Diego.">
+  <main id="main">
+    <ScenicBand view="out" title="Private Charters" line={CHARTER.line} x={0.8} y={58} />
+
+    <section class="v-sec v-sec--tight" id="charter" aria-labelledby="h-charter">
+      <div class="wrap split split--pic-wide">
+        <div data-rise><Pic pic="underway" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="split__text">
+          <h2 class="split__title" id="h-charter" data-rise>{CHARTER.title}</h2>
+          <p class="prose" data-rise>{CHARTER.text}</p>
+          <p class="charter__deposit" data-rise>{CHARTER.deposit}</p>
+          {calendarLive && <p data-rise><a class="book book--lg" {...bookLink({ kind: 'charter' })}>Book a Charter</a></p>}
+        </div>
+      </div>
+    </section>
+
+    <section class="charter__rates" aria-label="Private charter rates">
+      <div class="wrap charter__grid">
+        <div class="charter__sheet">
+          <TripCards show="rates" book={false} />
+          <p class="charter__note" data-rise><strong>{CHARTER.rates}</strong> {CHARTER.note}</p>
+        </div>
+        <p class="slogan charter__slogan" data-rise>Founded on Old Testament Values</p>
+      </div>
+    </section>
+
+    <section class="v-sec" aria-label="On every charter">
+      <div class="wrap"><Benefits count={6} three /></div>
+    </section>
+    <PageEnd primary links={[['/open-party/', 'Open Party Trips'], ['/policies/', 'Booking Policies'], ['/contact/', 'Contact & Directions']]} />
+  </main>
+</Base>
+
+<style>
+  .charter__deposit { color: var(--gold-light); font-weight: 700; line-height: var(--lh-body); max-width: 30em; }
+  /* The rate sheet on its own band, a shade off the page (v23's footer tone), edge to edge. */
+  .charter__rates { padding-block: var(--space-8); background: var(--foot); border-block: 1px solid var(--line); }
+  .charter__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
+  .charter__note { margin-top: var(--space-5); color: var(--cream-2); font-size: var(--fs-small); line-height: 1.5; }
+  .charter__note strong { color: var(--cream); font-weight: 700; }
+  .charter__slogan { font-size: var(--fs-price); text-align: center; }
+  @media (min-width: 64em) {
+    .charter__rates { padding-block: var(--space-9); }
+    .charter__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: end; }
+    .charter__sheet { grid-column: 1 / span 8; }
+    .charter__slogan { grid-column: 10 / -1; font-size: var(--fs-slogan); text-align: start; padding-bottom: var(--space-7); }
+  }
+</style>

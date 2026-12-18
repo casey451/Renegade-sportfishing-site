@@ -142,6 +142,46 @@
   .outline:hover::before { opacity: 1; }
 }
 
+/* Outline button, the Book button's size (Dec 17 evening: v23 `.btn.outline`): the second of a pair of actions,
+   and the way on at the foot of a page. Cream type in a mustard outline; hover fills at 14% mustard. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  color: var(--cream);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  position: relative;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease), color var(--dur-hover) var(--ease);
+}
+.btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(214 171 60 / 0.14); opacity: 0; transition: opacity var(--dur-hover) var(--ease); }
+.btn--sm { min-height: var(--tap); padding: 0 1.125rem; font-size: 0.8125rem; }
+@media (hover: hover) {
+  .btn:hover { color: var(--gold-light); }
+  .btn:hover::before { opacity: 1; }
+}
+@media (forced-colors: active) {
+  .btn { border-color: ButtonText; }
+}
+/* A pair (or three) of actions (v23 `.actions`): side by side, sharing the row evenly on phones. */
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.actions > :is(.book, .btn) { flex: 1 1 9.5rem; white-space: normal; text-align: center; }
+@media (min-width: 40em) {
+  .actions > :is(.book, .btn) { flex: none; }
+}
+
 /* Plus sign for Trip Info rows: 16px, in a 44px target the summary provides. Open: the upright stroke
    scales to nothing (motion.css `open` gives it the 280 ms). */
 .plus { position: relative; width: 1rem; height: 1rem; flex: none; color: var(--gold); }
@@ -208,7 +248,7 @@
 }
 
 /* press: every button, row and card answers the tap at once (08 §3). Kept under reduced motion without the scale. */
-.book:active, .quiet:active, .chip:active, .round:active, .outline:active { opacity: 0.85; }
+.book:active, .btn:active, .quiet:active, .chip:active, .round:active, .outline:active { opacity: 0.85; }
 @media (prefers-reduced-motion: no-preference) {
-  .book:active, .quiet:active, .chip:active, .round:active, .outline:active { transform: scale(0.97); }
+  .book:active, .btn:active, .quiet:active, .chip:active, .round:active, .outline:active { transform: scale(0.97); }
 }

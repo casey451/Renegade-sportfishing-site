@@ -10,7 +10,7 @@ import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
 import InfoRows from '../components/InfoRows.astro';
 import PageEnd from '../components/PageEnd.astro';
-import { FAQ_GROUPS } from '../data/content';
+import { FAQ_GROUPS, FAQ_LINE } from '../data/content';
 
 let n = 0;
 const groups = FAQ_GROUPS.map((g) => ({ ...g, rows: g.rows.map(([label, text]) => ({ id: `q${++n}`, label, parts: [{ text }] })) }));
@@ -22,7 +22,7 @@ const faqLd = {
 ---
 <Base band="kelp" title="Frequently Asked Questions | Renegade Sportfishing" description="What to bring, licenses, meals, bunks, parking, fees and cancellations for trips on the Renegade, San Diego." jsonld={faqLd}>
   <main id="main" class="faq-page">
-    <ScenicBand view="kelp" eyebrow="Frequently asked" title="Questions" long x={0.6} y={76} />
+    <ScenicBand view="kelp" title="Frequently Asked Questions" line={FAQ_LINE} x={0.6} y={76} />
     <div class="wrap faq">
       {groups.map((g) => (
         <section class="faq__group" id={g.id} aria-labelledby={`g-${g.id}`}>

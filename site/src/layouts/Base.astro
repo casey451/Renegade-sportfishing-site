@@ -3,7 +3,8 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import { transform } from 'esbuild';
 import bootSource from '../scripts/boot.js?raw';
-import { PORTRAIT, STILLS, STILL_TABLE, stillSet } from '../data/scenes';
+import { PORTRAIT, STILL_TABLE, stillSet } from '../data/scenes';
+import { HERO_SIZES } from '../data/layout';
 import { BAND_PORTRAIT, SEA, seaSet, type View } from '../data/photos';
 import Header from '../components/Header.astro';
 import { SHARE } from '../data/site';
@@ -35,7 +36,7 @@ const ld = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '';
 
 // boot.js runs inline before first paint (04 §3). Its CSP hash is added to dist/_headers by integrations/csp-hash.mjs.
 const preload = hero
-  ? [PORTRAIT, stillSet('p', 'avif'), STILLS.p.sizes, stillSet('l', 'avif'), STILLS.l.sizes, STILL_TABLE]
+  ? [PORTRAIT, stillSet('p', 'avif'), HERO_SIZES.p, stillSet('l', 'avif'), HERO_SIZES.l, STILL_TABLE]
   : band
     ? [BAND_PORTRAIT, seaSet(band, 'p', 'avif'), SEA.p.sizes, seaSet(band, 'l', 'avif'), SEA.l.sizes]
     : 0;

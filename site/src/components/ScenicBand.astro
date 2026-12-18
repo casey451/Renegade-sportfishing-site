@@ -8,8 +8,9 @@
 // and the same inline still.js as the hero points the <img> at it before paint. No script: the day plate.
 // Effects by name: arrive (eyebrow, title lines), pull-back + veil (the plate, over the band's own height).
 // Props:
-//   title    string, or [line, line] to break on phones ("The" / "Renegade"); one line from tablet up
-//   eyebrow  optional label above it (page pages: with a dash on desktop)
+//   title    string (it wraps by itself, balanced), or [line, line] where the break is chosen
+//   line     v23's page-head line: one sentence under the title that says what the page is (Dec 17 evening)
+//   eyebrow  optional small label above the title (the legal pages and /book/)
 //   quiet    the legal pages: the shell's minimum height and a section-size title (O19)
 //   view     which scenery the page opens on: 'out' | 'blue' | 'kelp' (pass the same one to Base's `band`)
 //   x, y     where the page sits on the plate (see above); y is a percentage
@@ -25,17 +26,18 @@ interface Props {
   eyebrow?: string;
   view: View;
   quiet?: boolean;
-  /** A long title ("Experience", "Innovation on the Water"): a smaller page-title size that still fits a 320 px phone. */
+  line?: string;
+  /** Kept so older calls still compile; the page title now fits a 320 px phone at every length. */
   long?: boolean;
   x?: number;
   y?: number;
 }
-const { title, eyebrow, view, quiet = false, long = false, x = 0.5, y = 45 } = Astro.props;
+const { title, eyebrow, line, view, quiet = false, x = 0.5, y = 45 } = Astro.props;
 const lines = typeof title === 'string' ? [title] : title;
 const still = (await transform(stillSource, { minify: true })).code.trim(); // byte-identical to the hero's: one CSP hash
 const { p, l } = SEA;
 ---
-<header class:list={['band', quiet && 'band--quiet', long && 'band--long', lines.length > 1 && 'band--two']} style={`--band-x:${x};--band-y:${y}%`} data-budget="title-band">
+<header class:list={['band', quiet && 'band--quiet']} style={`--band-x:${x};--band-y:${y}%`} data-budget="title-band">
   <div class="band__media" data-pull>
     <picture>
       <source type="image/avif" media={BAND_PORTRAIT} data-srcset={seaSet(view, 'p', 'avif')} sizes={p.sizes} width={p.w} height={p.h} />
@@ -62,6 +64,7 @@ const { p, l } = SEA;
         </>
       ))}
     </h1>
+    {line && <p class="band__line arrive" style="--i:2">{line}</p>}
   </div>
   <script is:inline set:html={still}></script>
 </header>

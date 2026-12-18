@@ -1,7 +1,8 @@
 ---
-// /galley/ (Dec 17; v23 06 "Galley & Dining"; the page is "The Galley": the glossary's word, 02 §9). Scenic band →
-// the galley rendering beside what the galley serves → four rows → the menu notice (menu and prices pending).
-// Effects by name: arrive, rise (picture, text, notice), row (the four rows), hold (the picture, tablet up).
+// /galley/ (Dec 17 evening; v23 06 "Galley & Dining"; the page is "The Galley": the glossary's word, 02 §9).
+// v23's layout: the galley rendering, whole, beside "Freshly prepared onboard", the four features two across
+// under mustard rules, and the menu notice (menu and prices pending).
+// Effects by name: arrive, pull-back + veil (band), rise (picture, text, notice), line-draw (the four rules), hold (the picture, tablet up).
 import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
@@ -12,18 +13,18 @@ import { GALLEY } from '../data/content';
 ---
 <Base band="kelp" title="The Galley | Renegade Sportfishing" description="Breakfast, lunch, dinner, snacks and premium beverages from the Renegade's galley. Meal plans on select trips.">
   <main id="main">
-    <ScenicBand view="kelp" eyebrow={GALLEY.line.replace('.', '')} title={['The', 'Galley']} x={0.75} y={72} />
-    <section class="sec">
-      <div class="wrap duo galley">
-        <div class="galley__pic" data-rise><Pic pic="galley" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
-        <div class="duo__text">
-          <h2 class="h-serif" data-rise>{GALLEY.title}</h2>
+    <ScenicBand view="kelp" title="The Galley" line={GALLEY.line} x={0.75} y={72} />
+    <section class="v-sec">
+      <div class="wrap split split--top">
+        <div class="split__pic--narrow galley__pic" data-rise><Pic pic="galley" sizes="(min-width: 48em) 30rem, 100vw" /></div>
+        <div class="split__text">
+          <h2 class="split__title" data-rise>{GALLEY.title}</h2>
           <p class="lede" data-rise>{GALLEY.text}</p>
-          <ul class="deflist galley__list">
-            {GALLEY.rows.map(([name, text], i) => (
-              <li class="def" data-row={i === GALLEY.rows.length - 1 ? 'last' : ''}>
-                <span class="def__name">{name}</span>
-                <span class="def__text">{text}</span>
+          <ul class="features galley__list">
+            {GALLEY.rows.map(([name, text]) => (
+              <li class="feature" data-line>
+                <span class="feature__name" data-rise>{name}</span>
+                <span class="feature__text" data-rise>{text}</span>
               </li>
             ))}
           </ul>
@@ -31,14 +32,13 @@ import { GALLEY } from '../data/content';
         </div>
       </div>
     </section>
-    <PageEnd links={[['/experience/', 'The Experience'], ['/faq/', 'Questions']]} />
+    <PageEnd links={[['/experience/', 'The Experience'], ['/faq/', 'FAQs']]} />
   </main>
 </Base>
 
 <style>
-  .galley__list { margin-top: var(--space-4); }
-  .galley__list .def { grid-template-columns: minmax(0, 1fr); }
+  .galley__list { justify-self: stretch; margin-top: var(--space-3); }
   @media (min-width: 48em) {
-    .galley__pic { position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+    .galley__pic { position: sticky; top: calc(var(--header-h) + var(--space-6)); }
   }
 </style>

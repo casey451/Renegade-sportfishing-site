@@ -1,42 +1,38 @@
 ---
-// /policies/ (Dec 17; v23 14 "Booking & Cancellation Policies"): the six blocks, v23's wording, as numbered
-// hairline rows, then v23's preview notice. Terms Jimmy has not finalized say "pending" exactly as v23 does;
-// nothing here invents a refund amount. Effects by name: arrive, row, rise, line-draw.
+// /policies/ (Dec 17 evening; v23 14 "Booking & Cancellation Policies"): v23's layout, the six blocks as six
+// cards, two across, then its preview notice. Three blocks carry Fable's defaults where v23 said "pending"
+// (content.ts POLICIES; notes.md "Fable's defaults to confirm later").
+// Effects by name: arrive, pull-back + veil (band), rise (cards, notice), line-draw (page end).
 import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
 import PageEnd from '../components/PageEnd.astro';
-import { POLICIES, POLICY_NOTE } from '../data/content';
+import { POLICIES, POLICY_LINE, POLICY_NOTE } from '../data/content';
 ---
 <Base band="blue" title="Booking & Cancellation Policies | Renegade Sportfishing" description="Deposits, check-in, cancellations, weather calls and fees for open-party trips and private charters on the Renegade.">
   <main id="main">
-    <ScenicBand view="blue" eyebrow="Booking & Cancellation" title="Policies" x={0.5} y={40} />
-    <section class="sec">
-      <div class="wrap pol">
-        <p class="lede pol__lede" data-rise>Review the terms before booking an individual ticket or private charter.</p>
-        <ol class="deflist pol__list">
+    <ScenicBand view="blue" title="Booking & Cancellation Policies" line={POLICY_LINE} x={0.5} y={40} />
+    <section class="v-sec">
+      <div class="wrap">
+        <ol class="cards cards--2">
           {POLICIES.map(([name, text], i) => (
-            <li class="def" data-row={i === POLICIES.length - 1 ? 'last' : ''}>
-              <span class="def__name"><span class="def__n label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{name}</span>
-              <span class="def__text">{text}</span>
+            <li class="card card--top pol" data-rise>
+              <span class="pol__n label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="card__title">{name}</h2>
+              <p class="card__text pol__text">{text}</p>
             </li>
           ))}
         </ol>
         <p class="notice pol__note" data-rise>{POLICY_NOTE}</p>
       </div>
     </section>
-    <PageEnd links={[['/faq/', 'Questions'], ['/contact/', 'Contact & Directions'], ['/trips/', 'Trips']]} />
+    <PageEnd links={[['/faq/', 'FAQs'], ['/contact/', 'Contact & Directions'], ['/open-party/', 'Full Schedule']]} />
   </main>
 </Base>
 
 <style>
-  .pol { display: grid; gap: var(--space-7); }
-  .pol .def__n { display: block; margin-bottom: var(--space-2); font-family: var(--font-sans); }
-  @media (min-width: 64em) {
-    .pol { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
-    .pol__lede { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--space-7)); }
-    .pol__list { grid-column: 6 / -1; }
-    .pol__note { grid-column: 6 / -1; }
-  }
+  .pol__n { color: var(--gold); letter-spacing: 0.2em; }
+  .pol__text { font-size: var(--fs-body); line-height: var(--lh-body); max-width: 36em; }
+  .pol__note { margin-top: var(--space-6); max-width: none; }
 </style>

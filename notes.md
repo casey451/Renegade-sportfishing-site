@@ -733,3 +733,68 @@ Owner dashboard, master calendar, create-trip admin, demo checkout, localStorage
 **Unchanged.** Once per visit, no loop; carries on from the saved second; quiet after the song ends until the button; `start` is the one way in; nothing fetched before a start goes ahead; Save-Data does not hold it back; the Samsung Internet fixes (probe timeout, capture-phase window listeners, tap replay, pointerup/touchend/click/keydown).
 
 **Checked.** `node scripts/v23/sound-check.mjs`, Chrome: 31 of 31 (lit and pulsing at 390 and 1440, 12 rings then without end, still running a minute in and on a second page; out on a press, a tap and a mute; a mute held across pages of the visit and gone in a new tab; the old localStorage flag deleted, glow shown and a tap starts; a click on Menu / More starts the song and still opens; a click on a link plays on the page it leads to; reduced motion: no animation, a click starts it; no layout shift; the never-answering play()). WebKit: every check of the glow itself passes; the checks that need the song to really play fail on this machine as logged before (headless WebKit's audio). `npm run build && npm test` pass. Stills at 390 and 1440, Chrome and WebKit, at the beat's peak, mid-ring, between rings and with reduced motion: looked at. **Not checked:** a real iPhone, Android or Mac Safari.
+
+## Dec 17, evening: "copy this site": the site takes Version 23's structure (Fable)
+**Casey, Dec 17, 17:56 MST, word for word:** "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home copy this site. Just add some polish. Use out boat video with the new graphics and anything else fable says. It needs to be like this one just better"
+
+**What this changes.** The afternoon's restyle took v23's look and kept our own skeleton (DESIGN-DECISIONS §0: "What changed: the skin. What did not: the skeleton."). This goes further: the site now follows v23's **structure**: its menu, its page list, and each page's sections in its order. "Better" is ours to define; it is listed below. The reference is v23's local copy (`packet/v23/`), read page by page beside ours at 390 and 1440. Built on the `links` branch, so Jimmy's rule of the same day stands everywhere: no link to H&M Landing's site or to Instagram (`npm run test:v23` now fails on one).
+
+### URL map (every old address still answers)
+| Was | Now | How |
+|---|---|---|
+| `/` | `/` | v23's home |
+| `/trips/` | `/trips/` | kept as the way to both trip pages (two cards) |
+| `/trips/#open` | `/open-party/` | a small script on `/trips/` sends the old anchor on (`location.replace`); with no script the Open Party card carries the id |
+| `/trips/#charter` | `/charters/` | the same |
+| new | `/open-party/` | v23 09 Open Party: the special, the proposed schedule, the steps, the wake |
+| new | `/charters/` | v23 10 Private Charters: the boat, the terms, the rate sheet, six benefits |
+| `/renegade/` | `/renegade/` | "The Boat" in the menu; the page is still titled The Renegade |
+| `/info/`, `/book/`, `/privacy/`, `/accessibility/` | unchanged | Trip Info is ours, not v23's: in the footer's Plan a Trip, the phone menu, and linked from FAQ, Contact and Policies |
+| `/story/`, `/where-it-started/`, `/experience/`, `/innovation/`, `/galley/`, `/crew/`, `/maxxn/`, `/reports/`, `/faq/`, `/policies/`, `/contact/` | unchanged | each relaid in v23's order |
+
+### Decisions (Fable), each with its reason
+1. **Menu: v23's eight, in its order, then Book Now.** The Experience · The Boat · Open Party · Private Charters · Fish Counts · The Crew · MAXXN · Contact. Casey named them. More is gone (v23 has none). On one line they need 1240 px with the logo, the Music button and Book Now, so the bar shows them from 1240 px and the Menu button under that; v23's own bar wraps to two lines there. The phone menu lists the eight, numbered, then the seven pages the bar leaves out (Our Story, Where It Started, Galley, Innovation, Trip Info, FAQ, Policies), two across.
+2. **"The Boat" and "Book Now" are now approved terms.** Both were on the glossary's "instead of" side (02 §9: The Renegade; Book Online / Book a Trip). Casey's direction names both, so the glossary and the copy check changed: "The Boat" is the menu's label for `/renegade/` (the page keeps its title, The Renegade); "Book Now" is the header's and the phone menu's button and opens the open-party schedule, as v23's does. "Dining" stays out (The Galley), and so do guests, reserve and the rest of 02 §9.
+3. **Open Party and Private Charters are two pages** (were the two panels of `/trips/`). v23's split reads better: a seat and the whole boat are two different purchases with two different prices, and each now has an address, a menu item and a title of its own. The toggle and its `swap` effect are no longer used by any page (the effect stays in the kit).
+4. **Home is v23's home:** first screen, launch special, Join the Renegade family with Our Story and Where It Started side by side, then the five ways on. The charter rates, the stat strip and the Trip Info rows that were on home moved to `/charters/`, `/renegade/` and `/info/`: v23's home sends people on and does not repeat the pages. The gull still closes it.
+5. **The hero is v23's split with OUR boat video.** v23: a black copy panel (43%) beside the boat in a box; under 1000 px the boat on top. Ours: the same two parts from 992 px, and the picture is the hero loop with live weather. It sits in its own panel, cover-fitted and placed so the **whole boat** is inside it at every size, antennas to waterline (the review script measures this at seven widths). Nothing is laid over her: v23's guide says "Do not add a dark image overlay", so the afternoon's left-hand shade over the picture is gone; the seam between the black panel and the picture is a short fade and not a box edge. The hero is no longer a full screen tall: at 1440 × 900 it ends at 720 px, so the red special is on the first screen, where v23 puts it. Phones: the picture on top (v23), then the place, the full logo, the headline, the promise and both buttons, all inside the first screen of a 390 × 844 phone. Tablets held upright: the logo beside the words. The picture is still read through `SCENES`, `SEA_CLIPS`, `STILLS` and the version constants, by the same loading rules (by `src`, poster first, paused off screen), so the livery lands by changing those versions and nothing here.
+6. **The hero's promo chip is gone.** v23 has none, and the special now sits directly under the hero on every screen.
+7. **The live readout and the pause button moved onto the picture** (lower left, on their own small plates), and the picture carries the label "Rendering", as v23's does and as CLAUDE.md asks of every AI picture of the boat.
+8. **Page heads are v23's:** a mustard bar, the title and one line that says what the page is, in place of the eyebrow. They stay on our sea and sky of the hour, but are about half the height they were (v23's are short; the page's own content now starts on the first screen), and the title is 52 to 80 px (was 68 to 104).
+9. **Page layouts are v23's pieces, on our grid:** the split (picture beside words), the feature list two across under mustard rules that draw in, cards in twos and threes, a dashed empty state, and the ways on at the foot of a page as buttons (were quiet links). One set of classes in `page.css` ("Version 23's page pieces") instead of a layout per page.
+10. **Explore is one board.** v23: three picture cards in a row, cropped to 16:10, then two plain cards. Ours: the boat leads across the column (our picture of the bow), and the galley and the bunk room stand the same height beside Innovation and MAXXN, each of Jimmy's renderings whole.
+11. **The open-party filters are two rows of buttons, Month and Trip.** v23 has month buttons, two date fields, a duration select and Clear filters. The buttons answer the same two questions (when, how long) with no date field to fill on a phone; a month keeps the chosen trip (v23); "Clear filters" appears once anything is narrowed; a choice with no dates says "No matching trips" (v23's words) and offers the way back; a count line reads "Proposed schedule · n departures" (v23's). The 96 departures stay in our compact rows, one board per month: v23's page is 25,900 px tall on a desktop and 44,400 px on a phone, ours is 7,000 with every date showing and 2,600 as it opens.
+12. **No Book a Charter button until Checkfront is live.** It linked to the charter panel it stood on. It now appears by itself when `BOOKING.live` is true; until then the page says what v23 says ("Charter date availability is pending.").
+13. **`/renegade/`: v23's order, plus her numbers.** The boat beside "The vessel" (v23's heading) and the sentence that says these are renderings; then the faith line and the stat strip that was on home; then v23's four cards. The Dec 14 spec rows (beam, licensed for, heads) are folded away: beam and licence were never in v23's approved copy.
+14. **`/policies/` is six cards two across; `/reports/` is v23's dashed panel with the bird; `/crew/` is three splits and two cards; `/contact/` is a split with the map.** v23's layouts; the map still stands where v23 puts the boat.
+15. **Word budget (02 §8) raised for approved words:** header 12 → 16, hero 16 → 40, above the fold 12 → 40, footer 50 → 60, title band 9 → 20, new home section `explore` 80. Home is 269 words (limit 330).
+16. **Copy check:** "The Boat" left the instead-of rule; "Experience the …" is now matched with a lower-case article only, because the menu's "The Experience" is followed by "The Boat".
+
+### Better than v23 (what "just better" means here)
+- **The boat moves.** v23's hero is a still rendering in a box. Ours is the loop, in San Diego's light and weather, with a pause button and the live water, swell and sunrise.
+- **Type.** One condensed display cut on every device (v23 falls back to plain Arial on phones), tighter sizes, balanced line breaks.
+- **Pictures are whole.** v23 crops its cards to 16:10 and its people to a box. Ours keep every picture's own shape.
+- **Motion.** Every page moves through the named effects (arrive, rise, line-draw, pull-back, press, drift); v23 is static. All of it is off under reduced motion.
+- **Speed.** Static pages, AVIF pictures, 47 KB of fonts, about 14 KB of script on home; v23 is one script that draws every page and ships full-size pictures.
+- **Access.** Skip link, one h1 a page, real buttons with pressed states, a labelled live count on the schedule, focus kept in the menu, 44 px targets, contrast measured over the pictures.
+- **Honest booking.** No demo checkout, no "Book Now" on a date that cannot be bought, proposed dates marked on every row, card total beside every price.
+- **Real addresses.** Every page has its own URL, title and description (v23 is one page with hash routes).
+
+### Left out, and why
+- **v23's demo checkout, owner dashboard, master calendar, create-trip screens, localStorage trips:** Checkfront does this; a public demo checkout looks like real booking. `/book/` is ours and is unchanged.
+- **Date-range fields and the duration select** (decision 11). **"Preview individual checkout".**
+- **Jimmy's exterior boat rendering** (Casey, Dec 17: "Dont use this"): every picture of the boat is ours.
+- **A boat picture on Contact and Innovation:** the map is the useful picture on one; the other is text only by the owner's direction in v23's guide.
+- **"Galley & Dining", "guests", "reserve", "state-of-the-art", em dashes:** 02 §9, as before.
+- **Links to H&M Landing's site and Instagram** (Jimmy, Dec 17). The landing's name in the footer opens the map.
+- **v23's "Shop MAXXN" footer label:** there is no shop yet; the link reads MAXXN.
+- **A song-free site.** v23's guide says the owner removed the song there. Casey added ours the same day and tuned it twice; it stays exactly as it was.
+
+### For Casey to know
+- **1024 to 1240 px wide** (a tablet on its side, a small laptop window) shows the Menu button, not the eight items. That is the price of eight items on one line.
+- **"Book Now" opens the proposed schedule**, where nothing can be bought yet. That is v23's behaviour and Casey's word; the dates say "Proposed" on every row.
+- **The livery.** This branch still shows the pre-livery boat (posters v3, `/boat/` v1). Nothing here names a file: it merges by the version constants.
+- **`npm run test:a11y`** (not part of `npm test`) had its page list brought up to date.
+
+### Checked
+`npm run build && npm test`; `node scripts/v23/review.mjs` in Chrome and WebKit at 375, 390, 768, 1024, 1152, 1280 and 1440 (new checks: the whole boat inside the picture panel, split or stacked at the right widths, the hero's words and buttons, month and trip filters together, the empty state, Clear filters, the old anchors, v23's eight items on one line); `node scripts/v23/sound-check.mjs`; every page looked at beside v23's at 390 and 1440 (`/tmp/copy/sheet-*.jpg`). Results are in the commit message. **Not checked:** a real iPhone, Android or Mac Safari; the hero with the loops playing in this layout on a real phone.

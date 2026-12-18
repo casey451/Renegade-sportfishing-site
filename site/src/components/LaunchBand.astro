@@ -28,7 +28,7 @@ interface Props {
 const { variant = 'band', level: H = 'h2', cta = true } = Astro.props;
 const live = Date.now() < Date.parse(PROMO.ends);
 const [, cur, whole, cents] = /^(\$)([\d,]+)(\.\d+)?$/.exec(PROMO_PRICE.price)!;
-const action = BOOKING.live ? { ...bookLink({ trip: PROMO.trip, kind: 'open-party' }), label: PROMO.cta } : { href: '/trips/#open', label: 'Full Schedule' };
+const action = BOOKING.live ? { ...bookLink({ trip: PROMO.trip, kind: 'open-party' }), label: PROMO.cta } : { href: '/open-party/', label: 'Full Schedule' };
 ---
 {live && (
   <aside class:list={['launch', `launch--${variant}`]} aria-label="Renegade May launch special" data-ends={PROMO.ends} data-line="both">

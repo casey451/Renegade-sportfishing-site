@@ -2,6 +2,28 @@
 
 Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
 
+## 0b. Dec 17, evening: the structure is now Version 23's too (Fable). This section wins over §0 and everything below.
+
+**Casey, Dec 17, 17:56 MST, word for word:** "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home copy this site. Just add some polish. Use out boat video with the new graphics and anything else fable says. It needs to be like this one just better"
+
+§0 said "What changed: the skin. What did not: the skeleton." The skeleton has now changed as well. Where §0 item 6 ("Not copied from v23": its menu and page names, Book Now) or §2 below (home's sections, `/trips/` with a toggle, the 100svh hero, the rail) disagree with this section, this section wins. The full list of decisions and reasons is in `notes.md` ("Dec 17, evening").
+
+| Part | Now |
+|---|---|
+| Menu | v23's eight in its order: The Experience · The Boat · Open Party · Private Charters · Fish Counts · The Crew · MAXXN · Contact, then **Book Now**. On one line from 1240 px; under that logo · Music · Book Now · Menu. No More. |
+| Phone menu | The eight, numbered, in display capitals (56 px rows); then Our Story, Where It Started, Galley, Innovation, Trip Info, FAQ, Policies two across; Book Now; Directions. |
+| Footer | v23's three groups: Explore · Plan a Trip · San Diego, California. Then the small print. |
+| Pages | `/`, `/story/`, `/where-it-started/`, `/experience/`, `/renegade/` (The Boat), `/innovation/`, `/galley/`, `/crew/`, `/maxxn/`, `/open-party/`, `/charters/`, `/reports/`, `/faq/`, `/policies/`, `/contact/`; ours beside them: `/info/`, `/book/`, `/trips/` (the way to both trip pages; old anchors go on), legal pages, 404. |
+| Home | Hero → red launch special → Join the Renegade family (title left, statement and the two buttons right) → Explore board (the boat leads; galley and bunk room whole beside Innovation and MAXXN) → the gull → footer. |
+| Hero | v23's split. From 992 px: copy panel 43% (San Diego, California · full official logo · A NEW STANDARD / IN SPORTFISHING. · the promise · Open Party Trips, Private Charters), picture panel 57%, never taller than 48vw so the whole hull fits. Under 992 px: the picture on top, the copy under it (768 to 991: logo beside the words). The picture is the hero loop with live weather; plate chosen by orientation as before; `--hero-pos` places it so the whole boat shows; no shade over it; pause, readout and "Rendering" sit on it. Not a full screen: the special shows on the first screen of a laptop. |
+| Page head | The scenic band at about half its old height: mustard bar, title (52 to 80 px), one line under it (v23's page-head line). No eyebrow except `/info/`, `/book/` and the legal pages. |
+| Page pieces | `page.css` "Version 23's page pieces": `.split`, `.features`, `.cards` / `.card`, `.empty`, `.actions` with `.book` and `.btn`. Pages are composed from these; the rail and `.duo` remain for `/info/` and `/faq/`. |
+| Page end | The ways on as buttons under a drawn rule (`PageEnd`), the first solid where the page names a next step. |
+| Open Party | Band → "Looking for a private charter?" → the special → proposed schedule with Month and Trip buttons, a count line, Clear filters, an empty state → three steps → the wake. |
+| Private Charters | Band → the boat beside "Your group. Your boat.", the terms → the rate sheet on its own band with the note and the faith line → six benefits three across → the ways on. Book a Charter only when booking is live. |
+
+Unchanged: palette, type, corners, the named motion effects and their rules (§4), budgets and guardrails (§7), the song, the scenery, the launch special's retirement, the proposed-date rules, the MAXXN dialog, `/book/`, the rule that Jimmy's pictures are shown whole and AI pictures are labelled.
+
 ## 0. Dec 17 restyle: the look is now Jimmy's Version 23 (Fable). This section wins over everything below.
 
 **Casey, Dec 17, 14:02 MST, word for word:** "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home use this theme as a guide and restyle the site". This reverses his line of the same morning ("The overall theme of the site will be unchanged").

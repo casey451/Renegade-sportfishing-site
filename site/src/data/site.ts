@@ -12,7 +12,7 @@ export const BOOKING = {
   provider: 'checkfront' as 'interim' | 'fareharbor' | 'checkfront' | 'xola',
   live: false,
   /** Until a service is live: our own trips page (Jimmy, Dec 17: never link to H&M Landing's site or the old Instagram). */
-  interim: { href: '/trips/#open' },
+  interim: { href: '/open-party/' },
   /** TODO: shortname and flow ids from Jimmy's FareHarbor dashboard. */
   fareharbor: { shortname: '', flows: { openParty: '', charter: '' } },
   /** Checkfront talks to our Worker only (host, key and secret are Cloudflare secrets); nothing needed here. */
@@ -74,32 +74,38 @@ export const PROMO_PRICE =
       ? { price: money(PROMO.amount), note: 'Card fee included' }
       : { price: money(PROMO.amount), note: `${money(promoCard)} by card (3.5% card fee)` };
 
-/** Header and menu (08 §1, DESIGN-DECISIONS §5). Menu links open pages; the order is the menu's order. */
+/**
+ * Header and menu (Dec 17, evening; Casey: "copy this site … It needs to be like this one just better"): Version 23's
+ * own bar, in its order. Every item opens a page. The Book button beside it reads "Book Now" and opens the
+ * open-party schedule (v23: "Book Now opens the individual schedule").
+ */
 export const NAV = [
-  { href: '/trips/', label: 'Trips' },
-  { href: '/renegade/', label: 'The Renegade' },
-  { href: '/experience/', label: 'Experience' },
-  { href: '/crew/', label: 'Crew' },
-  { href: '/info/', label: 'Trip Info' },
+  { href: '/experience/', label: 'The Experience' },
+  { href: '/renegade/', label: 'The Boat' },
+  { href: '/open-party/', label: 'Open Party' },
+  { href: '/charters/', label: 'Private Charters' },
+  { href: '/reports/', label: 'Fish Counts' },
+  { href: '/crew/', label: 'The Crew' },
+  { href: '/maxxn/', label: 'MAXXN' },
+  { href: '/contact/', label: 'Contact' },
 ] as const;
 /**
- * The rest of the site (Dec 17, Version 23 pages). Desktop: under More (08 §1: five items, then More). Phone and
- * tablet menu: a second, smaller list under the numbered five. Footer: grouped as v23 asks (Explore, Plan a Trip).
+ * The pages v23's bar leaves to the home page and the footer. The phone and tablet menu lists them second, two
+ * across, so nothing on the site is more than one tap from the menu. The desktop bar has no More: v23 has none.
  */
 export const NAV_MORE = [
   { href: '/story/', label: 'Our Story' },
   { href: '/where-it-started/', label: 'Where It Started' },
   { href: '/galley/', label: 'Galley' },
   { href: '/innovation/', label: 'Innovation' },
-  { href: '/reports/', label: 'Fish Counts' },
-  { href: '/maxxn/', label: 'MAXXN' },
+  { href: '/info/', label: 'Trip Info' },
   { href: '/faq/', label: 'FAQ' },
   { href: '/policies/', label: 'Policies' },
-  { href: '/contact/', label: 'Contact' },
 ] as const;
+/** v23's footer groups, in its order. Trip Info is ours and sits with the trip planning. The third group is in Footer.astro. */
 export const FOOTER_NAV = [
-  { label: 'Explore', links: [['/story/', 'Our Story'], ['/where-it-started/', 'Where It Started'], ['/experience/', 'Experience'], ['/innovation/', 'Innovation'], ['/galley/', 'Galley'], ['/crew/', 'Crew'], ['/maxxn/', 'MAXXN']] },
-  { label: 'Plan a Trip', links: [['/trips/#open', 'Open Party'], ['/trips/#charter', 'Private Charter'], ['/info/', 'Trip Info'], ['/faq/', 'FAQ'], ['/policies/', 'Policies'], ['/reports/', 'Fish Counts'], ['/contact/', 'Contact']] },
+  { label: 'Explore', links: [['/story/', 'Our Story'], ['/where-it-started/', 'Where It Started'], ['/innovation/', 'Innovation on the Water'], ['/galley/', 'The Galley'], ['/crew/', 'Meet the Crew']] },
+  { label: 'Plan a Trip', links: [['/open-party/', 'Open Party Trips'], ['/charters/', 'Private Charters'], ['/info/', 'Trip Info'], ['/faq/', 'FAQs'], ['/policies/', 'Booking Policies']] },
 ] as const;
 
 /**

@@ -1,6 +1,6 @@
 // Word-budget check (packet/02-design-system.md §8). Counts visible words in built HTML and fails over the limits.
 // Mark sections in markup:
-//   data-budget="header|hero|trips|renegade|family|info|footer|title-band"   -> section total, limit below
+//   data-budget="header|hero|family|explore|info|footer|title-band"          -> section total, limit below
 //   data-budget="row|step|answer|info-row|info-answer"                -> per-element limit, each instance checked
 //   data-fold                                                         -> counted toward the above-the-fold limit (home, 12)
 //   data-budget-ignore                                                -> not counted (logo, menu button, live readout)
@@ -15,10 +15,16 @@ const dist = process.argv[2] ?? 'dist';
 // footer 25 -> 50 (the two link groups v23 asks for), title band 6 -> 9 (longer page names), home 160 -> 330
 // (the launch special and "Join the Renegade family." with its statement), new home section `family` 130.
 // The hero, 01 Trips, 02 The Renegade and 03/04 Trip Info keep their old limits.
-const SECTION_MAX = { header: 12, hero: 16, trips: 70, renegade: 26, family: 130, info: 16, footer: 50, 'title-band': 9 };
+// Dec 17, evening (Casey: "copy this site … It needs to be like this one just better"): the home page and the
+// shell take Version 23's structure and its approved words. Header 12 -> 16 (v23's eight items and Book Now),
+// hero 16 -> 40 and above the fold 12 -> 40 (v23's first screen: place, headline, the promise, two buttons),
+// footer 50 -> 60 (v23's third group), title band 9 -> 20 (v23's page head carries one line under the title),
+// new home section `explore` 80 (v23's five cards). Home's old 01 Trips, 02 The Renegade and 04 Trip Info are
+// on /charters/, /renegade/ and /info/; their names stay here for any page that still marks one.
+const SECTION_MAX = { header: 16, hero: 40, trips: 70, renegade: 26, family: 130, explore: 80, info: 16, footer: 60, 'title-band': 20 };
 const ELEMENT_MAX = { row: 12, step: 20, answer: 35, 'info-row': 20, 'info-answer': 35 };
 const PAGE_MAX = { '/': 330, '/404.html': 6 };
-const FOLD_MAX = 12;
+const FOLD_MAX = 40;
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const SKIP = new Set(['script', 'style', 'template', 'noscript', 'svg', 'head']);

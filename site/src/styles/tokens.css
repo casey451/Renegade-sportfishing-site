@@ -71,8 +71,8 @@
 
   /* Type scale: phone value at 390px, desktop value at 1440px, fluid between.
      Above 1440px the root font-size scales (see html rule below), so every rem value grows in proportion up to 1920px. */
-  --fs-page-title: min(17.4vw, clamp(4.25rem, 3.41rem + 3.43vw, 6.5rem)); /* 68 → 104; shrinks under 390 */
-  --fs-hero: clamp(2.25rem, min(12.2vw, 6.4svh), 3.5rem); /* 47.6 at 390×844: "OFFSHORE FROM" (6.87 em) fills the column; desktop override below */
+  --fs-page-title: min(13.4vw, clamp(3.25rem, 2.6rem + 2.67vw, 5rem)); /* 52 → 80 (Dec 17 evening: tighter, v23's page head); shrinks under 390 */
+  --fs-hero: clamp(1.875rem, 9.7vw, 3.25rem); /* 37.8 at 390: "IN SPORTFISHING." (8.2 em in the display cut) fills the column; the split sets its own size in hero.css */
   --fs-section: clamp(2.5rem, 2.04rem + 1.9vw, 3.75rem); /* 40 → 60 */
   --fs-slogan: min(8.4vw, clamp(2rem, 1.72rem + 1.14vw, 2.75rem)); /* 32 → 44 */
   --fs-price: clamp(1.75rem, 1.61rem + 0.57vw, 2.125rem); /* 28 → 34 */
@@ -152,7 +152,6 @@ html { font-size: clamp(100%, 1.1111vw, 133.34%); }
     --cols: 12;
     --header-h: 4.5rem;
     --row-h: 4.75rem;
-    --fs-hero: min(clamp(3.5rem, 1.04rem + 3.85vw, 4.5rem), 8svh, 5.2vw); /* 56 at 1024 → 72 at 1440 */
   }
 }
 

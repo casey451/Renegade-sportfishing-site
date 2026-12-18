@@ -1,15 +1,15 @@
 ---
-// /renegade/ (05 task 9; DESIGN-DECISIONS §2.5, §4.4; Dec 17: Version 23 "The Boat"). Scenic band → the two
-// lines → the boat, whole, at golden hour (our picture) → what she is built for → specs beside the bunk-room rendering →
-// galley, bunks, deck and amenities as rows beside the galley rendering → amenity words → on to the rest.
-// The page keeps its name, "The Renegade" (02 §9: a one-boat operator names the page after the boat).
+// /renegade/ (Dec 17 evening; v23 04 "The Boat", in the menu as "The Boat"). v23's order: the line "Rebuilt for
+// comfort. Designed for performance." under the title → the boat beside what she is built for and the sentence
+// that says these are renderings → four cards: the galley and the bunk room (pictures), the fishing deck and the
+// onboard amenities (words). Ours adds, between the two, her numbers (the stat strip that was on home) and the
+// faith line; the spec rows of the Dec 14 page are folded into that strip and the cards.
 // PICTURES: the boat's outside is OUR picture (photos.ts OURS `rest`: the hero's dusk picture, AI-made; Casey,
 // Dec 17: "Use the images we made"). The bunk room and the galley are Jimmy's own renderings of the planned
-// remodel (PICS). All three are shown whole and labelled "Rendering". v23's sentence saying photographs follow the
-// remodel sits under the bunk room, the first of the SUPPLIED renderings: it says "supplied", which the boat
-// picture is not.
+// remodel (PICS). All three are shown whole and labelled "Rendering".
 // The Starlink sentence is exact, inside "Onboard amenities" (content.ts WIFI).
 // The gallery still waits for six real photographs (src/data/gallery.ts); three renderings are not a gallery.
+// Effects by name: arrive, pull-back + veil (band), rise, line-draw + count (stats), press (cards).
 import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
@@ -18,89 +18,84 @@ import Stats from '../components/Stats.astro';
 import Pic from '../components/Pic.astro';
 import Gallery from '../components/Gallery.astro';
 import PageEnd from '../components/PageEnd.astro';
+import Arrow from '../components/Arrow.astro';
 import { RENEGADE } from '../data/content';
 
-const AMENITIES = ['Galley', 'A/C', 'Bedding', 'Pillows', 'Towels', 'Hygiene kit', 'Raffles every trip'];
+const [galley, bunks, deck, amenities] = RENEGADE.rows;
 ---
 <Base band="blue" title="The Renegade | 60 ft Sportfishing Boat, San Diego" description="The Renegade: 60 ft, 20 bunks, 11 knot cruise, 3-well bait tank and a 2,000 lb fish hold. Out of H&M Landing, San Diego.">
   <main id="main">
-    <ScenicBand view="blue" eyebrow="60 ft · Sleeps 20" title={['The', 'Renegade']} x={0.12} y={64} />
+    <ScenicBand view="blue" title="The Renegade" line={RENEGADE.line} x={0.12} y={64} />
 
-    <div class="wrap about">
-      <p class="slogan about__slogan" data-rise>Founded on Old Testament Values</p>
-      <p class="lede about__line" data-rise>{RENEGADE.line}</p>
-    </div>
-
-    <div class="wrap boat">
-      <div data-rise><Pic pic="rest" sizes="(min-width: 64em) 62vw, 92vw" /></div>
-      <p class="prose boat__about" data-rise>{RENEGADE.about}</p>
-    </div>
-
-    <section class="sec" aria-label="Specifications">
-      <div class="wrap specs">
-        <div class="specs__photo" data-rise><Pic pic="bunks" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" caption={RENEGADE.renderings} /></div>
-        <div class="specs__list"><Stats variant="rows" /></div>
-      </div>
-    </section>
-
-    <section class="sec inside" aria-label="On board">
-      <div class="wrap duo duo--flip">
-        <div class="inside__pic" data-rise><Pic pic="galley" sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
-        <div>
-          <ul class="deflist inside__list">
-            {RENEGADE.rows.map(([name, text], i) => (
-              <li class="def" data-row={i === RENEGADE.rows.length - 1 ? 'last' : ''}>
-                <span class="def__name">{name}</span>
-                <span class="def__text">{text}</span>
-              </li>
-            ))}
-          </ul>
-          <ul class="amenities">
-            {AMENITIES.map((word) => <li class="serif" data-rise>{word}</li>)}
-          </ul>
+    <section class="v-sec v-sec--tight" aria-labelledby="h-vessel">
+      <div class="wrap split split--pic-wide">
+        <div data-rise><Pic pic="rest" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="split__text">
+          <h2 class="split__title" id="h-vessel" data-rise>{RENEGADE.title}</h2>
+          <p class="lede" data-rise>{RENEGADE.about}</p>
+          <p class="prose prose--dim boat__note" data-rise>{RENEGADE.renderings}</p>
         </div>
       </div>
     </section>
 
+    <section class="numbers" aria-label="Specifications">
+      <div class="wrap">
+        <p class="slogan numbers__slogan" data-rise>Founded on Old Testament Values</p>
+        <Stats />
+      </div>
+    </section>
+
+    <section class="v-sec" aria-label="On board">
+      <div class="wrap">
+        <ul class="inside">
+          <li class="inside__cell" style="--ar:0.814" data-rise>
+            <a class="card card--photo" href="/galley/" data-press>
+              <Pic pic="galley" sizes="(min-width: 64em) 30vw, (min-width: 48em) 34vw, 100vw" />
+              <span class="card__body">
+                <span class="card__title">{galley[0]}</span>
+                <span class="card__text">{galley[1]}</span>
+                <span class="card__go">Explore <Arrow /></span>
+              </span>
+            </a>
+          </li>
+          <li class="inside__cell" style="--ar:1.5" data-rise>
+            <div class="card card--photo">
+              <Pic pic="bunks" sizes="(min-width: 64em) 56vw, (min-width: 48em) 58vw, 100vw" />
+              <div class="card__body">
+                <h3 class="card__title">{bunks[0]}</h3>
+                <p class="card__text">{bunks[1]}</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+        <ul class="cards cards--2 inside__words">
+          {[deck, amenities].map(([name, text]) => (
+            <li class="card card--top" data-rise>
+              <h3 class="card__title">{name}</h3>
+              <p class="card__text">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
     <Gallery />
-    <PageEnd links={[['/galley/', 'The Galley'], ['/experience/', 'The Experience'], ['/trips/', 'Trips']]} />
+    <PageEnd primary links={[['/open-party/', 'Full Schedule'], ['/galley/', 'The Galley'], ['/experience/', 'The Experience']]} />
   </main>
 </Base>
 
 <style>
-  .about { display: grid; gap: var(--space-5); padding-block: var(--space-8) var(--space-7); }
-  .about__slogan { max-width: 9.5em; }
-  .about__line { color: var(--cream-2); }
-  .boat { display: grid; gap: var(--space-6); }
-  .boat__about { max-width: 34em; }
-
-  .specs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
-  .inside { padding-top: 0; }
-  .inside__list .def { grid-template-columns: minmax(0, 1fr); }
-  .amenities { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) 0; margin-top: var(--space-7); font-size: var(--fs-trip); line-height: 1.25; }
-  /* A centred dot before every word; the list is pulled left by the dot's width and clipped there, so a dot
-     that would start a line is never seen. */
-  .amenities { --dot: 1.1em; margin-left: calc(-1 * var(--dot)); clip-path: inset(-1.5rem 0 -1.5rem var(--dot)); }
-  .amenities li { position: relative; padding-left: var(--dot); white-space: nowrap; }
-  .amenities li::before { content: '·'; position: absolute; left: 0; width: var(--dot); text-align: center; color: var(--accent-soft); }
-
+  .boat__note { font-size: var(--fs-small); }
+  .numbers { padding-block: var(--space-7) var(--space-5); background: var(--foot); border-block: 1px solid var(--line); }
+  .numbers__slogan { margin-bottom: var(--space-6); }
+  .inside { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .inside__cell { display: grid; min-width: 0; }
+  .inside__words { margin-top: var(--space-5); }
   @media (min-width: 48em) {
-    .about__slogan { max-width: none; }
-    .specs { grid-template-columns: repeat(8, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
-    .specs__photo { grid-column: 1 / span 4; position: sticky; top: calc(var(--header-h) + var(--space-7)); }
-    .specs__list { grid-column: 5 / -1; padding-left: var(--space-5); }
-    .inside__pic { position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+    .inside { display: flex; align-items: stretch; }
+    .inside__cell { flex: var(--ar) 1 0; }
   }
   @media (min-width: 64em) {
-    .about { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); padding-block: var(--space-9) var(--space-8); align-items: end; }
-    .about__slogan { grid-column: 1 / span 6; }
-    .about__line { grid-column: 8 / -1; padding-bottom: 0.4em; }
-    .boat { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
-    .boat { align-items: end; }
-    .boat > :first-child { grid-column: 1 / span 8; }
-    .boat__about { grid-column: 9 / -1; padding-bottom: var(--space-6); }
-    .specs { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-    .specs__photo { grid-column: 1 / span 5; }
-    .specs__list { grid-column: 7 / -1; padding-left: 0; }
+    .numbers { padding-block: var(--space-8) var(--space-6); }
   }
 </style>

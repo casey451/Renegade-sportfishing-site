@@ -85,6 +85,8 @@ export const POLICIES: [string, string][] = [
   ['Additional fees', 'Fuel surcharges may apply based on current fuel prices. Any charge that applies is part of the price shown before you pay. Nothing is added after you book.'],
   ['Responsibilities on board', 'Follow all instructions from the captain and crew; observe onboard food, alcohol and smoking policies.'],
 ];
+export const POLICY_LINE = 'Review the terms before booking an individual ticket or private charter.';
+export const FAQ_LINE = 'Everything you need to know before your trip.';
 export const POLICY_NOTE = 'Preview: reservations, refund terms and payment collection are not active yet.';
 
 export const STORY = {
@@ -97,6 +99,28 @@ export const STORY = {
   close: 'A dream made possible through Jesus Christ.',
 };
 
+/** Home, first screen (v23 home 1), word for word. "good old days" here and "good ole days" in the story are both v23's own. */
+export const HOME = {
+  eyebrow: 'San Diego, California',
+  title: ['A new standard', 'in sportfishing.'],
+  promise: 'Limited loads, top-shelf service and a crew that treats you like family. Bringing fishing back to the good old days.',
+  open: 'Open Party Trips',
+  charter: 'Private Charters',
+};
+/** Home: the ways on (v23 home 5): three picture cards, then two plain ones. Lines are v23's ("dining" is "meals": 02 §9). */
+export const EXPLORE = [
+  { href: '/renegade/', name: 'Explore the Renegade', line: 'Meet our newly redesigned vessel and planned amenities.' },
+  { href: '/galley/', name: 'The Galley', line: 'Top-shelf meals and a comfortable galley.' },
+  { href: '/experience/', name: 'The Renegade Experience', line: 'More room, better service and a higher standard of comfort.' },
+] as const;
+export const EXPLORE_MORE = [
+  { href: '/innovation/', name: 'Innovation on the Water', line: 'A planned onboard drone scouting system combines fishing knowledge with modern technology.' },
+  { href: '/maxxn/', name: 'MAXXN, our sister brand', line: 'Fishing, surf and coastal lifestyle apparel. Built on Good Times.' },
+] as const;
+
+/** /experience/: v23's page-head line. */
+export const EXPERIENCE = { line: 'Limited loads. Personalized service. A higher standard of comfort.' };
+
 /** Home: "Join the Renegade family." (v23 home 4). */
 export const FAMILY = {
   title: 'Join the Renegade family.',
@@ -108,6 +132,7 @@ export const FAMILY = {
 export const STARTED = { title: 'Generations of Sea Dwellers', ...verbatim['/where-it-started/'] };
 
 export const RENEGADE = {
+  title: 'The vessel',
   line: 'Rebuilt for comfort. Designed for performance.',
   about: 'Designed to provide a limited-load offshore fishing experience with room at the rail, thoughtful accommodations and modern onboard amenities.',
   renderings: 'These are the current supplied renderings; updated vessel photography will replace them after the remodel.',
@@ -164,6 +189,7 @@ export const REPORTS = {
 };
 
 export const CHARTER = {
+  title: 'Your group. Your boat.',
   line: 'Book the entire Renegade exclusively for your group.',
   text: 'Perfect for fishing clubs, corporate outings, families and friends. Enjoy exclusive use of the vessel with a dedicated crew and onboard galley.',
   deposit: '50% deposit at booking. Remaining balance due 24 hours before departure.',

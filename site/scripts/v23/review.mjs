@@ -1,5 +1,8 @@
-// Review of the Version 23 pages (Dec 17): every new and changed page at 375, 390, 768, 1024 and 1440 px, in
-// Chrome or WebKit. Checks, per page and width: no script errors, no failed requests, no sideways scroll, every
+// Review of the Version 23 pages (Dec 17; evening: the site now follows v23's structure): every page at 375, 390,
+// 768, 1024, 1152, 1280 and 1440 px, in Chrome or WebKit. Besides the checks below: home's first screen (the split from 992 px,
+// the picture on top under it, the WHOLE boat inside the picture panel, the two buttons), the open-party
+// filters (month and trip together, the count line, the empty state, Clear filters), the old addresses
+// (/trips/#open, /trips/#charter) and the header (v23's eight items on one line from 1240 px, the menu under it). Checks, per page and width: no script errors, no failed requests, no sideways scroll, every
 // real picture whole (its frame has the picture's own shape, so nothing is cropped), and on /maxxn/ the dialog's
 // keyboard and focus behaviour and the hat switcher. Saves full-page stills at 390 and 1440.
 // Usage, after a build: node scripts/v23/review.mjs OUT_DIR [--engine webkit] [--dist dist] [--shots all]
@@ -27,8 +30,8 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const WIDTHS = [375, 390, 768, 1024, 1440];
-const PAGES = { home: '/', trips: '/trips/', charter: '/trips/#charter', renegade: '/renegade/', story: '/story/', started: '/where-it-started/', experience: '/experience/', innovation: '/innovation/', galley: '/galley/', crew: '/crew/', maxxn: '/maxxn/', reports: '/reports/', faq: '/faq/', policies: '/policies/', contact: '/contact/', info: '/info/' };
+const WIDTHS = [375, 390, 768, 1024, 1152, 1280, 1440];
+const PAGES = { home: '/', open: '/open-party/', charters: '/charters/', trips: '/trips/', renegade: '/renegade/', story: '/story/', started: '/where-it-started/', experience: '/experience/', innovation: '/innovation/', galley: '/galley/', crew: '/crew/', maxxn: '/maxxn/', reports: '/reports/', faq: '/faq/', policies: '/policies/', contact: '/contact/', info: '/info/' };
 const launch = engine === 'webkit' ? () => webkit.launch() : () => chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 const browser = await launch();
 const problems = [];
@@ -130,41 +133,87 @@ for (const width of WIDTHS) {
   await page.locator('dialog.mxd [data-mxd-close]').click();
   if (await page.evaluate(() => document.querySelector('dialog.mxd').open)) note(`${engine} ${width}: Close button did not close the dialog`);
 
-  // /trips/: proposed schedule months
-  where = 'trips-months';
-  await page.goto(base + '/trips/', { waitUntil: 'load' });
-  const t = await page.evaluate(() => ({ rows: document.querySelectorAll('.ps__row').length, shown: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, launch: !!document.querySelector('.launch') && !document.querySelector('.launch').hidden, book: document.querySelectorAll('.ps a').length }));
-  if (t.rows !== 96 || t.shown !== 31 || !t.launch || t.book) note(`${engine} ${width}: /trips/ ${JSON.stringify(t)}`);
+  // /open-party/: the proposed schedule's month and trip buttons, the count line, the empty state, Clear filters
+  where = 'open-party-filters';
+  await page.goto(base + '/open-party/', { waitUntil: 'load' });
+  const shown = () => page.evaluate(() => [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length);
+  const t = await page.evaluate(() => ({ rows: document.querySelectorAll('.ps__row').length, shown: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, launch: !!document.querySelector('.launch') && !document.querySelector('.launch').hidden, book: document.querySelectorAll('.ps a').length, live: document.querySelector('[data-ps-live]').textContent }));
+  if (t.rows !== 96 || t.shown !== 31 || !t.launch || t.book || t.live !== 'Proposed schedule · 31 departures') note(`${engine} ${width}: /open-party/ ${JSON.stringify(t)}`);
   await page.locator('.ps__m', { hasText: 'June' }).click();
-  const june = await page.evaluate(() => [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length);
-  if (june !== 13) note(`${engine} ${width}: June shows ${june} dates, expected 13`);
-  await page.locator('.ps__m', { hasText: 'All' }).click();
-  const all = await page.evaluate(() => [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length);
-  if (all !== 96) note(`${engine} ${width}: All shows ${all}, expected 96`);
+  if ((await shown()) !== 13) note(`${engine} ${width}: June shows ${await shown()} dates, expected 13`);
+  await page.locator('[data-k="full"]').click(); // June, Full Day: the four Tuesdays from June 8; the month is kept (v23)
+  const juneFull = await page.evaluate(() => ({ n: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, month: document.querySelector('[data-m="6"]').getAttribute('aria-pressed'), count: document.querySelector('#dates-june .ps__count').textContent, live: document.querySelector('[data-ps-live]').textContent }));
+  if (juneFull.n !== 4 || juneFull.month !== 'true' || juneFull.count !== '4 proposed' || juneFull.live !== 'Proposed schedule · 4 departures') note(`${engine} ${width}: June + Full Day: ${JSON.stringify(juneFull)}`);
+  await page.locator('.ps__m', { hasText: 'May' }).click(); // May has no Full Day: v23's "No matching trips"
+  const none = await page.evaluate(() => ({ n: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, none: !document.querySelector('[data-ps-none]').hidden, clear: !document.querySelector('[data-ps-clear]').hidden }));
+  if (none.n !== 0 || !none.none || !none.clear) note(`${engine} ${width}: May + Full Day should be empty: ${JSON.stringify(none)}`);
+  if (width === 390 || width === 1440) await page.screenshot({ path: `${out}/${engine}-open-party-none-${width}.jpg`, quality: 80 });
+  await page.locator('[data-ps-clear]').click();
+  const cleared = await page.evaluate(() => ({ n: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, none: !document.querySelector('[data-ps-none]').hidden, clear: !document.querySelector('[data-ps-clear]').hidden, focus: document.activeElement?.textContent }));
+  if (cleared.n !== 96 || cleared.none || cleared.clear || cleared.focus !== 'All') note(`${engine} ${width}: Clear filters: ${JSON.stringify(cleared)}`);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (over > 0) note(`${engine} ${width}: /open-party/ with every date: sideways scroll ${over}px`);
   // after May 31, 2027 the special and the May dates are gone, nothing rolls forward
   await page.clock.setFixedTime(new Date('2027-06-02T20:00:00Z'));
-  await page.goto(base + '/trips/', { waitUntil: 'load' });
+  await page.goto(base + '/open-party/', { waitUntil: 'load' });
   const after = await page.evaluate(() => ({ launch: [...document.querySelectorAll('.launch')].some((l) => l.getClientRects().length), shown: [...document.querySelectorAll('.ps__row')].filter((r) => r.getClientRects().length).length, may: [...document.querySelectorAll('.ps__m')].some((b) => b.textContent === 'May' && b.getClientRects().length) }));
   if (after.launch || after.may) note(`${engine} ${width}: after May the special or May is still showing: ${JSON.stringify(after)}`);
   await page.goto(base + '/', { waitUntil: 'load' });
   if (await page.evaluate(() => [...document.querySelectorAll('.launch, .chip')].some((l) => l.getClientRects().length))) note(`${engine} ${width}: after May the special still shows on home`);
   await page.clock.setFixedTime(new Date('2026-12-17T20:00:00Z'));
 
-  // header: More (desktop) or the menu (phone, tablet)
+  // the old address: /trips/#open and /trips/#charter go on to the pages they meant; /trips/ itself offers both
+  where = 'old-addresses';
+  for (const [from, to] of [['/trips/#open', '/open-party/'], ['/trips/#charter', '/charters/']]) {
+    await page.goto(base + from, { waitUntil: 'load' });
+    await page.waitForURL(`**${to}`, { timeout: 5000 }).catch(() => {});
+    if (new URL(page.url()).pathname !== to) note(`${engine} ${width}: ${from} did not go on to ${to} (at ${page.url()})`);
+  }
+  await page.goto(base + '/trips/', { waitUntil: 'load' });
+  const ways = await page.evaluate(() => [...document.querySelectorAll('main a.card')].map((a) => a.getAttribute('href')).join());
+  if (ways !== '/open-party/,/charters/' || new URL(page.url()).pathname !== '/trips/') note(`${engine} ${width}: /trips/ should offer both pages: ${ways}`);
+
+  // home: v23's first screen. The whole boat is in the picture panel; the special shows; the two buttons lead on.
+  where = 'home-hero';
+  await page.goto(base + '/', { waitUntil: 'load' });
+  const hero = await page.evaluate(() => {
+    const q = (s) => document.querySelector(s)?.getBoundingClientRect();
+    const pic = q('.hero__pic'), copy = q('.hero__copy'), img = document.querySelector('.hero__fill');
+    const portrait = matchMedia('(orientation: portrait)').matches;
+    // where the boat sits on the plate (hero.css): 16:9 hull x 35.9–96.3%, boat y 4–72%; 9:16 boat x 11.5–92%, y 23–53%
+    const [bx0, bx1, by0, by1] = portrait ? [0.115, 0.92, 0.23, 0.53] : [0.359, 0.963, 0.04, 0.72];
+    const ar = portrait ? 9 / 16 : 16 / 9;
+    const scale = Math.max(pic.width / ar, pic.height); // the plate's drawn height (cover)
+    const pw = scale * ar, ph = scale;
+    const [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+    const left = (pic.width - pw) * ox, top = (pic.height - ph) * oy;
+    return {
+      split: copy.right <= pic.left + 1, stacked: pic.bottom <= copy.top + 1, vw: document.documentElement.clientWidth,
+      boat: [left + bx0 * pw, left + bx1 * pw, top + by0 * ph, top + by1 * ph].map(Math.round), pic: [Math.round(pic.width), Math.round(pic.height)],
+      buttons: [...document.querySelectorAll('.hero__actions a')].map((a) => a.getAttribute('href')).join(), h1: document.querySelector('.hero__h1').textContent.replace(/\s+/g, ' ').trim(),
+      logo: document.querySelector('.hero__logo img').getBoundingClientRect().width > 150, tag: !!document.querySelector('.hero__tag')?.getClientRects().length,
+      h1fits: [...document.querySelectorAll('.hero__line > span')].every((s) => s.scrollWidth <= s.parentElement.clientWidth + 1),
+    };
+  });
+  const [b0, b1, b2, b3] = hero.boat;
+  if (b0 < -2 || b1 > hero.pic[0] + 2 || b2 < -2 || b3 > hero.pic[1] + 2) note(`${engine} ${width}: hero: the boat is cut by the picture panel: boat ${hero.boat} in ${hero.pic}`);
+  if ((width >= 992) !== hero.split || (width < 992) !== hero.stacked) note(`${engine} ${width}: hero layout: ${JSON.stringify(hero)}`);
+  if (hero.buttons !== '/open-party/,/charters/' || hero.h1 !== 'A new standard in sportfishing.' || !hero.logo || !hero.tag || !hero.h1fits) note(`${engine} ${width}: hero copy: ${JSON.stringify(hero)}`);
+  if (width === 390 || width === 1440) await page.screenshot({ path: `${out}/${engine}-home-first-screen-${width}.jpg`, quality: 85 });
+
+  // header: v23's eight items on one line (from 1240 px) or the menu
   where = 'nav';
   await page.goto(base + '/story/', { waitUntil: 'load' });
-  if (width >= 1024) {
-    await page.locator('[data-more] summary').click();
-    const m = await page.evaluate(() => { const b = document.querySelector('.more').getBoundingClientRect(); return { open: document.querySelector('[data-more]').open, links: document.querySelectorAll('.more a').length, right: b.right, vw: document.documentElement.clientWidth, current: document.querySelector('.more [aria-current]')?.textContent }; });
-    if (!m.open || m.links !== 9 || m.right > m.vw || m.current !== 'Our Story') note(`${engine} ${width}: More: ${JSON.stringify(m)}`);
-    if (width === 1440) await page.screenshot({ path: `${out}/${engine}-more-${width}.jpg`, quality: 80, clip: { x: 0, y: 0, width, height: 560 } });
-    await page.keyboard.press('Escape');
-    if (await page.evaluate(() => document.querySelector('[data-more]').open)) note(`${engine} ${width}: Escape did not close More`);
+  if (width >= 1240) {
+    const m = await page.evaluate(() => { const links = [...document.querySelectorAll('.site-nav a')]; const tops = new Set(links.map((a) => Math.round(a.getBoundingClientRect().top))); const book = document.querySelector('.book--head').getBoundingClientRect(); return { n: links.length, lines: tops.size, right: Math.round(book.right), vw: document.documentElement.clientWidth, gap: Math.round(document.querySelector('.site-nav').getBoundingClientRect().left - document.querySelector('.site-header__logo').getBoundingClientRect().right), book: document.querySelector('.book--head').textContent.trim() }; });
+    if (m.n !== 8 || m.lines !== 1 || m.right > m.vw || m.gap < 12 || m.book !== 'Book Now') note(`${engine} ${width}: header: ${JSON.stringify(m)}`);
   } else {
+    const bar = await page.evaluate(() => ({ nav: !!document.querySelector('.site-nav').getClientRects().length, right: Math.round(document.querySelector('[data-menu-btn]').getBoundingClientRect().right), vw: document.documentElement.clientWidth }));
+    if (bar.nav || bar.right > bar.vw) note(`${engine} ${width}: header bar: ${JSON.stringify(bar)}`);
     await page.locator('[data-menu-btn]').click();
     await page.waitForTimeout(700);
-    const m = await page.evaluate(() => ({ links: document.querySelectorAll('.menu a').length, over: document.querySelector('.menu').scrollWidth - document.querySelector('.menu').clientWidth }));
-    if (m.links < 16 || m.over > 0) note(`${engine} ${width}: menu: ${JSON.stringify(m)}`);
+    const m = await page.evaluate(() => ({ main: [...document.querySelectorAll('.menu__name')].map((n) => n.textContent).join(' | '), links: document.querySelectorAll('.menu a').length, over: document.querySelector('.menu').scrollWidth - document.querySelector('.menu').clientWidth, wide: [...document.querySelectorAll('.menu__name')].some((n) => n.getBoundingClientRect().right > document.documentElement.clientWidth - 8) }));
+    if (m.main !== 'The Experience | The Boat | Open Party | Private Charters | Fish Counts | The Crew | MAXXN | Contact' || m.links < 17 || m.over > 0 || m.wide) note(`${engine} ${width}: menu: ${JSON.stringify(m)}`);
     if (width === 390 || width === 768) await page.screenshot({ path: `${out}/${engine}-menu-${width}.jpg`, quality: 80 });
     await page.keyboard.press('Escape');
   }

@@ -1,20 +1,25 @@
 ---
-// How a long-form page ends (Dec 17): one hairline, then two or three quiet links on to the next pages.
+// How a page ends (Dec 17 evening: v23's `.actions`): a drawn rule, then the ways on as buttons, the first one
+// solid where the page names a next step (`primary`), the rest outlined. Was a row of quiet links.
 // Effects by name: line-draw, rise.
 import '../styles/ui.css';
 import '../styles/page.css';
 import '../styles/motion.css';
-import Arrow from './Arrow.astro';
-interface Props { links: [string, string][] }
-const { links } = Astro.props;
+interface Props { links: [string, string][]; primary?: boolean }
+const { links, primary = false } = Astro.props;
 ---
-<nav class="wrap page-end" aria-label="More pages" data-line>
-  <ul class="links" data-rise>
-    {links.map(([href, label]) => <li><a class="quiet" href={href}>{label} <Arrow /></a></li>)}
-  </ul>
+<nav class="wrap page-end" aria-label="More pages">
+  <div class="page-end__in" data-line>
+    <ul class="actions" data-rise>
+      {links.map(([href, label], i) => <li class="page-end__li"><a class={primary && i === 0 ? 'book' : 'btn'} href={href}>{label}</a></li>)}
+    </ul>
+  </div>
 </nav>
 
 <style>
-  .page-end { position: relative; margin-bottom: var(--section-pad); padding-top: var(--space-6); }
-  .page-end::before { left: var(--gutter); right: var(--gutter); }
+  .page-end { margin-bottom: var(--section-pad); }
+  .page-end__in { padding-top: var(--space-6); }
+  .page-end__li { display: flex; flex: 1 1 9.5rem; }
+  .page-end__li > a { flex: 1; white-space: normal; text-align: center; }
+  @media (min-width: 40em) { .page-end__li { flex: none; } }
 </style>

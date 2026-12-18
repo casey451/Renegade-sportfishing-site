@@ -74,7 +74,7 @@ const tripIds = (trip: TripLength | undefined, kind: BookingKind = 'open-party')
 
 // Interim (active): our own trips page, open party or charter (Jimmy, Dec 17: no links to H&M Landing's site).
 const interim: BookingAdapter = {
-  href: ({ kind }) => (kind === 'charter' ? '/trips/#charter' : BOOKING.interim.href),
+  href: ({ kind }) => (kind === 'charter' ? '/charters/' : BOOKING.interim.href),
 };
 
 // FareHarbor. TODO before switching on:
@@ -121,13 +121,13 @@ const fareharbor: BookingAdapter = {
 // Checkfront (chosen Dec 14; live once `BOOKING.live`). Our own pages all the way to payment:
 // - A departure (calendar row, with its availability id `<item_id>-<YYYYMMDD>`) opens our /book/ page, which asks our
 //   Worker for the all-in total and Checkfront's form, then sends the visitor to Checkfront's payment page.
-// - A general Book (header, hero, menu, trip cards) opens our own dates on /trips/ (#charter for a charter).
+// - A general Book (header, hero, menu, trip cards) opens our own dates on /open-party/ (/charters/ for a charter).
 // - No popup, no third-party script, no CSP change: the browser only talks to our Worker (connect-src 'self'); the
 //   payment page is a top-level navigation.
 const checkfront: BookingAdapter = {
   href({ kind, availabilityId }) {
     if (availabilityId) return `/book/?id=${encodeURIComponent(availabilityId)}`;
-    return kind === 'charter' ? '/trips/#charter' : '/trips/#open';
+    return kind === 'charter' ? '/charters/' : '/open-party/';
   },
 };
 
@@ -169,8 +169,8 @@ export function bookLink(req: BookingRequest = {}) {
   };
 }
 
-/** "Full Schedule": H&M's open trips while interim; our own /trips/ page once a service is live. */
-export const scheduleHref = '/trips/#open';
+/** "Full Schedule": our own open-party page, proposed dates until a service is live, real ones after. */
+export const scheduleHref = '/open-party/';
 
 /** Level 3 live dates: a service is live and its feed comes through our Worker. */
 export const calendarLive = ACTIVE_PROVIDER !== 'interim';

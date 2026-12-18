@@ -93,7 +93,7 @@ check(c.glow === null && !c.halo && c.pressed === 'true', `the glow is gone once
 const kb = await page.evaluate(() => { const b = document.querySelector('[data-sound]'); b.focus(); return document.activeElement === b && b.tagName === 'BUTTON'; });
 check(kb, 'Music button takes keyboard focus');
 
-await page.goto(base + '/trips/', { waitUntil: 'load' });
+await page.goto(base + '/open-party/', { waitUntil: 'load' });
 await page.waitForTimeout(1200);
 s = await state();
 if (!s.playing) { await page.locator('h1').click(); await page.waitForFunction(() => { const a = window.__audios?.[0]; return a && !a.paused && a.src.startsWith('blob:') && a.currentTime > 0; }, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(800); s = await state(); console.log(`     (${engine} waited for a tap on the new page)`); }
@@ -197,33 +197,34 @@ for (const width of [390, 1440]) {
   await v.pg.locator('[data-sound]').click();
   await v.pg.waitForTimeout(200);
   c = await glowState(v.pg);
-  const next = await v.open('/trips/');
+  const next = await v.open('/open-party/');
   check(c.glow === null && c.pressed === 'false' && c.off === '1' && next.glow === null, `${width}: after a mute the glow stays off, here and on the next page`);
   await v.ctx.close();
 
   // not answered: the next page pulses again, and it is still pulsing a minute in
   v = await fresh(width);
   await v.open('/');
-  c = await v.open('/trips/');
+  c = await v.open('/charters/');
   await v.pg.evaluate(() => document.querySelector('[data-sound]').getAnimations({ subtree: true }).forEach((a) => { a.currentTime = 60000; }));
   await v.pg.waitForTimeout(200);
   const late = await glowState(v.pg);
   check(c.glow === '' && c.pulse && late.glow === '' && late.running >= 2 && v.n.fetched === 0, `${width}: a second page in the same visit pulses again, and a minute in it has not settled (${late.running} animations running)`);
   await v.ctx.close();
 
-  // a click on a button that is not the Music button (Menu on a phone, More on desktop) starts the song
+  // a click on a button that is not the Music button starts the song: Menu under 1240 px; from there up the bar has
+  // no button but Music (v23's bar has no More), so a month button of the open-party schedule stands in
   v = await fresh(width);
-  await v.open('/');
-  await v.pg.locator(width < 1024 ? '[data-menu-btn]' : '[data-more] summary').click();
+  await v.open(width < 1240 ? '/' : '/open-party/');
+  await v.pg.locator(width < 1240 ? '[data-menu-btn]' : '.ps__m[data-m="6"]').click();
   let ok2 = await v.playing();
-  const did = await v.pg.evaluate((phone) => (phone ? document.querySelector('[data-menu-btn]').getAttribute('aria-expanded') === 'true' : document.querySelector('[data-more]').open), width < 1024);
+  const did = await v.pg.evaluate((phone) => (phone ? document.querySelector('[data-menu-btn]').getAttribute('aria-expanded') === 'true' : document.querySelector('.ps__m[data-m="6"]').getAttribute('aria-pressed') === 'true'), width < 1240);
   check(ok2 && did && v.n.fetched === 1 && (await glowState(v.pg)).glow === null, `${width}: a click on a button starts the song, and the button still does its own job (playing ${ok2}, opened ${did})`);
   await v.ctx.close();
 
   // a click on a link: the link goes, and the song is playing on the page it leads to
   v = await fresh(width);
   await v.open('/');
-  await Promise.all([v.pg.waitForURL('**/trips/**'), v.pg.locator(width < 1024 ? 'main a[href^="/trips/"]' : '.site-nav a[href="/trips/"]').first().click()]);
+  await Promise.all([v.pg.waitForURL('**/open-party/**'), v.pg.locator(width < 1240 ? 'main a[href="/open-party/"]' : '.site-nav a[href="/open-party/"]').first().click()]);
   ok2 = await v.playing();
   if (!ok2 && engine === 'webkit') { await v.pg.locator('h1').first().click(); ok2 = await v.playing(); console.log('     (webkit waited for a tap on the new page)'); }
   check(ok2 && (await glowState(v.pg)).glow === null, `${width}: a click on a link starts the song: it plays on the page the link leads to (playing ${ok2})`);

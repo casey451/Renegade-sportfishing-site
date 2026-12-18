@@ -2,6 +2,8 @@
 
 **Restyled Dec 17, 2026.** Casey, word for word: "https://renegade-sportfishing-preview.magicalslug32.chatgpt.site/#home use this theme as a guide and restyle the site". The site now wears the look of Jimmy's Version 23: vintage Southern California sportfishing with a modern, easy booking experience. Black and cream with mustard gold, heavy condensed capitals, plain text, simple cards and panels. This reverses Casey's line of the same morning ("The overall theme of the site will be unchanged") and replaces the Dec 14 midnight-navy and serif look. §2 to §5 below are the new look; §1 and §7 to §9 (principles, copy, word budget, glossary) are unchanged.
 
+**Dec 17, evening.** Casey, word for word: "copy this site. Just add some polish. Use out boat video with the new graphics and anything else fable says. It needs to be like this one just better". The site now follows Version 23's structure as well as its look: its menu, its pages, each page's sections in its order (`../DESIGN-DECISIONS.md` §0b, `../notes.md`). Where §1, §5, §7, §8 or §9 below disagree with that, the notes marked "Dec 17, evening" in each section win.
+
 The moving picture of the boat still does the talking. Words are labels, numbers and one button.
 
 ## 1. Principles (testable)
@@ -96,6 +98,8 @@ The full spec, with techniques, fallbacks and hard performance rules, is **08-in
 
 ## 7. Copy (final, after the Dec 14 industry wording audit; every word on the site)
 
+**Dec 17, evening: v23's shell and home.** Header: logo · The Experience · The Boat · Open Party · Private Charters · Fish Counts · The Crew · MAXXN · Contact · **Book Now**. Home hero: `San Diego, California` · the full official logo · **A new standard in sportfishing.** · "Limited loads, top-shelf service and a crew that treats you like family. Bringing fishing back to the good old days." · **Open Party Trips** · `Private Charters`. Then the launch special, "Join the Renegade family." with **Our Story** and **Where It Started**, and the five Explore cards. Page heads carry v23's line under the title. The words are in `site/src/data/content.ts` (`HOME`, `EXPLORE`, `FAMILY`, each page's `line`); `12-v23-content.md` lists the pages. The header, hero, 01 to 03 and footer lines below describe the Dec 14 home and are kept for the record.
+
 Tone: a captain talking on the dock. Plain, short, confident, and in the words San Diego landings already use (glossary in §9). Items in [brackets] come from live data or need the owner to confirm. Slogans confirmed by Casey and Jimmy on Dec 14 2026: **"Founded on Old Testament Values"** is the primary line. It sits on The Renegade section and the /renegade/ page (Casey, Dec 14 evening), in the phone menu, and closes the charter rate sheet. **"Built on Good Times"** is the secondary line and sits with the logo in the footer on every page.
 
 **Header (desktop):** logo · Trips · The Renegade · Trip Info · [phone, from 1280 px wide] · **Book Online**
@@ -140,6 +144,8 @@ Home word count with all of the above: about 140 (budget 160).
 
 ## 8. Word budget (hard rule; Claude Code checks it in CI)
 
+**Dec 17, evening (v23's approved words; `site/scripts/word-budget.mjs` is the list in force):** header 16 · hero 40 · above the fold 40 · home `family` 130 · home `explore` 80 · footer 60 · home total 330 (it is 269) · title band 20 (title and v23's one line). Rows, steps and answers are unchanged.
+
 | Where | Max visible words | Rules |
 |---|---|---|
 | Header | 8 | Nav labels and Book Online only |
@@ -163,14 +169,14 @@ Checked Dec 14 2026 against the sites of San Diego landings and boats. Use the l
 
 | Use | Instead of | Why / source |
 |---|---|---|
-| **The Renegade** (the vessel section, page title and menu item) | The Boat, Our Boat, The Ship, The Vessel | Single-boat operators name the section after the boat: Intrepid's menu has "The Intrepid" (intrepid.net). Landings use "Fleet" or "Our Boats" for many boats (hmlanding.com, fishermanslanding.com). "Boat" is still fine inside a sentence ("Whole boat"). |
+| **The Renegade** (the page title and the vessel in a sentence) · **The Boat** (the menu's label for that page: Casey, Dec 17 evening, v23's menu) | Our Boat, The Ship, The Vessel | Single-boat operators name the section after the boat: Intrepid's menu has "The Intrepid" (intrepid.net). Landings use "Fleet" or "Our Boats" for many boats (hmlanding.com, fishermanslanding.com). "Boat" is still fine inside a sentence ("Whole boat"). |
 | **Trip Info** | Info, Before you go (as a menu item) | Trip-planning pages are "Trip Info" with What to Bring, Passports, FAQ (H&M Landing, Fisherman's Landing). "Before you go" stays only as a small eyebrow. |
 | **Open Party** | Open party, Group trip, Shared trip | Industry term for individual-ticket trips (hmlanding.com, fishermanslanding.com, pointlomasportfishing.com). Title case as a trip type. |
 | **Private Charter** · **Charter Rates** | Private charter, Rent the boat, Rates | Landings' and boats' own wording for whole-boat trips and their price sheets. |
 | **Half Day · 3/4 Day · Full Day · Overnight · 1.5 Day · 2 Day · 2.5 Day** | Three Quarter Day, Morning trip | Schedule wording at Point Loma Sportfishing and Davey's Locker. |
 | **Anglers** (Max anglers, Per angler) | Guests, Passengers, People, Pax | Capacity is quoted per angler across San Diego schedules. |
 | **Limited load [n]** | 20 max, Cap | Common on schedules for trips sold to fewer than the licensed number. |
-| **Book Online** (header, footer) · **Book a Trip** (hero, menu) · **Book** (rows) | Reserve, Buy, Get tickets | "Book Online" is the most common booking label on landing sites; FareHarbor recommends a book button in the header and footer. |
+| **Book Now** (header, phone menu, footer: Casey, Dec 17 evening, v23's button) · **Book a Trip** (404, /book/) · **Book** (rows) · **Book a Charter** | Reserve, Buy, Get tickets | "Book Online" is the most common booking label on landing sites; FareHarbor recommends a book button in the header and footer. |
 | **Join Wait List** | Join waitlist, Notify me | Landing schedules show "Wait List" on sold-out trips. |
 | **Full Schedule** | All dates, See trips | Landings call the trip calendar the "Schedule". |
 | **Check-In** | Arrival, Boarding | Landing FAQs use "check-in" at the office. |

@@ -3,7 +3,7 @@
 // the "chrome" channel). Usage: node scripts/a11y-audit.mjs [distDir] [--only=axe,keys,contrast,reflow,motion,names]
 //
 //   axe       every page at 320, 390, 768 and 1440 px in each scene (dawn, day, dusk, night: the clock is set), with
-//             motion reduced; then states: phone menu open, every Trip Info row open, /trips/#charter, /book/ with
+//             motion reduced; then states: phone menu open, every Trip Info row open, /charters/, /book/ with
 //             the form showing (booking API mocked), and the page scrolled to the end with motion ON (no element
 //             caught mid-fade is judged: we wait for each reveal to finish).
 //   contrast  every text node axe cannot judge (text over a photo or gradient: hero, scenic bands, home 02) is measured
@@ -41,7 +41,8 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const PAGES = ['/', '/trips/', '/renegade/', '/info/', '/book/', '/privacy/', '/accessibility/', '/missing-page/'];
+// Dec 17, evening: v23's structure. One page of each kind of head and layout, over each of the three sea views.
+const PAGES = ['/', '/open-party/', '/charters/', '/trips/', '/renegade/', '/experience/', '/story/', '/crew/', '/faq/', '/policies/', '/contact/', '/maxxn/', '/info/', '/book/', '/privacy/', '/accessibility/', '/missing-page/'];
 const WIDTHS = [320, 390, 768, 1440];
 const H = { 320: 568, 390: 844, 768: 1024, 1440: 900 };
 // San Diego, Dec 14 2026 (PST = UTC−8): the clock decides the scene (boot.js). Checked below against data-time.
@@ -131,7 +132,7 @@ if (want('axe')) {
       if (!r.violations.length) ok(`${path} [${width}] all rows open: axe clean`);
       await ctx.close();
     }
-    for (const [path, what] of [['/trips/#charter', 'charter panel'], [BOOK, 'form showing']]) {
+    for (const [path, what] of [['/charters/', 'charter rates'], [BOOK, 'form showing']]) {
       const { ctx, page } = await open(path, { width });
       if (path === BOOK) await page.waitForSelector('form input', { timeout: 4000 }).catch(() => fail(`${BOOK} [${width}] form never showed`));
       const r = await runAxe(page, `${path} [${width}] ${what}`);
@@ -170,7 +171,7 @@ if (want('contrast')) {
   const worst = [];
   for (const scene of ['dawn', 'day']) {
     for (const width of WIDTHS) {
-      for (const path of pick(['/', '/trips/', '/renegade/', '/info/', BOOK, '/privacy/', '/accessibility/', '/missing-page/'])) {
+      for (const path of pick(['/', '/open-party/', '/charters/', '/renegade/', '/info/', BOOK, '/privacy/', '/accessibility/', '/missing-page/'])) {
         const { ctx, page } = await open(path, { width, scene });
         if (path === BOOK) await page.waitForSelector('form input', { timeout: 4000 }).catch(() => {});
         await page.waitForTimeout(300);
@@ -311,7 +312,7 @@ if (want('keys')) {
 if (want('reflow')) {
   const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
   for (const [w, h, what] of [[320, 256, '400%'], [640, 512, '200%'], [390, 844, 'text spacing'], [1440, 900, 'text spacing']]) {
-    for (const path of PAGES.concat(['/trips/#charter', BOOK])) {
+    for (const path of PAGES.concat([BOOK])) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
       const page = await ctx.newPage();
       await page.clock.setFixedTime(new Date(SCENES.day));

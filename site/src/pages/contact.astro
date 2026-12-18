@@ -1,5 +1,5 @@
 ---
-// /contact/ (Dec 17; v23 15 "Contact & Directions"): H&M Landing, the Directions link, parking and the 30-minute
+// /contact/ (Dec 17; evening: v23's split, the words beside the picture, which here is the map; v23 15 "Contact & Directions"): H&M Landing, the Directions link, parking and the 30-minute
 // arrival. NO phone and NO email until Jimmy's are verified (v23; site.ts PHONE and EMAIL appear here by
 // themselves once set). Fable: the drawn harbor map stands where v23 puts the boat rendering; on a directions
 // page the map is the useful picture, and the boat is already on home, /renegade/ and /story/.
@@ -16,32 +16,29 @@ import { ADDRESS, DIRECTIONS_HREF, EMAIL, PHONE } from '../data/site';
 ---
 <Base band="out" title="Contact & Directions | Renegade Sportfishing" description="Renegade Sportfishing departs from H&M Landing, 2803 Emerson St, San Diego. Directions, parking and check-in.">
   <main id="main">
-    <ScenicBand view="out" long eyebrow={CONTACT.line} title={['Contact &', 'Directions']} x={0.3} y={66} />
-    <section class="sec">
-      <div class="wrap duo contact">
-        <div class="duo__text">
-          <h2 class="sec__title" data-rise>{CONTACT.title}</h2>
-          <p class="contact__addr label" data-rise>{ADDRESS[1]} · San Diego, California</p>
+    <ScenicBand view="out" title="Contact & Directions" line={CONTACT.line} x={0.3} y={66} />
+    <section class="v-sec">
+      <div class="wrap split split--flip">
+        <div data-rise><InfoMap /></div>
+        <div class="split__text">
+          <h2 class="split__title" data-rise>{CONTACT.title}</h2>
+          <p class="eyebrow label" data-rise>{ADDRESS[1]} · San Diego, California</p>
           <div class="prose" data-rise>
             {CONTACT.parts.map((text) => <p>{text}</p>)}
           </div>
-          <div class="contact__actions" data-rise>
-            <a class="outline label" href={DIRECTIONS_HREF}>Get Directions</a>
-            {PHONE && <a class="outline label" href={`tel:${PHONE.tel}`}>{PHONE.display}</a>}
-            {EMAIL && <a class="outline label" href={`mailto:${EMAIL.mailto}`}>{EMAIL.display}</a>}
+          <div class="actions contact__actions" data-rise>
+            <a class="book" href={DIRECTIONS_HREF}>Get Directions</a>
+            {PHONE && <a class="btn" href={`tel:${PHONE.tel}`}>{PHONE.display}</a>}
+            {EMAIL && <a class="btn" href={`mailto:${EMAIL.mailto}`}>{EMAIL.display}</a>}
           </div>
           {!(PHONE && EMAIL) && <p class="notice" data-rise>{CONTACT.pending}</p>}
         </div>
-        <div data-rise><InfoMap /></div>
       </div>
     </section>
-    <PageEnd links={[['/info/', 'Trip Info'], ['/faq/', 'Questions'], ['/trips/', 'Trips']]} />
+    <PageEnd links={[['/info/', 'Trip Info'], ['/faq/', 'FAQs'], ['/open-party/', 'Full Schedule']]} />
   </main>
 </Base>
 
 <style>
-  .contact__addr { color: var(--accent-soft); }
-  .contact__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-  .contact__actions .outline { flex: 1 1 12rem; }
-  @media (min-width: 48em) { .contact__actions .outline { flex: none; } }
+  .contact__actions { margin-top: var(--space-2); }
 </style>

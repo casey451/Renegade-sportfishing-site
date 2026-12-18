@@ -4,7 +4,7 @@
 //  2. The originals in ../art/v23/ are untouched: every file matches the SHA-256 in v23's own manifest.csv.
 //  3. Every picture the built pages ask for under /v23/ and /brand/ is on disk.
 //  4. The 1970s family photo and the tribute are on /where-it-started/ and on no other page.
-//  5. The Starlink sentence is exact on the four pages v23 names (Experience, The Renegade, Private Charter, FAQ).
+//  5. The Starlink sentence is exact on the four pages v23 names (Experience, The Renegade, Private Charters, FAQ).
 //  6. /maxxn/ has 17 tiles, three hat views, no gray reference hat, no price.
 //  7. /innovation/ has no picture in its content; the drone range keeps every condition.
 //  8. The launch special's card total is the amount plus trips.ts CARD_FEE_PERCENT; no phone or email on /contact/.
@@ -73,7 +73,7 @@ for (const [page, html] of Object.entries(pages)) {
 }
 // 5
 const WIFI = 'Starlink Wi-Fi is available on board. Fees may apply.';
-for (const page of ['/experience/', '/renegade/', '/trips/', '/faq/']) if (!text(pages[page] ?? '').includes(WIFI)) fail(`${page}: the Starlink sentence is missing or altered`);
+for (const page of ['/experience/', '/renegade/', '/charters/', '/faq/']) if (!text(pages[page] ?? '').includes(WIFI)) fail(`${page}: the Starlink sentence is missing or altered`);
 for (const [page, html] of Object.entries(pages)) if (/starlink|wi-?fi/i.test(text(html).split(WIFI).join(' ').replace('Is Wi-Fi available on the boat?', ' '))) fail(`${page}: Wi-Fi is mentioned outside the approved sentence`);
 // 6
 const mx = pages['/maxxn/'] ?? '';
@@ -89,7 +89,7 @@ for (const word of ['up to two miles when permitted', 'weather', 'safety', 'visu
 // 8
 const cardTotal = Math.round(PROMO.amount * (100 + CARD_FEE_PERCENT)) / 100;
 if (PROMO.cardFee === 'on-top' && !PROMO_PRICE.note.includes(cardTotal.toFixed(2))) fail(`launch special: card total should read ${cardTotal.toFixed(2)}`);
-if (Date.now() < Date.parse(PROMO.ends)) for (const page of ['/', '/trips/']) if (!text(pages[page]).includes(PROMO_PRICE.note)) fail(`${page}: the launch special's price line is missing`);
+if (Date.now() < Date.parse(PROMO.ends)) for (const page of ['/', '/open-party/']) if (!text(pages[page]).includes(PROMO_PRICE.note)) fail(`${page}: the launch special's price line is missing`);
 if (PROMO.ends !== '2027-06-01T07:00:00Z') fail('launch special must end with May 31, 2027 in San Diego and never roll forward');
 if (!PHONE && !EMAIL && /href="(?:tel|mailto):/.test(pages['/contact/'])) fail('/contact/: a phone or email is shown before Jimmy verified one');
 // 9
@@ -103,6 +103,22 @@ for (const [page, file] of [['/', '/boat/bow-p-'], ['/renegade/', '/boat/at-rest
   if (!/>Rendering</.test(pages[page].slice(at, at + 4000))) fail(`${page}: our boat picture must carry the label "Rendering" (it is AI-made, never a photo)`);
 }
 if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/ and /story/, each labelled Rendering; the supplied exterior rendering on no page');
+
+// 12 (Dec 17, evening). The site follows v23's structure: its eight menu items in its order, then Book Now; every
+// page of its list exists; every old address still answers; no link anywhere to H&M Landing's site or Instagram.
+{
+  const nav = [...(pages['/'].match(/<nav class="site-nav"[\s\S]*?<\/nav>/)?.[0] ?? '').matchAll(/<a [^>]*href="([^"]+)"[^>]*>\s*([^<]+?)\s*</g)].map((m) => `${m[2]}=${m[1]}`).join(' | ');
+  const want = 'The Experience=/experience/ | The Boat=/renegade/ | Open Party=/open-party/ | Private Charters=/charters/ | Fish Counts=/reports/ | The Crew=/crew/ | MAXXN=/maxxn/ | Contact=/contact/';
+  if (nav !== want) fail(`header menu is not v23's eight in order: ${nav}`);
+  if (!/class="book book--head"[^>]*href="\/open-party\/"|href="\/open-party\/"[^>]*class="book book--head"/.test(pages['/'])) fail('Book Now in the header must open /open-party/ while booking is not live');
+  for (const page of ['/', '/story/', '/where-it-started/', '/experience/', '/renegade/', '/innovation/', '/galley/', '/crew/', '/maxxn/', '/open-party/', '/charters/', '/reports/', '/faq/', '/policies/', '/contact/', '/trips/', '/info/', '/book/', '/privacy/', '/accessibility/']) if (!pages[page]) fail(`${page}: the page is missing`);
+  for (const id of ['id="open"', 'id="charter"']) if (!pages['/trips/']?.includes(id)) fail(`/trips/ lost its old anchor (${id})`);
+  for (const [page, html] of Object.entries(pages)) {
+    if (/hmlanding\.com|instagram\.com/i.test(html)) fail(`${page}: links to H&M Landing's site or Instagram (Jimmy, Dec 17: never)`);
+    for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) if (!pages[href] && !/\.(?:avif|webp|png|jpg|pdf|xml|webmanifest)$/.test(href) && !existsSync(join(dist, href))) fail(`${page}: link to ${href}, which is not a page`);
+  }
+  if (!failed) ok("v23's structure: eight menu items in its order and Book Now, every v23 page and every old address present, no dead link, no link to H&M Landing's site or Instagram");
+}
 
 if (!failed) ok(`v23 content: family photo on one page, Starlink sentence exact on 4 pages, 17 MAXXN tiles, text-only Innovation, launch special ${PROMO_PRICE.price} (${PROMO_PRICE.note}), ${Object.keys(pages).length} pages`);
 process.exit(failed ? 1 : 0);

@@ -1,10 +1,17 @@
 ---
-// Home hero (05 task 3). Markup and first paint only; behaviour is in src/scripts/hero.ts and scene.ts.
+// Home hero (05 task 3; Dec 17 evening: Version 23's first screen with OUR picture). Casey, word for word: "copy
+// this site. Just add some polish. Use out boat video with the new graphics". v23: a black copy panel (San Diego,
+// California · the full official logo · "A new standard in sportfishing." · the promise · Open Party Trips and
+// Private Charters) beside the boat; on phones the boat is on top. Ours is that, and the boat is the living
+// picture: the hero loop in San Diego's light and weather, in its own panel (`.hero__pic`), whole, with no shade
+// over her (v23: "Do not add a dark image overlay"); the seam between panel and picture is a short fade, not a box.
+// Markup and first paint only; behaviour is in src/scripts/hero.ts and scene.ts.
 // Load order (04 §3): 1. boot.js in <head> picks the scene (time of day, and the sky from the last page view)
 // and preloads its poster. 2. This markup paints: scene-coloured gradient, then the poster (the LCP element,
 // never faded in). 3. hero.ts adds weather, readout, the hero loop (after load and idle, fading in over its
 // own frame 1) and gull shadows, each only where allowed.
-// Copy is 02 §7, word for word. The pages pass nothing in: there is one hero.
+// Copy is v23's home 1, word for word (content.ts HOME). The pages pass nothing in: there is one hero.
+// The picture is read through the data (SCENES, STILLS, the version constants in scenes.ts): never a file name here.
 import '../styles/ui.css';
 import '../styles/hero.css';
 import '../styles/motion.css';
@@ -12,8 +19,9 @@ import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
 import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
-import { BOOKING, LOGO_FULL, PROMO, PROMO_PRICE, SHOW_PROMO_PRICE } from '../data/site';
-import { bookLink, bookingPhone, scheduleHref } from '../scripts/booking';
+import { HERO_SIZES } from '../data/layout';
+import { HOME } from '../data/content';
+import { LOGO_FULL } from '../data/site';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
 const { p, l } = STILLS;
@@ -29,78 +37,60 @@ const ph = Object.entries(placeholders as Record<string, Record<'p' | 'l', [numb
   .sort((a) => (a.startsWith(':root') ? -1 : 1))
   .join('');
 
-const promoLive = Date.now() < Date.parse(PROMO.ends); // build-time check; still.js checks again on every visit
-// The chip is a link to the trip it names (DESIGN-DECISIONS §5): the same Book link as the May card on home 01.
-// Until booking is live no May date is on sale anywhere, so the chip opens our own Trips page (the May row and
-// "Dates coming soon") instead of sending the visitor to a schedule without that trip (Gate B, Dec 15).
-const promoLink = BOOKING.live ? bookLink({ trip: PROMO.trip, kind: 'open-party' }) : { href: '/trips/#open' };
-// The phone number sits with Book while booking goes elsewhere (BUILD-PLAN interim; task 9): only once PHONE is set,
-// and only where the header does not already show it (the header carries it from 1280 px).
-const phone = bookingPhone;
-const chip = [...PROMO.parts.map((text) => ({ text, sample: false })), ...(SHOW_PROMO_PRICE ? [{ text: PROMO_PRICE.price, sample: true }] : [])];
+const sizes = HERO_SIZES;
+const LOGO_SIZES = '(min-width: 62em) min(27vw, 30rem), (min-width: 48em) 24rem, 15.5rem';
 ---
 <style is:inline set:html={ph}></style>
 <section class="hero" data-hero data-budget="hero">
-  <div class="hero__media" data-hero-media data-pull>
-    <picture>
-      <source type="image/avif" media={PORTRAIT} data-srcset={stillSet('p', 'avif')} sizes={p.sizes} width={p.w} height={p.h} />
-      <source type="image/webp" media={PORTRAIT} data-srcset={stillSet('p', 'webp')} sizes={p.sizes} width={p.w} height={p.h} />
-      <source type="image/avif" data-srcset={stillSet('l', 'avif')} sizes={l.sizes} />
-      <img class="hero__fill" data-srcset={stillSet('l', 'webp')} sizes={l.sizes} width={l.w} height={l.h} alt="" fetchpriority="high" decoding="async" />
-    </picture>
-    <noscript>
+  <div class="hero__pic">
+    <div class="hero__media" data-hero-media data-pull>
       <picture>
-        <source type="image/avif" media={PORTRAIT} srcset={day(stillSet('p', 'avif'))} sizes={p.sizes} />
-        <source type="image/avif" srcset={day(stillSet('l', 'avif'))} sizes={l.sizes} />
-        <img class="hero__fill" srcset={day(stillSet('l', 'webp'))} sizes={l.sizes} width={l.w} height={l.h} alt="" />
+        <source type="image/avif" media={PORTRAIT} data-srcset={stillSet('p', 'avif')} sizes={sizes.p} width={p.w} height={p.h} />
+        <source type="image/webp" media={PORTRAIT} data-srcset={stillSet('p', 'webp')} sizes={sizes.p} width={p.w} height={p.h} />
+        <source type="image/avif" data-srcset={stillSet('l', 'avif')} sizes={sizes.l} />
+        <img class="hero__fill" data-srcset={stillSet('l', 'webp')} sizes={sizes.l} width={l.w} height={l.h} alt="" fetchpriority="high" decoding="async" />
       </picture>
-    </noscript>
-  </div>
-  <div class="hero__dim"></div>
-  <div class="hero__tint" data-hero-tint></div>
-  <div class="hero__veil" data-veil></div>
-  <div class="hero__scrim"></div>
-
-  <div class="hero__ui">
-    {promoLive && (
-      <a class="chip label hero__chip--stack arrive" {...promoLink} data-ends={PROMO.ends} data-fold hidden>
-        {chip.map((part, i) => <>{i > 0 && <span class="chip__dot" aria-hidden="true">·</span>}<span data-sample={part.sample || undefined}>{part.text}</span></>)}
-      </a>
-    )}
-    <div class="hero__copy">
-      <!-- Dec 17 restyle: the full official logo on the home page (v23), on the dark side of the picture, wide
-           screens only (lazy, so a phone never fetches it). The header's compact logo is the home link. -->
-      <picture class="hero__logo" data-budget-ignore>
-        <source type="image/avif" srcset={LOGO_FULL.avif} sizes="26rem" />
-        <img src={LOGO_FULL.src} srcset={LOGO_FULL.webp} sizes="26rem" width={LOGO_FULL.w} height={LOGO_FULL.h} alt="" loading="lazy" decoding="async" />
-      </picture>
-      <p class="hero__eyebrow label arrive">Sportfishing · H&amp;M Landing</p>
-      <h1 class="hero__h1" data-fold>
-        <span class="hero__line arrive-line"><span>Offshore from</span></span>
-        <span class="hero__line arrive-line" style="--i:1"><span>San Diego.</span></span>
-      </h1>
-      <div class="hero__actions">
-        <a class="book book--lg" {...bookLink()} data-fold>Book a Trip</a>
-        <a class="quiet" href={scheduleHref}>Full Schedule <svg class="quiet__arrow" viewBox="0 0 14 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h13M9 1l4 4-4 4" /></svg></a>
-        {phone && <a class="hero__phone hero__phone--row label" href={`tel:${phone.tel}`} data-budget-ignore>{phone.display}</a>}
-      </div>
+      <noscript>
+        <picture>
+          <source type="image/avif" media={PORTRAIT} srcset={day(stillSet('p', 'avif'))} sizes={sizes.p} />
+          <source type="image/avif" srcset={day(stillSet('l', 'avif'))} sizes={sizes.l} />
+          <img class="hero__fill" srcset={day(stillSet('l', 'webp'))} sizes={sizes.l} width={l.w} height={l.h} alt="" />
+        </picture>
+      </noscript>
     </div>
-    <div class="hero__band">
-      <button class="round hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause video" hidden>
+    <div class="hero__dim"></div>
+    <div class="hero__tint" data-hero-tint></div>
+    <div class="hero__veil" data-veil></div>
+    <div class="hero__seam"></div>
+    <div class="hero__bar">
+      <button class="round round--lg hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause video" hidden>
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" /></svg>
         <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
       </button>
-      <p class="hero__readout label arrive" data-hero-readout data-budget-ignore hidden>
+      <p class="hero__readout label" data-hero-readout data-budget-ignore hidden>
         <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>
         <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
         <span data-r="sunrise">Sunrise <b></b></span>
       </p>
-      {phone && <a class="hero__phone hero__phone--band label" href={`tel:${phone.tel}`} data-budget-ignore>{phone.display}</a>}
-      {promoLive && (
-        <a class="chip label hero__chip--band arrive" style="--i:1" {...promoLink} data-ends={PROMO.ends} hidden>
-          {chip.map((part, i) => <>{i > 0 && <span class="chip__dot" aria-hidden="true">·</span>}<span data-sample={part.sample || undefined}>{part.text}</span></>)}
-        </a>
-      )}
+      <span class="pic__tag hero__tag label" data-budget-ignore>Rendering</span>
+    </div>
+  </div>
+
+  <div class="hero__copy">
+    <p class="hero__eyebrow label" data-fold>{HOME.eyebrow}</p>
+    <!-- The full official logo (v23: "the full version on the homepage"). It names the business for a reader, so
+         it carries the words; the header's compact logo is the home link. -->
+    <picture class="hero__logo" data-budget-ignore>
+      <source type="image/avif" srcset={LOGO_FULL.avif} sizes={LOGO_SIZES} />
+      <img src={LOGO_FULL.src} srcset={LOGO_FULL.webp} sizes={LOGO_SIZES} width={LOGO_FULL.w} height={LOGO_FULL.h} alt="Renegade Sportfishing, Coast to Coast. Founded on Old Testament Values" fetchpriority="low" decoding="async" />
+    </picture>
+    <h1 class="hero__h1" data-fold>
+      {HOME.title.map((line, i) => <>{i > 0 && ' '}<span class="hero__line arrive-line" style={i ? `--i:${i}` : undefined}><span>{line}</span></span></>)}
+    </h1>
+    <p class="hero__promise" data-fold>{HOME.promise}</p>
+    <div class="actions hero__actions" data-fold>
+      <a class="book" href="/open-party/">{HOME.open}</a>
+      <a class="btn" href="/charters/">{HOME.charter}</a>
     </div>
   </div>
   <script is:inline set:html={still}></script>

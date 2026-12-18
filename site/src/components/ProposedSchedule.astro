@@ -3,8 +3,12 @@
 // own list rows (TripCalendar's `.cal__row`), shown only while the booking feed is off. Every screen of it says
 // what it is: PROPOSED dates, times to be announced, nothing on sale. No row has a Book link, because no seat
 // can be bought yet; once Checkfront is live the real TripCalendar takes this component's place (trips.astro).
-// Months: buttons for All and each month (v23: "skip directly to later trips"). With no script the buttons stay
-// hidden and every month is simply listed. With script the list opens on the first month that still has dates.
+// Filters (Dec 17 evening, v23's Open Party page: month buttons beside a date range and a duration select). Ours
+// are two rows of square buttons, Month and Trip: the same two questions (when, how long) with no date fields to
+// fill on a phone, and a tap shows the answer. Choosing a month keeps the trip, as v23 does; "Clear filters"
+// appears once anything is narrowed; a choice with no dates says so and offers the way back (v23's "No matching
+// trips"). With no script the buttons stay hidden and every date is simply listed. With script the list opens
+// on the first month that still has dates.
 // It keeps itself current with no rebuild: a date that has passed is left out by the build and hidden on every
 // visit after it (the small script below); the May group carries the special's `data-ends`.
 // Prices: v23's per-angler figures; the line under each is the card total (site.ts PROMO.cardFee, notes.md Dec 17).
@@ -28,6 +32,7 @@ const fmt = (d: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeForma
 const card = (n: number) => usd(Math.round(n * (100 + CARD_FEE_PERCENT)) / 100);
 const cost = (p: Proposed) =>
   PROMO.cardFee === 'card-only' ? { price: card(p.price), note: '' } : PROMO.cardFee === 'included' ? { price: usd(p.price), note: '' } : { price: usd(p.price), note: `${card(p.price)} by card` };
+const kinds = [...new Map(upcoming.map((p) => [p.trip, p.label])).entries()];
 const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' : `Returns ${fmt(p.returns, { weekday: 'short', month: 'short', day: 'numeric' })}`);
 ---
 {groups.length > 0 && (
@@ -42,18 +47,33 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
       {PROMO_PRICE.note && PROMO.cardFee === 'on-top' && <p class="ps__fee">Prices are per angler. By card, a 3.5% card fee is added; each date shows both.</p>}
     </div>
 
-    <div class="ps__months" data-scroller role="group" aria-label="Show a month" data-ps-months hidden>
-      <button class="ps__m label" type="button" data-m="" aria-pressed="false">All</button>
-      {groups.map((g) => <button class="ps__m label" type="button" data-m={g.n} aria-pressed="false">{g.name}</button>)}
+    <div class="ps__filters" data-ps-filters hidden>
+      <div class="ps__months" data-scroller role="group" aria-label="Show a month" data-ps-months>
+        <button class="ps__m label" type="button" data-m="" aria-pressed="false">All</button>
+        {groups.map((g) => <button class="ps__m label" type="button" data-m={g.n} aria-pressed="false">{g.name}</button>)}
+      </div>
+      {kinds.length > 1 && (
+        <div class="ps__kinds" role="group" aria-label="Show a trip" data-ps-kinds>
+          <button class="ps__m label" type="button" data-k="" aria-pressed="true">Every trip</button>
+          {kinds.map(([id, label]) => <button class="ps__m label" type="button" data-k={id} aria-pressed="false">{label}</button>)}
+        </div>
+      )}
+      <p class="ps__status">
+        <span class="label" aria-live="polite" data-ps-live></span>
+        <button class="ps__clear label" type="button" data-ps-clear hidden>Clear filters</button>
+      </p>
     </div>
-    <p class="sr-only" aria-live="polite" data-ps-live></p>
+    <div class="ps__none" data-ps-none hidden>
+      <p class="ps__none-title serif">No matching trips</p>
+      <p>Try another month or trip.</p>
+    </div>
 
     {groups.map((g) => (
       <section class="ps__group" id={g.id} data-g={g.n} aria-labelledby={`${g.id}-h`} data-ends={g.n === 5 ? PROMO.ends : undefined}>
         <h3 class="ps__month serif" id={`${g.id}-h`} data-rise>{g.name} <span class="ps__count label">{g.rows.length} proposed</span></h3>
         <ul class="cal__list">
           {g.rows.map((p, i) => (
-            <li class="cal__row ps__row" data-row={i === g.rows.length - 1 ? 'last' : ''} data-d={p.departs}>
+            <li class="cal__row ps__row" data-row={i === g.rows.length - 1 ? 'last' : ''} data-d={p.departs} data-t={p.trip}>
               <div class="cal__when">
                 <span class="cal__wk label">{fmt(p.departs, { weekday: 'short' })}</span>
                 <span class="cal__num serif">{fmt(p.departs, { day: 'numeric' })}</span>
@@ -85,30 +105,51 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
       for (const row of root.querySelectorAll<HTMLElement>('[data-d]')) if (row.dataset.d! < now) row.hidden = true;
       const groups = [...root.querySelectorAll<HTMLElement>('[data-g]')].filter((g) => !g.hidden && g.querySelector('[data-d]:not([hidden])'));
       for (const g of root.querySelectorAll<HTMLElement>('[data-g]')) if (!groups.includes(g)) g.hidden = true;
-      const bar = root.querySelector<HTMLElement>('[data-ps-months]')!;
+      const box = root.querySelector<HTMLElement>('[data-ps-filters]')!;
       const live = root.querySelector<HTMLElement>('[data-ps-live]')!;
-      const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
-      for (const b of buttons) if (b.dataset.m && !groups.some((g) => g.dataset.g === b.dataset.m)) b.hidden = true;
-      const show = (m: string, say = true) => {
+      const none = root.querySelector<HTMLElement>('[data-ps-none]')!;
+      const clear = root.querySelector<HTMLButtonElement>('[data-ps-clear]')!;
+      const months = [...root.querySelectorAll<HTMLButtonElement>('[data-m]')];
+      const kinds = [...root.querySelectorAll<HTMLButtonElement>('[data-k]')];
+      const rows = groups.flatMap((g) => [...g.querySelectorAll<HTMLElement>('[data-d]:not([hidden])')]);
+      for (const b of months) if (b.dataset.m && !groups.some((g) => g.dataset.g === b.dataset.m)) b.hidden = true;
+      for (const b of kinds) if (b.dataset.k && !rows.some((r) => r.dataset.t === b.dataset.k)) b.hidden = true;
+      const first = groups[0]?.dataset.g ?? '';
+      let month = first;
+      let kind = '';
+      const show = () => {
         let n = 0;
         for (const g of groups) {
-          g.hidden = !!m && g.dataset.g !== m;
-          if (!g.hidden) n += g.querySelectorAll('[data-d]:not([hidden])').length;
+          let here = 0;
+          for (const r of g.querySelectorAll<HTMLElement>('[data-d]')) {
+            if (!rows.includes(r)) continue;
+            r.classList.toggle('ps__off', !!kind && r.dataset.t !== kind);
+            if (!r.classList.contains('ps__off')) here++;
+          }
+          g.hidden = (!!month && g.dataset.g !== month) || !here;
+          if (!g.hidden) n += here;
+          const count = g.querySelector('.ps__count');
+          if (count) count.textContent = `${here} proposed`;
         }
-        for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.m === m));
-        if (say) live.textContent = `${n} proposed dates showing`;
+        for (const b of months) b.setAttribute('aria-pressed', String(b.dataset.m === month));
+        for (const b of kinds) b.setAttribute('aria-pressed', String(b.dataset.k === kind));
+        live.textContent = `Proposed schedule · ${n} ${n === 1 ? 'departure' : 'departures'}`;
+        none.hidden = n > 0;
+        clear.hidden = !kind && !month;
       };
-      if (groups.length > 1) {
-        bar.hidden = false;
-        for (const b of buttons) b.addEventListener('click', () => show(b.dataset.m!));
-        show(groups[0].dataset.g!, false);
+      if (groups.length > 1 || kinds.length > 2) {
+        box.hidden = false;
+        for (const b of months) b.addEventListener('click', () => { month = b.dataset.m!; show(); });
+        for (const b of kinds) b.addEventListener('click', () => { kind = b.dataset.k!; show(); });
+        clear.addEventListener('click', () => { month = ''; kind = ''; show(); months[0].focus(); });
+        show();
       }
     }
   </script>
 )}
 
 <style>
-  .ps { display: grid; gap: var(--space-6); padding-top: var(--space-8); }
+  .ps { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding-top: var(--space-7); }
   .ps [hidden] { display: none; }
   .ps__head { display: grid; gap: var(--space-4); }
   .ps__tag { justify-self: start; padding: 0.5rem 0.75rem 0.4375rem; border: 1px solid var(--gold); border-radius: var(--radius); color: var(--gold); line-height: 1; }
@@ -118,13 +159,20 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
   .ps__rot { display: grid; gap: var(--space-2); color: var(--cream); line-height: 1.5; }
   .ps__rot span { color: var(--accent-soft); margin-right: 0.5em; }
 
-  /* Month buttons (v23's season buttons: square, mustard when chosen): a row that scrolls sideways on a narrow phone, never the page. */
-  .ps__months { display: flex; gap: var(--space-2); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter); overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--header-h); z-index: 2; background: rgb(11 11 10 / 0.94); padding-block: var(--space-3); }
-  .ps__months::-webkit-scrollbar { display: none; }
-  .ps__m { flex: none; min-height: var(--tap); padding: 0 1.125rem; border: 1px solid var(--line-ui); border-radius: var(--radius); background: var(--panel); color: var(--cream); letter-spacing: 0.09em; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
+  /* Month and trip buttons (v23's season buttons: square, mustard when chosen). They wrap; nothing scrolls sideways. */
+  .ps__months { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ps__m { flex: 1 0 auto; min-height: var(--tap); padding: 0 1rem; border: 1px solid var(--line-ui); border-radius: var(--radius); background: var(--panel); color: var(--cream); letter-spacing: 0.09em; -webkit-tap-highlight-color: transparent; transition: transform var(--dur-tap) var(--ease), opacity var(--dur-tap) var(--ease); }
   .ps__m[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
   @media (hover: hover) { .ps__m:not([aria-pressed='true']):hover { border-color: var(--gold); } }
   .ps__m:active { opacity: 0.85; }
+  .ps__filters { display: grid; gap: var(--space-3); }
+  .ps__kinds { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .ps__status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); min-height: var(--tap); color: var(--gold); }
+  .ps__clear { min-height: var(--tap); color: var(--cream); text-decoration: underline 2px var(--gold); text-underline-offset: 0.4rem; }
+  .ps__off { display: none; }
+  @media (min-width: 36em) { .ps__m { flex: none; padding: 0 1.125rem; } }
+  .ps__none { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-7) var(--space-5); border: 1px dashed var(--line-ui); border-radius: var(--radius-card); color: var(--cream-2); text-align: center; }
+  .ps__none-title { color: var(--cream); font-size: var(--fs-trip); line-height: 1.1; }
   @media (prefers-reduced-motion: no-preference) { .ps__m:active { transform: scale(0.97); } }
   @media (forced-colors: active) { .ps__m[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 
@@ -155,8 +203,5 @@ const returns = (p: Proposed) => (p.returns === p.departs ? 'Returns same day' :
     .ps__row { grid-template-columns: 2.75rem minmax(0, 1fr); row-gap: var(--space-2); }
     .ps__go { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: var(--space-1) var(--space-3); text-align: start; }
     .ps__state { margin-top: 0; }
-  }
-  @media (min-width: 36em) { /* room for all seven: the row wraps and stays in the page (was 48em; the bold caps are wider) */
-    .ps__months { position: static; margin: 0; padding: 0; background: none; overflow: visible; flex-wrap: wrap; }
   }
 </style>

@@ -1,23 +1,19 @@
 ---
-// The benefits (v23 `features`; content.ts BENEFITS) as hairline rows: a small number, a serif name, one line.
-// /experience/ shows all eight; Private Charter on /trips/ the first six (v23). Effect by name: row.
+// The benefits (v23 `features`; content.ts BENEFITS) as v23 lays them out: two across, each under a mustard rule
+// that draws in. /experience/ shows all eight; Private Charters the first six (v23).
+// Effects by name: line-draw (the rule), rise (the words).
 import '../styles/page.css';
 import '../styles/motion.css';
 import { BENEFITS } from '../data/content';
-interface Props { count?: number }
-const { count = BENEFITS.length } = Astro.props;
+interface Props { count?: number; three?: boolean }
+const { count = BENEFITS.length, three = false } = Astro.props;
 const rows = BENEFITS.slice(0, count);
 ---
-<ul class="deflist benefits">
-  {rows.map(([name, text], i) => (
-    <li class="def benefit" data-row={i === rows.length - 1 ? 'last' : ''}>
-      <span class="def__name"><span class="def__n label" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{name}</span>
-      <span class="def__text">{text}</span>
+<ul class:list={['features', three && 'features--3']}>
+  {rows.map(([name, text]) => (
+    <li class="feature" data-line>
+      <span class="feature__name" data-rise>{name}</span>
+      <span class="feature__text" data-rise>{text}</span>
     </li>
   ))}
 </ul>
-
-<style>
-  .benefit { grid-template-columns: minmax(0, 1fr); }
-  .benefit .def__n { display: block; margin-bottom: var(--space-2); font-family: var(--font-sans); }
-</style>

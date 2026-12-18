@@ -1,137 +1,51 @@
 ---
-// /trips/ (05 task 9; DESIGN-DECISIONS §2.4, §4.3; O2, O38; Dec 17: Version 23): scenic band → toggle → ONE panel
-// (Open Party or Private Charter, by :target) → three steps → the wake (AI-made scenery, a loop; WakeBand) → footer.
-// Copy is 02 §7 and packet/12 (v23).
-// Open Party: the May launch special (LaunchBand, above the schedule as v23 asks; it retires itself after May 31,
-// 2027), then the schedule. While booking is not live that is Jimmy's PROPOSED 2027 dates in our own calendar
-// rows, marked as proposed on every screen and with no Book links (ProposedSchedule). Once `calendarLive` is true
-// the real TripCalendar takes its place and the proposed list is not rendered at all.
-// Private Charter: v23's words, the deposit terms, the rate sheet ("Full-vessel prices, not individual
-// tickets."), and the first six benefits, with the exact Starlink sentence in "Onboard amenities".
-// "Prices include all fees." is not shown: it is not true while the card fee is charged on top.
-// Step 2 names whoever really takes the payment (ACTIVE_PROVIDER: interim until BOOKING.live): never a service that is not live.
+// /trips/ (Dec 17 evening). Until today this page held both trip types behind a toggle (#open, #charter).
+// Version 23 gives each its own page, and so do we now: /open-party/ and /charters/. This address stays, for
+// every link and bookmark already out there: it is the way to both, and a visitor who arrives on an old anchor
+// (/trips/#open, /trips/#charter) is taken straight to the page that anchor meant (the small script below; with
+// no script the two cards are right there, each carrying its old id).
+// Copy: v23's own lines for the two pages (content.ts OPEN_PARTY.line, CHARTER.line).
+// Effects by name: arrive, pull-back + veil (band), rise, press (cards).
 import '../styles/ui.css';
 import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
-import TripCards from '../components/TripCards.astro';
-import TripCalendar from '../components/TripCalendar.astro';
-import WakeBand from '../components/WakeBand.astro';
-import LaunchBand from '../components/LaunchBand.astro';
-import ProposedSchedule from '../components/ProposedSchedule.astro';
-import Benefits from '../components/Benefits.astro';
 import Arrow from '../components/Arrow.astro';
 import { CHARTER, OPEN_PARTY } from '../data/content';
-import { PROPOSED } from '../data/schedule';
-import { ACTIVE_PROVIDER, bookLink, calendarLive } from '../scripts/booking';
 
-// Proposed dates show only while no booking feed is live, and only while one is still ahead.
-const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);
-const proposed = !calendarLive && PROPOSED.some((p) => p.departs >= today);
-const CHECKOUT = { interim: 'Checkfront', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
-const STEPS = [
-  ['Pick a date', 'Open Party or Private Charter.'],
-  ['Pay securely', `Checkout by ${CHECKOUT}.`],
-  ['Check in', 'At H&M Landing, 2803 Emerson St.'],
+const WAYS = [
+  { id: 'open', href: '/open-party/', name: 'Open Party', line: OPEN_PARTY.line, go: 'Full Schedule' },
+  { id: 'charter', href: '/charters/', name: 'Private Charters', line: CHARTER.line, go: 'Charter Rates' },
 ];
 ---
-<Base band="out" title="Trips and Charter Rates | Renegade Sportfishing" description="Open-party trips and private charter rates on the Renegade, from H&M Landing, San Diego. Half day to 2.5 day.">
+<Base band="out" title="Trips | Renegade Sportfishing, San Diego" description="Open-party trips and private charters on the Renegade, from H&M Landing, San Diego. Half day to 2.5 day.">
   <main id="main">
-    <ScenicBand view="out" eyebrow="Departs H&M Landing · San Diego" title="Trips" x={0.12} y={62} />
-
-    <div class="trips" data-swap>
-      <div class="wrap trips__bar">
-        <nav class="toggle" aria-label="Trip type">
-          <a class="label" href="#open">Open Party</a>
-          <a class="label" href="#charter">Private Charter</a>
-        </nav>
-      </div>
-      <div data-swap-body>
-        <section id="open" data-panel aria-label="Open Party" class="open">
-          <div class="wrap">
-            <p class="lede open__line" data-rise>{OPEN_PARTY.line} <a class="open__charter" href="#charter">Looking for a private charter?</a></p>
-            <LaunchBand variant="card" cta={false} />
-            {proposed ? <ProposedSchedule /> : <TripCalendar />}
-          </div>
-        </section>
-
-        <section id="charter" data-panel class="charter" aria-labelledby="h-charter">
-          <div class="wrap charter__grid">
-            <div class="charter__rail" data-hold>
-              <div class="charter__head">
-                <p class="label charter__eyebrow" data-rise>Whole boat</p>
-                <h2 class="sec__title" id="h-charter" data-rise>Private Charter</h2>
-                <p class="charter__line" data-rise>Your group. Your date.</p>
-                <p class="charter__text" data-rise>{CHARTER.line} {CHARTER.text}</p>
-                <p class="charter__deposit" data-rise>{CHARTER.deposit}</p>
-              </div>
-              <div class="charter__book" data-rise><a class="book book--lg" {...bookLink({ kind: 'charter' })}>Book a Charter</a></div>
-            </div>
-            <div class="charter__list">
-              <TripCards show="rates" book={false} />
-              <p class="charter__note" data-rise>{CHARTER.rates} {CHARTER.note}</p>
-              <div class="charter__benefits"><Benefits count={6} /></div>
-            </div>
-            <p class="charter__slogan" data-rise>Founded on Old Testament Values</p>
-          </div>
-        </section>
-      </div>
-    </div>
-
-    <section class="sec trips__steps">
-      <ol class="wrap steps">
-        {STEPS.map(([title, line], i) => (
-          <li class="step" data-row data-budget="step">
-            <span class="step__n label" aria-hidden="true" data-budget-ignore>{String(i + 1).padStart(2, '0')}</span>
-            <span class="step__title serif">{title}</span>
-            <span class="step__line">{line}</span>
+    <ScenicBand view="out" title="Trips" line="Departs H&M Landing · San Diego" x={0.12} y={62} />
+    <section class="v-sec">
+      <ul class="wrap cards cards--2">
+        {WAYS.map((w) => (
+          <li class="ways__cell" id={w.id} data-rise>
+            <a class="card card--top ways__card" href={w.href} data-press>
+              <span class="card__title ways__title">{w.name}</span>
+              <span class="card__text">{w.line}</span>
+              <span class="card__go">{w.go} <Arrow /></span>
+            </a>
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
-
-    <WakeBand />
   </main>
 </Base>
 
+<script>
+  // Old anchors: /trips/#open and /trips/#charter go on to the page they meant. `replace`, so Back is not trapped.
+  const to = { '#open': '/open-party/', '#charter': '/charters/' }[location.hash];
+  if (to) location.replace(to);
+</script>
+
 <style>
-  .trips__bar { padding-block: var(--space-7); }
-  .open { padding-bottom: 0; } /* the steps' own section padding follows */
-  .open :global(.cal__empty) { padding-block: var(--space-7) 0; }
-  .open :global(.cal__empty)::before, .open :global(.cal__empty)::after { content: none; } /* the offer row above already closes with a line */
-
-  .open__line { padding-bottom: var(--space-6); max-width: 30em; }
-  .open__charter { display: inline-block; font-family: var(--font-sans); font-size: var(--fs-body); color: var(--cream-2); text-underline-offset: 0.3em; text-decoration-color: rgb(247 239 217 / 0.4); }
-
-  /* Private Charter: an ink band, edge to edge (a real background, F8). */
-  .charter { padding-block: var(--section-pad); background: var(--foot); border-block: 1px solid var(--line); }
-  .charter__grid { display: flex; flex-direction: column; }
-  .charter .charter__rail { display: contents; }
-  .charter__head { order: 1; }
-  .charter__list { order: 2; margin-top: var(--space-7); }
-  .charter__book { order: 3; margin-top: var(--space-6); }
-  .charter__book .book { width: 100%; }
-  .charter__slogan { order: 4; margin-top: var(--space-7); font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-display); font-size: var(--fs-price); line-height: 1.1; color: var(--gold); text-align: center; text-wrap: balance; }
-  .charter__eyebrow { margin-bottom: var(--space-4); color: var(--accent-soft); }
-  .charter__line { margin-top: var(--space-3); font-size: var(--fs-lede); font-weight: 700; line-height: 1.3; color: var(--cream); }
-  .charter__text { margin-top: var(--space-5); max-width: 30em; color: var(--cream); line-height: var(--lh-body); }
-  .charter__deposit { margin-top: var(--space-4); max-width: 30em; color: var(--gold-light); line-height: var(--lh-body); }
-  .charter__note { margin-top: var(--space-5); color: var(--cream-2); font-size: var(--fs-small); line-height: 1.5; }
-  .charter__benefits { margin-top: var(--space-8); }
-
-  @media (min-width: 48em) {
-    .trips__bar { padding-block: var(--space-8) var(--space-7); }
-    .trips__bar .toggle { width: 27rem; }
-    .charter .charter__rail { display: block; position: static; }
-    .charter__book { margin-top: var(--space-6); }
-    .charter__book .book { width: auto; }
-  }
-  @media (min-width: 64em) {
-    .charter__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
-    .charter .charter__rail { grid-column: 1 / span 4; grid-row: 1 / span 2; position: sticky; --hold-top: calc(var(--header-h) + var(--space-7)); }
-    .charter__list { grid-column: 6 / -1; margin-top: 0; }
-    .charter__slogan { grid-column: 6 / -1; margin-top: var(--space-6); text-align: end; }
-    .charter__book { margin-top: var(--space-7); }
-  }
+  .ways__cell { display: grid; scroll-margin-top: calc(var(--header-h) + var(--space-5)); }
+  .ways__card { padding-block: var(--space-6); }
+  .ways__title { font-size: var(--fs-stat); }
 </style>

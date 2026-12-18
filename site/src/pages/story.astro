@@ -1,8 +1,10 @@
 ---
-// /story/ (Dec 17; v23 02A "Our Story"): scenic band → "A dream turned reality." → the boat underway (our picture, photos.ts OURS) beside the
-// mission → the closing line → on to Where It Started and the crew. The family photo and the tribute are NOT
-// here: they live on /where-it-started/ only (v23). Copy: src/data/content.ts STORY (packet/12).
-// Effects by name: arrive (band), rise (heading, picture, paragraphs, closing line), line-draw (page end).
+// /story/ (Dec 17 evening; v23 02A "Our Story"): v23's order and layout: "A dream turned reality." in mustard,
+// the mission beside the boat (words left, picture right, as v23 floats it), the closing line, then Where It
+// Started and Meet the Crew as two buttons. The boat is OUR picture of her underway (photos.ts OURS; labelled
+// Rendering). The family photo and the tribute are NOT here: they live on /where-it-started/ only (v23).
+// Copy: src/data/content.ts STORY (packet/12).
+// Effects by name: arrive, pull-back + veil (band), rise (heading, picture, paragraphs, closing line), line-draw (page end).
 import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
@@ -13,17 +15,17 @@ import { STORY } from '../data/content';
 ---
 <Base band="blue" title="Our Story | Renegade Sportfishing" description="Why we rebuilt the Renegade: limited loads, top-shelf service and a family-owned crew out of H&M Landing, San Diego.">
   <main id="main">
-    <ScenicBand view="blue" eyebrow="Renegade Sportfishing" title={['Our', 'Story']} x={0.7} y={58} />
-    <section class="sec">
-      <div class="wrap">
-        <h2 class="slogan story__title" data-rise>{STORY.title}</h2>
-        <div class="duo duo--wide story__duo">
-          <div data-rise><Pic pic="underway" sizes="(min-width: 64em) 56vw, (min-width: 48em) 46vw, 100vw" /></div>
+    <ScenicBand view="blue" title="Our Story" x={0.7} y={58} />
+    <section class="v-sec">
+      <div class="wrap split split--flip split--top">
+        <div class="story__pic" data-rise><Pic pic="underway" sizes="(min-width: 64em) 44vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="split__text">
+          <h2 class="split__title split__title--gold" data-rise>{STORY.title}</h2>
           <div class="prose">
-            {STORY.parts.map((text) => <p data-rise>{text}</p>)}
+            {STORY.parts.map((text, i) => <p class:list={[i === 0 && 'story__first']} data-rise>{text}</p>)}
           </div>
+          <p class="slogan story__close" data-rise>{STORY.close}</p>
         </div>
-        <p class="slogan story__close" data-rise>{STORY.close}</p>
       </div>
     </section>
     <PageEnd links={[['/where-it-started/', 'Where It Started'], ['/crew/', 'Meet the Crew']]} />
@@ -31,11 +33,9 @@ import { STORY } from '../data/content';
 </Base>
 
 <style>
-  .story__title { color: var(--accent-soft); }
-  .story__duo { margin-top: var(--space-7); }
-  .story__close { margin-top: var(--space-8); max-width: 14em; }
-  @media (min-width: 64em) {
-    .story__duo { margin-top: var(--space-8); align-items: center; }
-    .story__close { margin-top: var(--space-9); margin-left: auto; text-align: end; }
+  .story__first { font-size: var(--fs-lede); line-height: 1.5; }
+  .story__close { margin-top: var(--space-4); font-size: var(--fs-price); max-width: 16em; }
+  @media (min-width: 48em) {
+    .story__pic { position: sticky; top: calc(var(--header-h) + var(--space-6)); }
   }
 </style>

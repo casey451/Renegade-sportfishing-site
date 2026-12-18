@@ -25,7 +25,7 @@ const data = (p: Product) => ({ 'data-avif': productSet(p, 'avif'), 'data-webp':
 ---
 <Base band="blue" title="MAXXN | Fishing Lifestyle Apparel, Coast to Coast" description="MAXXN: fishing, surf and coastal lifestyle apparel from the family behind Renegade Sportfishing. Online shop coming soon.">
   <main id="main">
-    <ScenicBand view="blue" eyebrow="Our sister brand" title="MAXXN" x={0.9} y={50} />
+    <ScenicBand view="blue" title="MAXXN" line={MAXXN.line} x={0.9} y={50} />
 
     <section class="sec mx">
       <div class="wrap mx__intro">
@@ -34,7 +34,7 @@ const data = (p: Product) => ({ 'data-avif': productSet(p, 'avif'), 'data-webp':
             <source type="image/avif" srcset={LOGO_MAXXN.avif} sizes="(min-width: 48em) 24rem, 66vw" />
             <img class="mx__logo" src={LOGO_MAXXN.src} srcset={LOGO_MAXXN.webp} sizes="(min-width: 48em) 24rem, 66vw" width={LOGO_MAXXN.w} height={LOGO_MAXXN.h} alt="MAXXN, Coast to Coast. Built on Good Times" loading="lazy" fetchpriority="low" decoding="async" />
           </picture>
-          <p class="kicker label mx__line" data-rise>{MAXXN.line}</p>
+          <p class="eyebrow label mx__line" data-rise>Our sister brand</p>
           <p class="prose" data-rise>{MAXXN.text}</p>
           <p class="notice" data-rise>{MAXXN.soon}</p>
         </div>

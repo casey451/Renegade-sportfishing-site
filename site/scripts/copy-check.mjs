@@ -48,11 +48,16 @@ const RULES = [
   { id: 'specs-link', re: /\bSpecs\b/g, src: 'Avoid: Specs (as a link)' },
   {
     id: 'experience-verb',
-    re: /\b(?:to|you|we|they|I|will|can|must|and|or|just|not)\s+experience[sd]?\b|\bexperience\s+(?:the|a|an|our|your|this|that)\b/gi,
+    re: /\b(?:to|you|we|they|I|will|can|must|and|or|just|not)\s+experience[sd]?\b/gi,
     src: 'Avoid: "experience" as a verb',
   },
+  // "Experience the …" as a command. The article is matched in lower case only: in the menu the label "The
+  // Experience" is followed by the next label, "The Boat" (Dec 17, evening), which is two names, not a sentence.
+  { id: 'experience-verb', re: /\b[Ee]xperience\s+(?:the|a|an|our|your|this|that)\b/g, src: 'Avoid: "experience" as a verb' },
   // Instead-of terms from the 02 §9 table (names are case-sensitive; the rest are not)
-  { id: 'the-boat-name', re: /\b(?:The Boat|Our Boat|The Ship|The Vessel)\b/g, src: 'Instead of The Boat / Our Boat / The Ship / The Vessel' },
+  // Dec 17, evening: "The Boat" left this rule. Casey asked for Version 23's menu by name ("The Experience, The Boat,
+  // Open Party, …"), so it is the menu's label for /renegade/; the page itself is still titled "The Renegade".
+  { id: 'the-boat-name', re: /\b(?:Our Boat|The Ship|The Vessel)\b/g, src: 'Instead of Our Boat / The Ship / The Vessel' },
   { id: 'reserve', re: /\breserve\b/gi, src: 'Instead of Reserve (Book Online, Book a Trip, Book)' },
   { id: 'get-tickets', re: /\bget tickets\b/gi, src: 'Instead of Get tickets' },
   { id: 'join-waitlist', re: /\bjoin waitlist\b/gi, src: 'Instead of Join waitlist (Join Wait List)' },

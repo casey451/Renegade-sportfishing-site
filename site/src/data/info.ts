@@ -68,7 +68,7 @@ export const INFO_GROUPS: InfoGroup[] = [
         id: 'private-charters',
         label: 'Private Charters',
         parts: [{ text: 'Your group books the whole boat. Charter deposit, cancellation and galley terms are in your charter agreement.', wait: true }],
-        link: { label: 'Charter Rates', href: '/trips/#charter', wait: true },
+        link: { label: 'Charter Rates', href: '/charters/', wait: true },
       },
       { id: 'limited-load', label: 'Limited load', parts: [{ text: 'We sell fewer spots than the boat is licensed to carry, so you get more room at the rail and in the bunks.' }] },
       { id: 'wait-list', label: 'Wait List', parts: [{ text: "Trip full? Join the Wait List and we'll call you if a spot opens.", wait: true }] },

@@ -1,0 +1,73 @@
+---
+// /open-party/ (Dec 17 evening; v23 09 "Open Party"): individual tickets. v23's order: the heading and the way to
+// a private charter → the launch special → the fee note → May–October 2027 with its rotation → the filters →
+// the departures → Pacific time. Then ours: the three steps and the wake at first light (AI-made scenery).
+// While booking is not live the departures are Jimmy's 96 PROPOSED dates (ProposedSchedule): marked as proposed
+// on every screen, no Book links, no checkout (v23's demo checkout stays out). Once `calendarLive` is true the
+// real TripCalendar takes its place and the proposed list is not rendered at all.
+// This page and /charters/ were the two panels of /trips/ until today (notes.md, Dec 17 "copy this site").
+// Step 2 names whoever really takes the payment (ACTIVE_PROVIDER: interim until BOOKING.live).
+// Effects by name: arrive, pull-back + veil (band), rise, row (each date), line-draw, press, loop + drift (wake).
+import '../styles/ui.css';
+import '../styles/page.css';
+import '../styles/motion.css';
+import Base from '../layouts/Base.astro';
+import ScenicBand from '../components/ScenicBand.astro';
+import TripCalendar from '../components/TripCalendar.astro';
+import WakeBand from '../components/WakeBand.astro';
+import LaunchBand from '../components/LaunchBand.astro';
+import ProposedSchedule from '../components/ProposedSchedule.astro';
+import Arrow from '../components/Arrow.astro';
+import { OPEN_PARTY } from '../data/content';
+import { PROPOSED } from '../data/schedule';
+import { ACTIVE_PROVIDER, calendarLive } from '../scripts/booking';
+
+// Proposed dates show only while no booking feed is live, and only while one is still ahead.
+const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);
+const proposed = !calendarLive && PROPOSED.some((p) => p.departs >= today);
+const CHECKOUT = { interim: 'Checkfront', fareharbor: 'FareHarbor', checkfront: 'Checkfront', xola: 'Xola' }[ACTIVE_PROVIDER];
+const STEPS = [
+  ['Pick a date', 'Open Party or Private Charter.'],
+  ['Pay securely', `Checkout by ${CHECKOUT}.`],
+  ['Check in', 'At H&M Landing, 2803 Emerson St.'],
+];
+---
+<Base band="out" title="Open Party Trips | Renegade Sportfishing, San Diego" description="Open-party sportfishing trips on the Renegade from H&M Landing, San Diego: overnight, full day, 1.5 day and 2 day. Limited loads.">
+  <main id="main">
+    <ScenicBand view="out" title="Open Party" line={OPEN_PARTY.line} x={0.12} y={62} />
+
+    <section class="open" id="open" aria-label="Open Party schedule">
+      <div class="wrap">
+        <p class="open__charter" data-rise><a class="quiet" href="/charters/">Looking for a private charter? <Arrow /></a></p>
+        <LaunchBand variant="card" cta={false} />
+        {proposed ? <ProposedSchedule /> : <TripCalendar />}
+      </div>
+    </section>
+
+    <section class="sec open__steps">
+      <ol class="wrap steps">
+        {STEPS.map(([title, line], i) => (
+          <li class="step" data-row data-budget="step">
+            <span class="step__n label" aria-hidden="true" data-budget-ignore>{String(i + 1).padStart(2, '0')}</span>
+            <span class="step__title serif">{title}</span>
+            <span class="step__line">{line}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <WakeBand />
+  </main>
+</Base>
+
+<style>
+  .open { padding-top: var(--space-5); }
+  .open :global(.cal__empty) { padding-block: var(--space-7) 0; }
+  .open :global(.cal__empty)::before, .open :global(.cal__empty)::after { content: none; }
+  .open__charter { display: flex; justify-content: flex-start; margin-bottom: var(--space-5); }
+  .open__charter .quiet { white-space: normal; }
+  @media (min-width: 48em) {
+    .open { padding-top: var(--space-6); }
+    .open__charter { justify-content: flex-end; }
+  }
+</style>

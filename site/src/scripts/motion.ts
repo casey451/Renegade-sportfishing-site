@@ -17,7 +17,7 @@ if (header) {
   const button = header.querySelector<HTMLButtonElement>('[data-menu-btn]');
   const menu = button && document.getElementById(button.getAttribute('aria-controls')!);
   if (button && menu) {
-    const desktop = matchMedia('(min-width: 64em)');
+    const desktop = matchMedia('(min-width: 77.5em)'); // header.css: the bar's own breakpoint
     let inerted: HTMLElement[] = [];
 
     const set = (open: boolean, refocus = true) => {
@@ -62,22 +62,9 @@ if (header) {
         }
       }
     });
-    // The menu does not exist on desktop: if the window grows past 1024px while it is open, close it.
+    // The menu does not exist on desktop: if the window grows past 1240px while it is open, close it.
     desktop.addEventListener('change', () => desktop.matches && set(false, false));
   }
-}
-
-// More (desktop nav): a native <details>; here it only learns to close (Escape, a click outside, focus leaving).
-const more = document.querySelector<HTMLDetailsElement>('[data-more]');
-if (more) {
-  const shut = (refocus = false) => {
-    if (!more.open) return;
-    more.open = false;
-    if (refocus) more.querySelector('summary')!.focus();
-  };
-  document.addEventListener('click', (e) => more.contains(e.target as Node) || shut());
-  more.addEventListener('keydown', (e) => e.key === 'Escape' && shut(true));
-  more.addEventListener('focusout', (e) => e.relatedTarget && !more.contains(e.relatedTarget as Node) && shut());
 }
 
 // iOS Safari only shows :active (`press`) if the document has a touch listener (08 §3).

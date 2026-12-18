@@ -1,5 +1,7 @@
 # Sitemap and page wireframes
 
+**Dec 17, evening: superseded for structure.** The site now follows Version 23's page list and section order (Casey: "copy this site … just better"). The map in force is `../DESIGN-DECISIONS.md` §0b and `12-v23-content.md`; `/trips/` became `/open-party/` and `/charters/` (the old address and its anchors still answer). What follows is the Dec 14 plan, kept for the record.
+
 ## Sitemap
 
 Launch (v1):

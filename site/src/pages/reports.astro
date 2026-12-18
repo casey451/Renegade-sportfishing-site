@@ -1,5 +1,5 @@
 ---
-// /reports/ (Dec 17; v23 12 "Fish Counts & Fishing Reports"): coming soon, with the bird. No sample catches, no
+// /reports/ (Dec 17; evening: v23's dashed empty panel with the bird and the schedule button; v23 12 "Fish Counts & Fishing Reports"): coming soon, with the bird. No sample catches, no
 // counts, no dashboard figures: only real trips go here once the boat is fishing (v23).
 // Effects by name: arrive, rise.
 import '../styles/ui.css';
@@ -7,30 +7,28 @@ import '../styles/page.css';
 import '../styles/motion.css';
 import Base from '../layouts/Base.astro';
 import ScenicBand from '../components/ScenicBand.astro';
-import Arrow from '../components/Arrow.astro';
 import { REPORTS } from '../data/content';
 import { BIRD } from '../data/site';
 ---
 <Base band="kelp" title="Fish Counts & Fishing Reports | Renegade Sportfishing" description="Fish counts and fishing reports from the Renegade, San Diego. Coming soon.">
   <main id="main">
-    <ScenicBand view="kelp" eyebrow="Fishing Reports" title={['Fish', 'Counts']} x={0.2} y={74} />
-    <section class="sec">
-      <div class="wrap soon">
-        <picture data-rise>
-          <source type="image/avif" srcset={BIRD.avif} sizes="(min-width: 48em) 20rem, 14rem" />
-          <img class="soon__bird" src={BIRD.src} srcset={BIRD.webp} sizes="(min-width: 48em) 20rem, 14rem" width={BIRD.w} height={BIRD.h} alt="" loading="lazy" decoding="async" />
-        </picture>
-        <h2 class="sec__title" data-rise>{REPORTS.title}</h2>
-        <p class="lede" data-rise>{REPORTS.text}</p>
-        <p data-rise><a class="quiet" href="/trips/#open">Full Schedule <Arrow /></a></p>
+    <ScenicBand view="kelp" title="Fish Counts" line={REPORTS.line} x={0.2} y={74} />
+    <section class="v-sec">
+      <div class="wrap">
+        <div class="empty" data-rise>
+          <picture>
+            <source type="image/avif" srcset={BIRD.avif} sizes="10rem" />
+            <img class="soon__bird" src={BIRD.src} srcset={BIRD.webp} sizes="10rem" width={BIRD.w} height={BIRD.h} alt="" decoding="async" />
+          </picture>
+          <h2 class="split__title">{REPORTS.title}</h2>
+          <p class="empty__text">{REPORTS.text}</p>
+          <a class="book" href="/open-party/">Full Schedule</a>
+        </div>
       </div>
     </section>
   </main>
 </Base>
 
 <style>
-  .soon { display: grid; justify-items: start; gap: var(--space-6); padding-bottom: var(--space-7); }
-  .soon__bird { display: block; width: 14rem; height: auto; }
-  .soon .sec__title { max-width: 9em; text-wrap: balance; }
-  @media (min-width: 48em) { .soon__bird { width: 20rem; } }
+  .soon__bird { display: block; width: 10rem; height: auto; opacity: 0.8; }
 </style>

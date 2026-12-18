@@ -1,8 +1,9 @@
 ---
 // Site header (05 task 4; 08 §1; DESIGN-DECISIONS §5 Header and Menu, O8, O11, O18).
-// Fixed, constant height, never hidden. Phone and tablet (under 1024 px): logo · Book · Menu, with the
-// full-screen menu (MenuOverlay) inside the header, so the header row (logo · Book · Close) stays live
-// while everything else on the page is made inert. Desktop (1024 px up): logo · nav · Book Online.
+// Fixed, constant height, never hidden. Under 1240 px: logo · Music · Book · Menu, with the full-screen menu
+// (MenuOverlay) inside the header, so the header row (logo · Book · Close) stays live while everything else on
+// the page is made inert. From 1240 px: logo · v23's eight items · Music · Book Now (Dec 17 evening: Casey,
+// "copy this site"; the eight need that much room on one line, and v23's own bar wraps to two below it).
 // Behaviour is in src/scripts/motion.ts (header sentinel and menu; DESIGN-DECISIONS §4.1). The tide-line's
 // scroll timeline is in motion.css. Copy is 02 §7: the header counts 7 words (budget 8); the Menu control
 // and the phone number are not counted (F3).
@@ -11,12 +12,11 @@ import '../styles/header.css';
 import '../styles/motion.css';
 import MenuOverlay from './MenuOverlay.astro';
 import BookingScript from './BookingScript.astro';
-import { LOGO, NAV, NAV_MORE, PHONE } from '../data/site';
+import { LOGO, NAV, PHONE } from '../data/site';
 import { bookLink, needsScript } from '../scripts/booking';
 
 const path = Astro.url.pathname;
 const current = (href: string) => path === href || path.startsWith(href);
-const inMore = NAV_MORE.some(({ href }) => current(href));
 ---
 <div class="header-sentinel" data-header-sentinel aria-hidden="true"></div>
 <header class="site-header" data-header data-budget="header">
@@ -36,20 +36,6 @@ const inMore = NAV_MORE.some(({ href }) => current(href));
             </a>
           </li>
         ))}
-        <li class="site-nav__more">
-          <!-- The rest of the site (08 §1: five items, then More). A native disclosure: it opens with no script;
-               motion.ts closes it on Escape, on a click outside and when focus leaves. -->
-          <details data-more>
-            <summary class="site-nav__link label" aria-current={inMore ? 'true' : undefined}>
-              More<svg class="site-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.25" /></svg>{inMore && <span class="site-nav__mark" aria-hidden="true"></span>}
-            </summary>
-            <ul class="more">
-              {NAV_MORE.map(({ href, label }) => (
-                <li><a class="more__link label" href={href} aria-current={current(href) ? 'page' : undefined}>{label}</a></li>
-              ))}
-            </ul>
-          </details>
-        </li>
       </ul>
     </nav>
     {PHONE && <a class="site-header__phone label" href={`tel:${PHONE.tel}`} data-budget-ignore>{PHONE.display}</a>}
@@ -59,7 +45,7 @@ const inMore = NAV_MORE.some(({ href }) => current(href));
     <button class="sound round" type="button" data-sound aria-label="Music" aria-pressed="false" hidden data-budget-ignore>
       <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 5.5h3.2L9 1.5v13l-4.8-4H1z" /><path class="sound__on" d="M12 5.2a4 4 0 0 1 0 5.6M14.4 2.8a7.4 7.4 0 0 1 0 10.4" /><path class="sound__off" d="M12.5 5.5l5 5M17.5 5.5l-5 5" /></svg>
     </button>
-    <a class="book book--head" {...bookLink()}><span>Book<span class="site-header__wide"> Online</span></span></a>
+    <a class="book book--head" {...bookLink()}><span>Book<span class="site-header__wide"> Now</span></span></a>
     <button class="menu-btn label" type="button" data-menu-btn aria-expanded="false" aria-controls="menu" data-budget-ignore>
       <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
       <span class="menu-btn__open">Menu</span><span class="menu-btn__close">Close</span>

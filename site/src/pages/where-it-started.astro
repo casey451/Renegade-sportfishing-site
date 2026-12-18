@@ -1,5 +1,5 @@
 ---
-// /where-it-started/ (Dec 17; v23 02B): the ONLY page with the 1970s family photo, Jimmy's first-person account
+// /where-it-started/ (Dec 17; v23 02B; evening: v23's split, photo left and words right, photo first on phones): the ONLY page with the 1970s family photo, Jimmy's first-person account
 // and the tribute to Uncle Burnt. Every word in STARTED is Jimmy's, exact (src/data/verbatim.json; the copy check
 // fails if one is missing or altered). The photo is shown whole, in its own colour and borders, and on phones it
 // and its caption come before the text (v23). The tribute sits under a fine divider and a quiet brass heading,
@@ -15,12 +15,12 @@ import { STARTED } from '../data/content';
 ---
 <Base band="kelp" title="Where It Started | Renegade Sportfishing" description="Generations of sea dwellers: the family, the 1970s tackle shop and the uncle behind Renegade Sportfishing.">
   <main id="main">
-    <ScenicBand view="kelp" eyebrow="Renegade Sportfishing" title={['Where It', 'Started']} x={0.4} y={70} />
-    <section class="sec">
-      <div class="wrap duo started">
-        <div data-rise><Pic pic="family" caption={STARTED.caption} sizes="(min-width: 64em) 40vw, (min-width: 48em) 46vw, 100vw" /></div>
-        <div class="duo__text">
-          <h2 class="h-serif started__title" data-rise>{STARTED.title}</h2>
+    <ScenicBand view="kelp" title="Where It Started" x={0.4} y={70} />
+    <section class="v-sec">
+      <div class="wrap split split--top started">
+        <div class="started__pic" data-rise><Pic pic="family" caption={STARTED.caption} sizes="(min-width: 64em) 44vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div class="split__text">
+          <h2 class="split__title split__title--gold" data-rise>{STARTED.title}</h2>
           <p class="lede" data-rise>{STARTED.account[0]}</p>
           <div class="prose">
             {STARTED.account.slice(1).map((text) => <p data-rise>{text}</p>)}
@@ -39,13 +39,13 @@ import { STARTED } from '../data/content';
 </Base>
 
 <style>
-  .started__title { color: var(--accent-soft); }
-  .tribute { display: grid; gap: var(--space-5); margin-top: var(--space-7); padding-top: var(--space-7); max-width: 34em; }
+  .tribute { display: grid; gap: var(--space-4); margin-top: var(--space-5); padding-top: var(--space-6); max-width: 34em; }
   .tribute__title { color: var(--accent-soft); }
   .tribute__text { font-family: var(--font-letter); font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.3125rem); line-height: 1.5; } /* v23: the tribute is set as a letter, in Georgia */
   .tribute__farewell { font-family: var(--font-letter); font-style: italic; font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.3125rem); line-height: 1.5; color: var(--cream); }
   .tribute__sign { font-family: var(--font-letter); font-size: 1.125rem; color: var(--gold); }
-  @media (min-width: 64em) {
-    .started > :first-child { position: sticky; top: calc(var(--header-h) + var(--space-7)); }
+  .started :global(.pic__cap) { font-style: italic; } /* v23 sets the caption in italics: Jimmy's own line under his photo */
+  @media (min-width: 48em) {
+    .started__pic { position: sticky; top: calc(var(--header-h) + var(--space-6)); }
   }
 </style>
