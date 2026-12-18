@@ -14,8 +14,9 @@
 // 10. Jimmy's exterior boat rendering is on no page and not in public/ (Casey, Dec 17: "Dont use this. Use the
 //     images we made."); home 02, /renegade/ and /story/ each show our own boat picture, labelled "Rendering".
 // 11. The livery (Casey, Dec 17: "Make sure the other renderings of the boat on other pages match"): every picture
-//     of our boat a page asks for is a livery version: hero posters v4 or later, /boat/ pictures v2 or later, hero
-//     loops v3 or later. No older boat file is left in public/. Every picture on every page comes from a folder
+//     of our boat a page asks for is a livery version, and since Dec 18 the stacked one (Casey: "put the bird part under renegade on the
+//     bottom and have it more positioned like Jimmy did"): hero posters v5 or later, /boat/ pictures v3 or later,
+//     hero loops v4 or later. No older boat file is left in public/. Every picture on every page comes from a folder
 //     this check knows (LIVERY_FOLDERS: which show the boat and which do not), so a new one cannot slip past it.
 // 13. Version 51 (Dec 18, packet/13-v51-changes.md): the three originals in ../art/v51/ are untouched; Jimmy's new
 //     exterior rendering is on no page; the drone and Captain Johnny are where v51 puts them; every proposed trip
@@ -141,10 +142,11 @@ if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/
 
 // 11
 // Where pictures live, and whether the boat's outside is in them. A folder that shows the boat names the first
-// version that carries the livery. Looked at one by one on Dec 17 (notes.md "Dec 17, the livery").
+// version that carries the livery as it is now: the lockup stacked on the hull (RENEGADE, the bird under it, COAST
+// TO COAST) and centred on the aft-cabin panel. Looked at one by one on Dec 18 (notes.md "Dec 18, the livery stacked").
 const LIVERY_FOLDERS = {
-  '/hero/': { boat: true, from: 4, what: 'hero posters' },          // {scene}-{l|p}{width}.vN; wx-* and sea-* are masks, no picture
-  '/boat/': { boat: true, from: 2, what: 'our boat pictures' },     // bow, at-rest, underway
+  '/hero/': { boat: true, from: 5, what: 'hero posters' },          // {scene}-{l|p}{width}.vN; wx-* and sea-* are masks, no picture
+  '/boat/': { boat: true, from: 3, what: 'our boat pictures' },     // bow, at-rest, underway
   '/plates/': { boat: false },                                       // sea-and-sky scenery, the wake, the closing pictures
   '/v51/': { boat: false },                                          // Version 51: the drone, Captain Johnny (his new exterior boat is barred by check 13)
   '/v23/': { boat: false },                                          // Jimmy's galley, bunk room, people, MAXXN (his exterior boat is barred by check 10)
@@ -167,14 +169,14 @@ for (const [page, html] of Object.entries(pages)) {
     if (!rule.boat || /^(wx-|sea-)/.test(name)) continue;
     boatRefs++;
     const v = Number(/\.v(\d+)$/.exec(name)?.[1]);
-    if (!(v >= rule.from)) fail(`${page}: ${url} is a picture of the boat from before the livery (${rule.what} must be v${rule.from} or later)`);
+    if (!(v >= rule.from)) fail(`${page}: ${url} is a picture of the boat from before the stacked livery (${rule.what} must be v${rule.from} or later)`);
     seenBoat.set(`${folder}${name.replace(/\{s\}/, '{scene}').replace(/-?\d+\.v\d+$/, '')}`, (seenBoat.get(`${folder}${name.replace(/\{s\}/, '{scene}').replace(/-?\d+\.v\d+$/, '')}`) ?? new Set()).add(page));
   }
-  for (const [url, v] of html.matchAll(/[\w./:-]*\.[lp]\.v(\d+)\.(?:av1|hevc|h264)\.mp4/g)) if (!/wake-/.test(url) && Number(v) < 3) fail(`${page}: ${url} is a hero loop from before the livery (v3 or later)`);
+  for (const [url, v] of html.matchAll(/[\w./:-]*\.[lp]\.v(\d+)\.(?:av1|hevc|h264)\.mp4/g)) if (!/wake-/.test(url) && Number(v) < 4) fail(`${page}: ${url} is a hero loop from before the stacked livery (v4 or later)`);
   if (/\/gallery\/stand-in\//.test(html)) fail(`${page}: a stand-in gallery picture (the old boat) is on a real page; they are for the lab only`);
 }
-for (const f of readdirSync(join(root, 'public/hero'))) { const v = /-[lp]\d+\.v(\d+)\.(?:avif|webp)$/.exec(f); if (v && Number(v[1]) < 4) fail(`public/hero/${f}: a poster from before the livery is still in public/`); }
-for (const f of readdirSync(join(root, 'public/boat'))) { const v = /\.v(\d+)\.(?:avif|webp)$/.exec(f); if (!v || Number(v[1]) < 2) fail(`public/boat/${f}: a boat picture from before the livery is still in public/`); }
+for (const f of readdirSync(join(root, 'public/hero'))) { const v = /-[lp]\d+\.v(\d+)\.(?:avif|webp)$/.exec(f); if (v && Number(v[1]) < 5) fail(`public/hero/${f}: a poster from before the stacked livery is still in public/`); }
+for (const f of readdirSync(join(root, 'public/boat'))) { const v = /\.v(\d+)\.(?:avif|webp)$/.exec(f); if (!v || Number(v[1]) < 3) fail(`public/boat/${f}: a boat picture from before the stacked livery is still in public/`); }
 if (existsSync(join(dist, 'gallery/stand-in'))) fail('dist/gallery/stand-in/ exists: the stand-in pictures of the old boat must not be in a normal build');
 if (!boatRefs) fail('the livery check found no picture of the boat on any page: its pattern is broken');
 if (!failed) ok(`livery: ${boatRefs} references to pictures of the boat on ${Object.keys(pages).length} pages, every one a livery version (${[...seenBoat].map(([k, v]) => `${k} on ${[...v].join(' ')}`).join('; ')})`);

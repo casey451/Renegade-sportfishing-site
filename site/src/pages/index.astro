@@ -184,7 +184,9 @@ const localBusiness = {
     .wide { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
     .wide :global(.pic) { align-self: center; }
     .wide :global(.card__body) { align-content: center; border-left: var(--hairline); }
-    .lead__pic { aspect-ratio: 16 / 9; }
+    /* tablets show the upright bow picture: 3:2 and low enough that the hull's lettering is whole (v3 stills, Dec 18) */
+    .lead__pic { aspect-ratio: 3 / 2; }
+    .lead__pic :global(.shot__img) { object-position: 50% 61%; }
   }
   @media (min-width: 64em) {
     .family__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }

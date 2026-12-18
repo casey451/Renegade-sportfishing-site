@@ -142,8 +142,9 @@ export const picSrc = (p: Pic) => `${p.dir ?? '/v23/'}${p.name}-${p.widths[Math.
 // they are shown at, so Pic shows OURS whole like any other picture. When real photographs of the finished boat
 // arrive, they replace these.
 const BOAT_DIR = '/boat/';
-/** v2 (Dec 17): the boat carries the Renegade's livery (scripts/boat/livery.py). No page may ask for a v1 boat picture. */
-export const BOAT_V = 'v2';
+/** v3 (Dec 18): the livery stacked on the hull as Jimmy stacks it and centred on the aft-cabin panel (scripts/boat/livery.py).
+ *  v2 (Dec 17) ran the bird beside the word. No page may ask for an older boat picture. */
+export const BOAT_V = 'v3';
 export const OURS = {
   /** /renegade/: the whole boat lying to at golden hour, the city far off (the hero's dusk picture). */
   rest: { name: 'at-rest', dir: BOAT_DIR, v: BOAT_V, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade lying to on calm water at golden hour, the San Diego skyline far off', made: 'ai', rendering: true },

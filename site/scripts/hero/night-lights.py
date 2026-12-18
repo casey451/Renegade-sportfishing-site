@@ -35,7 +35,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 SITE = Path(__file__).resolve().parents[2]
-VIDEO = SITE / "public" / "hero" / "video" / "renegade-livery-upload"
+VIDEO = SITE / "public" / "hero" / "video" / "renegade-livery-v4-upload"
 OUT = SITE / "src" / "data" / "hero-lights.json"
 SIZE = {"p": (720, 1280), "l": (1920, 1080)}
 STEP = 3      # every third frame is kept (8 a second); lights.ts eases between them
@@ -157,7 +157,7 @@ def track(fs: np.ndarray, boat) -> np.ndarray:
 
 data = {"fps": 24}
 for plate, (w, h) in SIZE.items():
-    fs = frames(VIDEO / f"night-clear.{plate}.v3.h264.mp4", w, h)
+    fs = frames(VIDEO / f"night-clear.{plate}.v4.h264.mp4", w, h)
     galley, wheel, stern, keel, boat, length = find(fs[0])
     T, raw = track(fs, boat)
     n = np.array([w, h], np.float64)

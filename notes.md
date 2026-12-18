@@ -989,3 +989,38 @@ Under the picture: the place, the full logo (whole, his artwork scaled), the hea
 - The lights with the real loops (lab build, `PUBLIC_MEDIA_BASE=/hero/video/`), Chrome and WebKit, 390 and 1440: on the windows and the stern at 0.5, 2.6, 3.2, 5.0, 5.2, 6.4 and 7.4 s of the loop, every colour looked at; pause holds the loop, the lights and the colour; by day the chunk is not fetched. Scroll trace of the night hero (4× CPU, software GPU): 7 and 8 of about 1530 frames dropped, no long task.
 - Stills: `/mnt/user-data/outputs/v51-review/`.
 - **Not checked:** a real phone (the blend of the stern light over a playing loop is small, but a phone's GPU is the judge); the lights against a live night reading from the Worker (the lab's readings are the same shape); in headless WebKit the loop sometimes stalls, as noted on Dec 17, so the drift correction was watched in Chrome only.
+
+## Dec 18, the livery stacked (Casey, 09:48, with a phone screenshot of the live hero)
+Casey: "Make the logo on the top of the boat more centered on that section and put the bird part under renegade on the bottom and have it more positioned like Jimmy did". Jimmy's layout is his Version 51 rendering (`art/v51/renegade-offshore-antennas.webp`) and `art/v23/boat.webp`; both untouched.
+
+### What changed on the boat
+- **Hull side.** One stacked lockup, as Jimmy stacks it: the brush RENEGADE on top, the bird between its two mustard wedges centred under the word, COAST TO COAST under that. It sits forward, between the rub rail and the bow's spray rail, about 0.7 of the hull side's depth high (Jimmy's is 0.66 of his hull's depth in v23 and 0.75 in v51). Dec 17's version ran the bird and the line beside the word; that is retired.
+- **Aft cabin.** The same lockup, small, centred on the panel: across, between the last window's frame and the pipe; up and down, between the fitting under the roof and the vent strip; its lines follow the panel's own (the vent strip's slope). On Casey's phone it had been hard against the window, 28 px left of centre in the 2160 px still.
+- Same pieces, same paint: `wordmark.png`, `bird.png`, the wedges and COAST TO COAST lifted from `boat.webp`, multiplied into each picture so the hull's light shows through. Nothing retyped, redrawn, AI-edited or generated; nothing spent.
+- `site/scripts/boat/livery.py`: `band()` (side by side) is gone; `stack()` is the one lockup, used on hull and cabin; a layout is now the lockup's centre, height and slope (`DRIFT`, `MASTER`).
+
+### Decided, and why
+1. **Scaled against the hull's depth, not its length.** Jimmy's hull is short and tall, and his block is 42% of its length. Ours is long and low: at his share of the depth the block is about 17% of the length. Matching his length would have meant either running over the rub rail and the boot stripe or stretching his artwork sideways, and the rule is that the artwork is only laid in perspective. So it reads as his stack at his weight on the hull's side, on a longer boat.
+2. **Forward, but aft of where the spray rail closes in.** His block's middle is 23% of the hull's length from the bow; ours is about 32%. Further forward the wedge between the rub rail and the spray rail is too shallow for the stack at this size; COAST TO COAST now sits just over the spray rail, as his sits just over his chine line.
+3. **The cabin lockup is a little smaller than Dec 17's** (72 px high in the 3840 still, was 82; 54 on the phone still, was 56) so it has air on all four sides of the panel instead of touching the fitting and the vents.
+4. **The through-hull fitting on the phone takes is no longer painted out.** Dec 17 removed it because the bird landed on it. The lockup is now forward of it, so the boat keeps her own detail.
+5. **Home, tablets (768 to 1023 px): the Explore board's boat picture is 3:2, set lower** (`.lead__pic`, was 16:9). At 16:9 the upright bow picture was cut through the hull's lettering. The `bow-p` crop moved 25 px aft in the master for the same reason: the stack whole inside it with room at the right.
+
+### New versions (nothing overwritten)
+- Hero loops **v4** (`CLIP_VERSION`, `SEA_CLIP_VERSION`): 24 scene loops and 6 rougher-water loops, the settings of v3. Final encodes `/home/claude/rw/final/*.v4.*.mp4`, manifest `manifest-livery-v4.json`. Lettered with the tracks of Dec 17 (`/home/claude/rw/livery/`; v3's frames are kept in `out3/`).
+- Posters **v5** (`STILL_VERSION`), frame 1 of each v4 loop; `hero-placeholders.json` re-made.
+- Boat stills **`/boat/` v3** (`BOAT_V`): bow-l, bow-p, underway, at-rest, from `art/processed/renegade-master-landscape-livery-v3.webp` and `art/boat/at-rest-golden-livery-v3.webp`.
+- `CLIP_DIR` is `renegade-livery-v4-upload/`, `SEA_CLIP_DIR` its `renegade-choppy-clips/`. `npm run test:v23` check 11 and `npm run test:scene` now ask for posters v5+, `/boat/` v3+, loops v4+.
+- `hero-sky.json` and `hero-lights.json` measured again on the v4 loops.
+
+### Upload, before this can ship
+**The v4 loops are not on R2. `build` must not go to `main` until they are** (production would show posters and no loop). Folder: `/home/claude/rw/upload/renegade-livery-v4-upload/` (30 files: 24, and 6 in `renegade-choppy-clips/`), copied to `/mnt/user-data/outputs/renegade-livery-v4-upload/`. Casey drags the whole folder into `hero/renegade-hero-videos/` on R2; then all 30 are checked for `206` and `video/mp4`; then `main`, with Casey's yes.
+
+### Checked
+- Every loop, by eye: six frames spread through each of the ten lettered loops, twelve lettering-centred zooms of the four desktop loops most at risk (day, dusk, night, rough water), and frames pulled back out of the final AV1 and HEVC encodes of all ten. The lockup holds its distance from the rub rail and the spray rail in every one. Measured through every second frame: on the phone loops the lettering's distance from the rail varies by 0.3 to 0.8 px (sd) while the boat travels up to 47 px; the desktop measure is noisier (it reads the rail's shadow) and the zooms are the check there.
+- `sky-bounds.py` and `night-lights.py` run again on the v4 loops, debug sheets looked at: the sky limits moved by a step here and there (encode noise; the boat is the same boat), three wheelhouse panes, three galley windows and the stern's waterline found and held in every tile, both plates.
+- `npm run build && npm test` (CHROME_PATH=/usr/bin/google-chrome): exit 0. Scene (30 posters, 30 v4 loops against their codecs strings, 107 labelled pictures, sky and lights data), v23 checks 1 to 13 (check 11: 41 references to the boat on 21 pages, all stacked-livery versions), worker, word budget, copy check, axe, /book/, Lighthouse CI.
+- `node scripts/v23/review.mjs` on a build with the local loops (`PUBLIC_MEDIA_BASE=/hero/video/`), Chrome and WebKit: all pages and widths clean. Home with the v4 loops playing at 390, 412 and 1440, day and night: the night lights still sit on the panes and the stern.
+- Stills: `/mnt/user-data/outputs/livery-v4-review/`.
+- **Not checked:** a real phone; the files on R2 (not uploaded yet).
+- **Found, not changed:** the hero posters have never carried the IPTC "generated" label inside the file (v4 did not, v5 does not; `finalize.py` writes none), though CLAUDE.md says the hero's files keep it. The `/boat/` stills and the scenery do carry it and are checked. The loops' labels were the C2PA box R2 added. Worth a decision: label the posters in `finalize.py` and add them to the `test:scene` check.

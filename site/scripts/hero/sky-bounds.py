@@ -34,11 +34,11 @@ VIDEO = SITE / "public" / "hero" / "video"
 OUT = SITE / "src" / "data" / "hero-sky.json"
 # picture -> folder under public/hero/video/ (CLIP_DIR and SEA_CLIP_DIR in src/data/scenes.ts)
 PICTURES = {
-    "day-clear": "renegade-livery-upload",
-    "day-overcast": "renegade-livery-upload",
-    "dusk-clear": "renegade-livery-upload",
-    "night-clear": "renegade-livery-upload",
-    "day-overcast-choppy": "renegade-livery-upload/renegade-choppy-clips",
+    "day-clear": "renegade-livery-v4-upload",
+    "day-overcast": "renegade-livery-v4-upload",
+    "dusk-clear": "renegade-livery-v4-upload",
+    "night-clear": "renegade-livery-v4-upload",
+    "day-overcast-choppy": "renegade-livery-v4-upload/renegade-choppy-clips",
 }
 SIZE = {"p": (720, 1280), "l": (1920, 1080)}
 MX, MY = 0.014, 0.01  # margin kept clear of the measured outline, as fractions of the plate's width and height
@@ -99,7 +99,7 @@ def steps(top: np.ndarray, side: str) -> list[list[float]]:
 data: dict[str, dict] = {"p": {}, "l": {}}
 for name, folder in PICTURES.items():
     for plate, (w, h) in SIZE.items():
-        file = VIDEO / folder / f"{name}.{plate}.v3.h264.mp4"
+        file = VIDEO / folder / f"{name}.{plate}.v4.h264.mp4"
         top = outline(file, w, h)
         data[plate][name] = {"left": steps(top, "left"), "right": steps(top, "right")}
         print(name, plate, "left", data[plate][name]["left"][-3:], "right", data[plate][name]["right"][-3:])

@@ -153,9 +153,9 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
           const file = new URL(`../public/hero/${key}-${plate}${w}.${STILL_VERSION}.${format}`, import.meta.url);
           if (!existsSync(file)) fail(`missing poster ${file.pathname}`);
         }
-  // the livery (Dec 17): posters are v4 or later, loops v3 or later; nothing older may be named again
-  if (!(Number(STILL_VERSION.slice(1)) >= 4)) fail(`STILL_VERSION ${STILL_VERSION}: the posters with the livery start at v4`);
-  for (const key of PICTURES) if (!(Number(clipVersion(key).slice(1)) >= 3)) fail(`${key}: loop version ${clipVersion(key)}: the loops with the livery start at v3`);
+  // the livery, stacked on the hull (Dec 18): posters are v5 or later, loops v4 or later; nothing older may be named again
+  if (!(Number(STILL_VERSION.slice(1)) >= 5)) fail(`STILL_VERSION ${STILL_VERSION}: the posters with the stacked livery start at v5`);
+  for (const key of PICTURES) if (!(Number(clipVersion(key).slice(1)) >= 4)) fail(`${key}: loop version ${clipVersion(key)}: the loops with the stacked livery start at v4`);
   for (const name of ['wx-boat-l.v1.webp', 'wx-boat-p.v1.webp', 'wx-noise.v1.webp'])
     if (!existsSync(new URL(`../public/hero/${name}`, import.meta.url))) fail(`missing public/hero/${name} (python3 -I scripts/hero/wx-assets.py)`);
   // the effects: nothing animates outside the no-preference block, and the lightning stays under 3 flashes a second

@@ -3,12 +3,17 @@
 have to look like this one", then, asked which part: "The boat's paint job").
 
 What goes on the boat, as on Jimmy's Version 23 rendering (../art/v23/boat.webp):
-  hull         the brush RENEGADE in black, then the bird between its two mustard wedges over COAST TO COAST,
-               on the hull side below the rub rail, well forward (Casey, Dec 17: "the graphic needs to be moved more
-               forward"): from under the front of the wheelhouse, in the wedge above the bow's spray rail, to midships.
-               The rendering stacks the three on a tall hull side; ours is a long low one, so they run side by
-               side, the arrangement the rendering itself uses on its cabin band.
-  aft cabin    the small stacked lockup, on the clean panel aft of the cabin windows (the rendering has it there).
+  hull         one lockup, stacked as Jimmy stacks it (Casey, Dec 18, with a screenshot of the hero: "put the bird
+               part under renegade on the bottom and have it more positioned like Jimmy did"): the brush RENEGADE in
+               black on top, the bird between its two mustard wedges centred under the word, COAST TO COAST under
+               that. On the hull side below the rub rail, toward the bow, in the wedge above the bow's spray rail,
+               about 0.7 of the hull side's depth high, the scale Jimmy gives it against his hull (his Version 51
+               rendering, ../art/v51/renegade-offshore-antennas.webp, and boat.webp). Ours is a longer, lower hull,
+               so the block is shorter along it than his; nothing is stretched to make up for that.
+               (Dec 17's version ran the bird beside the word. Retired.)
+  aft cabin    the same lockup, small, centred on the clean panel aft of the cabin windows: across, between the
+               last window and the pipe; up and down, between the fitting under the roof and the vent strip
+               (Casey, Dec 18: "Make the logo on the top of the boat more centered on that section").
   rub rail     and boot stripe: green becomes black (the real boat has no green on her).
 
 Jimmy's own artwork, nothing retyped or redrawn (../art/v23/, read only, never written):
@@ -24,9 +29,9 @@ Paint, not a sticker: the mattes are multiplied into the picture, so the hull's 
 playing on it and the picture's grain all show through, and the edges are as soft as the picture's own.
 
 Usage (from site/):  python3 -I scripts/boat/livery.py [--only master,rest]
-  master  ../art/master/renegade-master-landscape-v1.webp  ->  ../art/processed/renegade-master-landscape-livery-v2.webp
+  master  ../art/master/renegade-master-landscape-v1.webp  ->  ../art/processed/renegade-master-landscape-livery-v3.webp
           (the old serif name ChatGPT put on that master is painted out first, as letter-hull.py did)
-  rest    ../art/boat/at-rest-golden-blank.webp            ->  ../art/boat/at-rest-golden-livery-v2.webp
+  rest    ../art/boat/at-rest-golden-blank.webp            ->  ../art/boat/at-rest-golden-livery-v3.webp
           (the dusk loop's start still, Runway round 3 "still-golden-l", scaled to 3840, no lettering)
 Then scripts/boat/make_boat.py cuts the pages' pictures from those two. The hero loops are lettered frame by
 frame with the same mattes and paint (outside the repo: /home/claude/rw/livery/, notes.md "Dec 17, the livery").
@@ -125,22 +130,9 @@ def block():
     return k[:bottom], m[:bottom]
 
 
-def band(gap=180):
-    """The hull: RENEGADE, then the block beside it."""
-    word = _fit(pieces()[0], WORD_W)
-    k2, m2 = block()
-    h, w = word.shape[0], WORD_W + gap + k2.shape[1]
-    k = np.zeros((h, w), np.float32)
-    m = np.zeros_like(k)
-    _put(k, word, 0, 0)
-    y = (h - k2.shape[0]) // 2 - 10
-    _put(k, k2, WORD_W + gap, y)
-    _put(m, m2, WORD_W + gap, y)
-    return k, m
-
-
 def stack(tuck=70):
-    """The small lockup: RENEGADE over the block."""
+    """The lockup, on the hull and on the aft cabin alike (v51, Dec 18): RENEGADE over the block, the bird
+    centred under the word, as Jimmy stacks them."""
     word = _fit(pieces()[0], WORD_W)
     k2, m2 = block()
     w, h = max(WORD_W, k2.shape[1]), word.shape[0] + k2.shape[0] - tuck
@@ -153,12 +145,14 @@ def stack(tuck=70):
 
 
 # ---- onto a picture --------------------------------------------------------------------------------------
-def quad(x0, ytop, h, aspect, slope, taper, fore):
-    """Top-left corner, height there, the lockup's width over height, the top edge's fall going aft (dy/dx),
-    how much the hull side narrows by the aft end, and how much the view shortens the hull's length."""
+def quad(cx, cy, h, aspect, slope, taper, fore):
+    """The lockup's centre, its height at the forward end, its width over height, the top edge's fall going aft
+    (dy/dx), how much the side narrows by the aft end, and how much the view shortens its length."""
     length = h * aspect * fore
-    x1, y1 = x0 + length, ytop + slope * length
-    return [(x0, ytop), (x1, y1), (x1, y1 + h * taper), (x0, ytop + h)]
+    x0, x1 = cx - length / 2, cx + length / 2
+    y0 = cy - h / 2 - slope * length / 2 * (1 + taper) / 2 + h * (1 - taper) / 4  # so the middle of the quad is (cx, cy)
+    y1 = y0 + slope * length
+    return [(x0, y0), (x1, y1), (x1, y1 + h * taper), (x0, y0 + h)]
 
 
 def warp(shape, mats, q):
@@ -177,14 +171,14 @@ def warp(shape, mats, q):
 
 def mattes(shape, lay):
     """(black, mustard) for a whole picture. lay: {'hull': {...}, 'cabin': {...}} in that picture's pixels."""
-    kb, mb = band()
-    c = lay['hull']
-    k, m = warp(shape, [kb, mb], quad(c['x0'], c['ytop'], c['h'], kb.shape[1] / kb.shape[0], c['slope'], c['taper'], c['fore']))
-    if lay.get('cabin'):
-        ks, ms = stack()
-        c = lay['cabin']
-        k2, m2 = warp(shape, [ks, ms], quad(c['x0'], c['ytop'], c['h'], ks.shape[1] / ks.shape[0], c['slope'], c['taper'], c['fore']))
-        k, m = np.maximum(k, k2), np.maximum(m, m2)
+    ks, ms = stack()
+    k = np.zeros(shape, np.float32)
+    m = np.zeros(shape, np.float32)
+    for part in ('hull', 'cabin'):
+        c = lay.get(part)
+        if c:
+            k2, m2 = warp(shape, [ks, ms], quad(c['cx'], c['cy'], c['h'], ks.shape[1] / ks.shape[0], c['slope'], c['taper'], c['fore']))
+            k, m = np.maximum(k, k2), np.maximum(m, m2)
     return k, m
 
 
@@ -208,14 +202,14 @@ def paint(im, k, m):
 # ---- the hero's stills (the loops' day pictures): where the livery sits, in each still's own pixels ------------
 # landscape 3840 x 2160, phone 2160 x 3840 (/home/claude/rw/renegade-drift-{landscape,phone}.jpg)
 DRIFT = {
-    'l': dict(hull=dict(x0=1900, ytop=1342, h=86, slope=0.0135, taper=0.93, fore=0.88),
-              cabin=dict(x0=2754, ytop=987, h=82, slope=0.004, taper=0.98, fore=0.9)),
-    'p': dict(hull=dict(x0=620, ytop=1887, h=72, slope=0.012, taper=0.93, fore=0.88),
-              cabin=dict(x0=1268, ytop=1613, h=56, slope=0.004, taper=0.98, fore=0.9)),
+    'l': dict(hull=dict(cx=2175, cy=1389, h=142, slope=0.022, taper=0.93, fore=0.88),
+              cabin=dict(cx=2873, cy=1027, h=72, slope=0.045, taper=0.98, fore=0.9)),
+    'p': dict(hull=dict(cx=860, cy=1927, h=112, slope=0.019, taper=0.93, fore=0.88),
+              cabin=dict(cx=1372, cy=1640, h=54, slope=0.03, taper=0.98, fore=0.9)),
 }
 # the underway master, 3840 x 1920
-MASTER = dict(hull=dict(x0=1700, ytop=1389, h=118, slope=0.012, taper=0.88, fore=0.88),
-              cabin=dict(x0=2640, ytop=1001, h=82, slope=0.075, taper=0.97, fore=0.9))
+MASTER = dict(hull=dict(cx=1985, cy=1449, h=160, slope=0.03, taper=0.9, fore=0.88),
+              cabin=dict(cx=2762, cy=1043, h=78, slope=0.075, taper=0.97, fore=0.9))
 
 
 def _soften(k, m, s):
@@ -255,7 +249,7 @@ def master():
     region[1150:1700, 1100:3750] = 1  # the hull; the sea outside it keeps its colour
     k, m = _soften(*mattes((h, w), MASTER), 0.8)
     out = paint(degreen(im, cv2.GaussianBlur(region, (0, 0), 8)), k, m)
-    path = os.path.join(ROOT, 'art', 'processed', 'renegade-master-landscape-livery-v2.webp')
+    path = os.path.join(ROOT, 'art', 'processed', 'renegade-master-landscape-livery-v3.webp')
     Image.fromarray(np.clip(out[..., ::-1] + 0.5, 0, 255).astype(np.uint8)).save(path, quality=93, method=6)
     print(path, os.path.getsize(path) // 1024, 'KB', file=sys.stderr)
 
@@ -268,7 +262,7 @@ def rest():
     region[1150:1560, 1400:3720] = 1
     k, m = _soften(*mattes((h, w), DRIFT['l']), 0.7)
     out = paint(degreen(im, cv2.GaussianBlur(region, (0, 0), 8)), k, m)
-    path = os.path.join(ROOT, 'art', 'boat', 'at-rest-golden-livery-v2.webp')
+    path = os.path.join(ROOT, 'art', 'boat', 'at-rest-golden-livery-v3.webp')
     Image.fromarray(np.clip(out[..., ::-1] + 0.5, 0, 255).astype(np.uint8)).save(path, quality=93, method=6)
     print(path, os.path.getsize(path) // 1024, 'KB', file=sys.stderr)
 
