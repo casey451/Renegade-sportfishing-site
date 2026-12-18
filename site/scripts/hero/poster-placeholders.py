@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 SITE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VERSION = 'v3'  # STILL_VERSION in src/data/scenes.ts
+VERSION = 'v4'  # STILL_VERSION in src/data/scenes.ts
 SHOWN = {'dawn': 'dusk-clear', 'day': 'day-clear', 'dusk': 'dusk-clear', 'night': 'night-clear'}
 FILE = {'l': 'l1920', 'p': 'p1080'}
 
