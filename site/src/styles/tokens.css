@@ -138,6 +138,11 @@
    Below 1440px, and for anyone with a larger default text size, the browser's own size stands. */
 html { font-size: clamp(100%, 1.1111vw, 133.34%); }
 
+/* Phones: a 56 px bar (Dec 17, 21:04, Casey's phone: the 64 px bar and its 40 px controls read oversized) */
+@media (max-width: 47.99em) {
+  :root { --header-h: 3.5rem; }
+}
+
 /* Tablet: 8 columns */
 @media (min-width: 48em) {
   :root {

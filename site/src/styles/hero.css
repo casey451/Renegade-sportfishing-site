@@ -6,7 +6,12 @@
    boot.js); both sit well in a wide panel:
      16:9  the hull spans x 35.9–96.3% and the boat y 4–72% of the plate: the panel is never taller than 0.89 of
            its width, and the plate is pushed right (--hero-pos), so bow and stern are both in;
-     9:16  the boat spans x 11.5–92% and y 23–53%: the panel is at least 0.58 of its width tall. */
+     9:16  the boat spans x 11.5–92% and y 22–55% of the plate (0.59 of its width, antennas to waterline, in
+           every scene; the rougher-water loop sits lowest). The panel is 0.72 to 0.88 of its width tall, so there
+           is sky over the antennas and clear water under the hull (Casey, Dec 17, 21:04: "Water is cut off").
+   Nothing is laid on the picture under the split: the readout and the pause button sit in a slim row under it.
+   The full logo is no longer in the hero (Casey, 21:06: "We dont need renegade in the top and below the image"):
+   the header's logo is the brand mark of every first screen. No "Rendering" label on it (Casey, 21:07). */
 
 .hero {
   position: relative;
@@ -23,8 +28,11 @@
 /* ---------- the picture ---------- */
 .hero__pic {
   position: relative;
-  /* upright (the 9:16 plate): tall enough for its boat, antennas to waterline (58vw), never most of a short screen */
-  height: min(max(clamp(13rem, 31svh, 22rem), 58vw), 78svh);
+  /* upright (the 9:16 plate): what the first screen has left once the header, the row under the picture, the
+     headline, the promise and both buttons are in it (--hero-rest), but never under 72vw (the whole boat with
+     sky and water; the buttons then start below the fold of a short phone) and never over 88vw */
+  height: clamp(72vw, 100svh - var(--hero-rest), 88vw);
+  --hero-rest: 25.25rem;
   overflow: clip;
   background: var(--hero-ph-p, var(--black)); /* scene-coloured gradient behind the still while it loads */
   --hero-pos: 52% 32%;
@@ -87,42 +95,46 @@
 .hero__veil { background: var(--ink); opacity: 0; }
 /* The seam: where the picture meets the black of the copy. Phones: its foot sinks into the panel below.
    Wide: its left edge does. Short, and clear of the hull. */
-.hero__seam { background: linear-gradient(rgb(0 0 0 / 0) 82%, rgb(0 0 0 / 0.55) 94%, #000); }
+.hero__seam { background: linear-gradient(rgb(0 0 0 / 0) 90%, rgb(0 0 0 / 0.5) 97%, #000); }
 
-/* On the picture: pause (bottom left), then the live readout and the label, on their own plates. */
+/* The row under the picture: the live readout as a caption (left), the pause button (right). Quiet, small, and
+   off the boat. It is always 40 px tall, so the readout and the button arrive without moving anything. */
 .hero__bar {
-  position: absolute;
-  inset: auto var(--space-3) var(--space-3);
+  position: relative;
   display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
+  height: 2.5rem;
+  padding-inline: var(--gutter);
+  background: var(--ink);
 }
-.hero__pause { width: var(--tap); height: var(--tap); }
+.hero__bar::after { content: ''; position: absolute; inset: auto var(--gutter) 0; height: 1px; background: var(--line); }
+/* pause: a 28 px ring in a 44 px target (WCAG 2.5.8; 2.2.2 asks that it is there at all) */
+.hero__pause { position: relative; width: 1.75rem; height: 1.75rem; margin-left: auto; border-color: var(--line-ui); color: var(--cream-2); }
+.hero__pause::after { content: ''; position: absolute; inset: -0.5rem; }
+.hero__pause svg { width: 0.625rem; height: 0.625rem; }
 .hero__pause svg + svg, .hero__pause[data-state='paused'] svg { display: none; }
 .hero__pause[data-state='paused'] svg + svg { display: block; }
 .hero__readout {
-  /* One line that can never run off the picture: the parts sit in a wrapping row one line tall, so a part that
+  /* One line that can never run into the button: the parts sit in a wrapping row one line tall, so a part that
      does not fit drops to a second line nobody sees, its dot with it. Order is what stays longest. */
   display: flex;
   flex-wrap: wrap;
+  flex: 1 1 0;
   min-width: 0;
-  height: 1.625rem; /* one line exactly: the line box is the plate's height, so a wrapped part is wholly out of sight */
+  height: 1.5rem; /* one line exactly: a wrapped part is wholly out of sight */
   overflow: hidden;
-  padding: 0 0.625rem;
-  border-radius: var(--radius);
-  background: rgb(0 0 0 / 0.8);
-  color: var(--cream);
+  color: var(--cream-2);
   font-size: 0.6875rem;
-  line-height: 1.625rem;
-  letter-spacing: 0.12em;
+  line-height: 1.5rem;
+  letter-spacing: 0.1em;
   white-space: nowrap;
 }
 .hero__readout[hidden] { display: none; }
 .hero__readout [data-r] { flex: none; }
-.hero__readout b { font-weight: inherit; }
-.hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; }
+.hero__readout b { font-weight: inherit; color: var(--cream); }
+.hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; color: var(--gold); }
 .hero__readout .hero__wide { display: none; }
-.hero__bar .hero__tag { position: static; margin-left: auto; flex: none; }
 
 /* ---------- the copy ---------- */
 .hero__copy {
@@ -132,12 +144,10 @@
   justify-items: start;
   align-content: center;
   gap: var(--space-3);
-  padding: var(--space-4) var(--gutter) var(--space-6);
+  padding: var(--space-5) var(--gutter) var(--space-6);
   background: var(--ink);
 }
 .hero__eyebrow { color: var(--gold); letter-spacing: 0.2em; }
-.hero__logo { display: block; width: min(100%, 15.5rem); margin-left: -0.375rem; } /* v23: 290 px on a phone; 248 here keeps a phone on the 440 px file */
-.hero__logo img { display: block; width: 100%; height: auto; }
 .hero__h1 { font-size: var(--fs-hero); line-height: 0.98; text-wrap: balance; }
 .hero__line {
   display: block;
@@ -147,29 +157,29 @@
 }
 .hero__line > span { display: block; }
 .hero__promise { max-width: 32.5rem; color: var(--cream-2); font-size: clamp(1rem, 0.95rem + 0.2vw, 1.0625rem); line-height: 1.55; text-wrap: pretty; }
-.hero__actions { margin-top: var(--space-3); width: 100%; }
-.hero__actions > :is(.book, .btn) { padding-inline: 0.75rem; }
+.hero__actions { margin-top: var(--space-2); width: 100%; }
+.hero__actions > :is(.book, .btn) { flex: 1 1 0; min-width: 0; padding-inline: 0.5rem; } /* always side by side: two ways in, one row */
 
 @media (min-width: 36em) {
   .hero__readout .hero__wide { display: inline; }
 }
-/* Tablets, either way up, and small windows: the picture on top still; under it the logo beside the words,
-   so the first screen holds the boat, the headline and both buttons. */
+/* Tablets held upright, and small windows: the picture on top still; under it the headline beside the promise
+   and the buttons, so the first screen holds the boat, the headline and both buttons. */
 @media (min-width: 48em) and (max-width: 61.99em) {
+  .hero__pic { --hero-rest: 21rem; }
   .hero__copy {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: 'logo eyebrow' 'logo h1' 'logo promise' 'logo actions';
-    column-gap: var(--space-7);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'eyebrow eyebrow' 'h1 promise' 'h1 actions';
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--space-6);
     padding-block: var(--space-6) var(--space-7);
   }
   .hero__eyebrow { grid-area: eyebrow; }
-  .hero__logo { grid-area: logo; width: 100%; max-width: 24rem; align-self: center; }
-  .hero__h1 { grid-area: h1; font-size: min(3.25rem, 5.6vw); }
+  .hero__h1 { grid-area: h1; font-size: min(3.25rem, 5vw); } /* "IN SPORTFISHING." (8.2 em) on one line in its column */
   .hero__promise { grid-area: promise; }
-  .hero__actions { grid-area: actions; flex-wrap: nowrap; }
-  .hero__actions > :is(.book, .btn) { flex: 1 1 0; padding-inline: 0.375rem; font-size: 0.8125rem; white-space: nowrap; }
+  .hero__actions { grid-area: actions; flex-wrap: nowrap; align-self: start; }
+  .hero__actions > :is(.book, .btn) { flex: 1 1 0; padding-inline: 0.375rem; font-size: 0.75rem; letter-spacing: 0.04em; white-space: nowrap; }
 }
-
 /* ---------- v23's split: copy 43%, the picture the rest (v23 splits from 1000 px; here from 992) ---------- */
 @media (min-width: 62em) {
   .hero {
@@ -179,14 +189,19 @@
     min-height: calc(var(--header-h) + min(clamp(31rem, 72svh, 46rem), 48vw));
     --pull-range: 80svh;
   }
-  .hero__pic { order: 2; height: auto; min-height: 100%; --hero-pos: 52% 30%; }
+  .hero__pic { grid-area: 1 / 2; height: auto; min-height: 100%; --hero-pos: 52% 30%; }
   .hero__seam { background: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5) 5%, rgb(0 0 0 / 0) 13%); }
-  .hero__bar { inset: auto var(--space-5) var(--space-5); }
+  /* on the picture's water, lower left, clear of the hull: the readout on a small plate, the button beside it */
+  .hero__bar { grid-area: 1 / 2; align-self: end; justify-self: start; z-index: 1; height: auto; margin: 0 0 var(--space-5) var(--space-6); padding: 0; background: none; gap: var(--space-2); pointer-events: none; }
+  .hero__bar > * { pointer-events: auto; }
+  .hero__bar::after { content: none; }
+  .hero__pause { order: -1; margin: 0; width: 2.25rem; height: 2.25rem; background: rgb(0 0 0 / 0.55); border-color: rgb(247 239 217 / 0.4); color: var(--cream); }
+  .hero__pause::after { inset: -0.25rem; }
+  .hero__readout { flex: none; height: 1.625rem; padding: 0 0.625rem; border-radius: var(--radius); background: rgb(0 0 0 / 0.55); line-height: 1.625rem; }
   .hero__h1 { font-size: clamp(2.5rem, min(4.1vw, 7.4svh), 4rem); } /* 41 at 992 → 59 at 1440 × 900: "IN SPORTFISHING." (8.2 em) fits the 43% panel */
-  .hero__copy { order: 1; gap: clamp(0.75rem, 1.5svh, 1.25rem); padding: var(--space-5) var(--space-6) var(--space-5) var(--gutter); }
-  .hero__logo { width: min(100%, 30rem, 44svh, 27vw); margin-bottom: var(--space-1); }
+  .hero__copy { grid-area: 1 / 1; gap: clamp(1rem, 2.2svh, 1.75rem); padding: var(--space-5) var(--space-6) var(--space-5) var(--gutter); }
   .hero__actions { margin-top: var(--space-2); flex-wrap: nowrap; }
-  .hero__actions > :is(.book, .btn) { padding-inline: clamp(0.875rem, 1.6vw, 1.75rem); white-space: nowrap; }
+  .hero__actions > :is(.book, .btn) { flex: none; padding-inline: clamp(0.875rem, 1.6vw, 1.75rem); white-space: nowrap; }
 }
 @media (min-width: 62em) and (orientation: landscape) {
   .hero__pic { --hero-pos: 100% 42%; }
@@ -195,7 +210,6 @@
    it is a size smaller and both buttons keep to one row */
 @media (min-width: 62em) and (max-width: 71.99em) {
   .hero__copy { gap: 0.625rem; padding: var(--space-4) var(--space-5) var(--space-4) var(--gutter); }
-  .hero__logo { width: min(100%, 25vw, 40svh); }
   .hero__promise { font-size: 0.9375rem; line-height: 1.5; }
   .hero__actions { gap: var(--space-2); }
   .hero__actions > :is(.book, .btn) { flex: 1 1 0; min-height: var(--tap); padding-inline: 0.375rem; font-size: 0.75rem; letter-spacing: 0.05em; }

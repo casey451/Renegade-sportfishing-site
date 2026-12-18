@@ -177,7 +177,10 @@
 }
 /* A pair (or three) of actions (v23 `.actions`): side by side, sharing the row evenly on phones. */
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.actions > :is(.book, .btn) { flex: 1 1 9.5rem; white-space: normal; text-align: center; }
+.actions > :is(.book, .btn) { flex: 1 1 9.5rem; white-space: normal; text-align: center; text-wrap: balance; }
+@media (max-width: 39.99em) {
+  .actions > :is(.book, .btn) { padding-inline: 0.75rem; } /* half a phone's width each: a long label takes two lines, not three */
+}
 @media (min-width: 40em) {
   .actions > :is(.book, .btn) { flex: none; }
 }

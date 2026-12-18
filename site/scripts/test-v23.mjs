@@ -107,6 +107,19 @@ for (const [page, file] of [['/', '/boat/bow-p-'], ['/renegade/', '/boat/at-rest
   if (!/>Rendering</.test(pages[page].slice(at, at + 4000))) fail(`${page}: our boat picture must carry the label "Rendering" (it is AI-made, never a photo)`);
 }
 if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/ and /story/, each labelled Rendering; the supplied exterior rendering on no page');
+// 10b (Dec 17, 21:06 and 21:07, Casey: "Dont need to see the same thing twice in one frame", "That video doent need
+// to say rendering"): the header's logo is the only logo on a page; the hero video has no printed label, and its
+// poster's alt text says what it is.
+{
+  const home = pages['/'];
+  const from = home.indexOf('<section class="hero"');
+  const hero = home.slice(from, home.indexOf('class="hero__copy"', from));
+  if (from < 0 || !hero) fail('/: the hero was not found');
+  if (/>Rendering</.test(hero)) fail('/: the hero video must not print "Rendering" (Casey, Dec 17); its alt text says it');
+  if (!/alt="Rendering of the Renegade[^"]*"/.test(hero)) fail('/: the hero poster\'s alt text must say it is a rendering of the Renegade');
+  for (const [page, html] of Object.entries(pages)) if (/logo-full/.test(html)) fail(`${page}: a second logo (the full mark) is back on the page; the header's logo is the only one (Casey, Dec 17)`);
+  if (!failed) ok('one logo a screen; the hero video unlabelled on screen, named a rendering in its alt text');
+}
 
 // 11
 // Where pictures live, and whether the boat's outside is in them. A folder that shows the boat names the first

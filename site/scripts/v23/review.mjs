@@ -30,7 +30,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const WIDTHS = [375, 390, 768, 1024, 1152, 1280, 1440];
+const WIDTHS = [360, 375, 390, 412, 768, 1024, 1152, 1280, 1440]; // 360 and 412: the common Android widths (Casey's phone is 412)
 const PAGES = { home: '/', open: '/open-party/', charters: '/charters/', trips: '/trips/', renegade: '/renegade/', story: '/story/', started: '/where-it-started/', experience: '/experience/', innovation: '/innovation/', galley: '/galley/', crew: '/crew/', maxxn: '/maxxn/', reports: '/reports/', faq: '/faq/', policies: '/policies/', contact: '/contact/', info: '/info/' };
 const launch = engine === 'webkit' ? () => webkit.launch() : () => chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 const browser = await launch();
@@ -180,8 +180,9 @@ for (const width of WIDTHS) {
     const q = (s) => document.querySelector(s)?.getBoundingClientRect();
     const pic = q('.hero__pic'), copy = q('.hero__copy'), img = document.querySelector('.hero__fill');
     const portrait = matchMedia('(orientation: portrait)').matches;
-    // where the boat sits on the plate (hero.css): 16:9 hull x 35.9–96.3%, boat y 4–72%; 9:16 boat x 11.5–92%, y 23–53%
-    const [bx0, bx1, by0, by1] = portrait ? [0.115, 0.92, 0.23, 0.53] : [0.359, 0.963, 0.04, 0.72];
+    // where the boat sits on the plate (hero.css): 16:9 hull x 35.9–96.3%, boat y 4–72%; 9:16 boat x 11.5–92%, y 22–55%
+    // (antenna tops to the waterline of the rougher-water loop, which sits lowest)
+    const [bx0, bx1, by0, by1] = portrait ? [0.115, 0.92, 0.22, 0.55] : [0.359, 0.963, 0.04, 0.72];
     const ar = portrait ? 9 / 16 : 16 / 9;
     const scale = Math.max(pic.width / ar, pic.height); // the plate's drawn height (cover)
     const pw = scale * ar, ph = scale;
@@ -191,15 +192,26 @@ for (const width of WIDTHS) {
       split: copy.right <= pic.left + 1, stacked: pic.bottom <= copy.top + 1, vw: document.documentElement.clientWidth,
       boat: [left + bx0 * pw, left + bx1 * pw, top + by0 * ph, top + by1 * ph].map(Math.round), pic: [Math.round(pic.width), Math.round(pic.height)],
       buttons: [...document.querySelectorAll('.hero__actions a')].map((a) => a.getAttribute('href')).join(), h1: document.querySelector('.hero__h1').textContent.replace(/\s+/g, ' ').trim(),
-      logo: document.querySelector('.hero__logo img').getBoundingClientRect().width > 150, tag: !!document.querySelector('.hero__tag')?.getClientRects().length,
+      // Dec 17, 21:04 to 21:07 (Casey): no second logo under the header's, no "Rendering" label on the video (its alt
+      // says it), nothing laid on the boat under the split, the header's four controls inside the bar
+      logos: document.querySelectorAll('.hero img[src*="logo"], .hero source[srcset*="logo"]').length, tag: /Rendering/.test(document.querySelector('.hero').innerText),
+      alt: document.querySelector('.hero__fill').alt,
+      picB: Math.round(pic.bottom),
+      bar: q('.hero__bar') && [Math.round(q('.hero__bar').top), Math.round(q('.hero__bar').bottom)],
+      head: [...document.querySelectorAll('.site-header__bar > :is(a, button)')].filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= document.documentElement.clientWidth && b.top >= 0 && b.bottom <= document.querySelector('.site-header').getBoundingClientRect().bottom + 1; }),
+      actions: (() => { const [a, b] = [...document.querySelectorAll('.hero__actions a')].map((e) => e.getBoundingClientRect()); return Math.abs(a.top - b.top) < 2; })(),
       h1fits: [...document.querySelectorAll('.hero__line > span')].every((s) => s.scrollWidth <= s.parentElement.clientWidth + 1),
     };
   });
   const [b0, b1, b2, b3] = hero.boat;
   if (b0 < -2 || b1 > hero.pic[0] + 2 || b2 < -2 || b3 > hero.pic[1] + 2) note(`${engine} ${width}: hero: the boat is cut by the picture panel: boat ${hero.boat} in ${hero.pic}`);
+  // upright phones and tablets: sky over the antennas and clear water under the hull (Casey: "Water is cut off")
+  if (width < 992 && (b2 < hero.pic[0] * 0.03 || hero.pic[1] - b3 < hero.pic[0] * 0.07)) note(`${engine} ${width}: hero: too little sky or water around the boat: boat ${hero.boat} in ${hero.pic}`);
+  if (width < 992 && hero.bar && hero.bar[0] < hero.picB - 1) note(`${engine} ${width}: hero: the readout row sits on the picture`);
+  if (hero.logos || hero.tag || !/^Rendering of the Renegade/.test(hero.alt) || hero.head.includes(false) || !hero.actions) note(`${engine} ${width}: hero first screen: ${JSON.stringify(hero)}`);
   if ((width >= 992) !== hero.split || (width < 992) !== hero.stacked) note(`${engine} ${width}: hero layout: ${JSON.stringify(hero)}`);
-  if (hero.buttons !== '/open-party/,/charters/' || hero.h1 !== 'A new standard in sportfishing.' || !hero.logo || !hero.tag || !hero.h1fits) note(`${engine} ${width}: hero copy: ${JSON.stringify(hero)}`);
-  if (width === 390 || width === 1440) await page.screenshot({ path: `${out}/${engine}-home-first-screen-${width}.jpg`, quality: 85 });
+  if (hero.buttons !== '/open-party/,/charters/' || hero.h1 !== 'A new standard in sportfishing.' || !hero.h1fits) note(`${engine} ${width}: hero copy: ${JSON.stringify(hero)}`);
+  if (width === 390 || width === 412 || width === 1440) await page.screenshot({ path: `${out}/${engine}-home-first-screen-${width}.jpg`, quality: 85 });
 
   // header: v23's eight items on one line (from 1240 px) or the menu
   where = 'nav';

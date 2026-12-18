@@ -21,7 +21,6 @@ import placeholders from '../data/hero-placeholders.json';
 import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
 import { HERO_SIZES } from '../data/layout';
 import { HOME } from '../data/content';
-import { LOGO_FULL } from '../data/site';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
 const { p, l } = STILLS;
@@ -38,7 +37,10 @@ const ph = Object.entries(placeholders as Record<string, Record<'p' | 'l', [numb
   .join('');
 
 const sizes = HERO_SIZES;
-const LOGO_SIZES = '(min-width: 62em) min(27vw, 30rem), (min-width: 48em) 24rem, 15.5rem';
+// The loop and its poster are AI-made. Casey, Dec 17, 21:07: "That video doent need to say rendering": no label on
+// screen; the picture still says what it is to anyone who cannot see it (the poster's alt), and every file keeps
+// its IPTC "generated" label.
+const ALT = 'Rendering of the Renegade on the water, her name on the hull';
 ---
 <style is:inline set:html={ph}></style>
 <section class="hero" data-hero data-budget="hero">
@@ -48,13 +50,13 @@ const LOGO_SIZES = '(min-width: 62em) min(27vw, 30rem), (min-width: 48em) 24rem,
         <source type="image/avif" media={PORTRAIT} data-srcset={stillSet('p', 'avif')} sizes={sizes.p} width={p.w} height={p.h} />
         <source type="image/webp" media={PORTRAIT} data-srcset={stillSet('p', 'webp')} sizes={sizes.p} width={p.w} height={p.h} />
         <source type="image/avif" data-srcset={stillSet('l', 'avif')} sizes={sizes.l} />
-        <img class="hero__fill" data-srcset={stillSet('l', 'webp')} sizes={sizes.l} width={l.w} height={l.h} alt="" fetchpriority="high" decoding="async" />
+        <img class="hero__fill" data-srcset={stillSet('l', 'webp')} sizes={sizes.l} width={l.w} height={l.h} alt={ALT} fetchpriority="high" decoding="async" />
       </picture>
       <noscript>
         <picture>
           <source type="image/avif" media={PORTRAIT} srcset={day(stillSet('p', 'avif'))} sizes={sizes.p} />
           <source type="image/avif" srcset={day(stillSet('l', 'avif'))} sizes={sizes.l} />
-          <img class="hero__fill" srcset={day(stillSet('l', 'webp'))} sizes={sizes.l} width={l.w} height={l.h} alt="" />
+          <img class="hero__fill" srcset={day(stillSet('l', 'webp'))} sizes={sizes.l} width={l.w} height={l.h} alt={ALT} />
         </picture>
       </noscript>
     </div>
@@ -62,28 +64,24 @@ const LOGO_SIZES = '(min-width: 62em) min(27vw, 30rem), (min-width: 48em) 24rem,
     <div class="hero__tint" data-hero-tint></div>
     <div class="hero__veil" data-veil></div>
     <div class="hero__seam"></div>
-    <div class="hero__bar">
-      <button class="round round--lg hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause video" hidden>
-        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" /></svg>
-        <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
-      </button>
-      <p class="hero__readout label" data-hero-readout data-budget-ignore hidden>
-        <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>
-        <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
-        <span data-r="sunrise">Sunrise <b></b></span>
-      </p>
-      <span class="pic__tag hero__tag label" data-budget-ignore>Rendering</span>
-    </div>
+  </div>
+  <!-- Under the picture on phones and tablets, on its water (lower left) in the split: the live readout and the
+       pause button. Never on the boat (Casey, Dec 17, 21:04: the plates sat on the hull and the lettering). The
+       row keeps its height whether or not they show, so nothing moves when they arrive. -->
+  <div class="hero__bar">
+    <p class="hero__readout label" data-hero-readout data-budget-ignore hidden>
+      <span data-r="water">Water <b></b>°<span class="hero__wide">F</span></span>
+      <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
+      <span data-r="sunrise">Sunrise <b></b></span>
+    </p>
+    <button class="round hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause video" hidden>
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" /></svg>
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
+    </button>
   </div>
 
   <div class="hero__copy">
     <p class="hero__eyebrow label" data-fold>{HOME.eyebrow}</p>
-    <!-- The full official logo (v23: "the full version on the homepage"). It names the business for a reader, so
-         it carries the words; the header's compact logo is the home link. -->
-    <picture class="hero__logo" data-budget-ignore>
-      <source type="image/avif" srcset={LOGO_FULL.avif} sizes={LOGO_SIZES} />
-      <img src={LOGO_FULL.src} srcset={LOGO_FULL.webp} sizes={LOGO_SIZES} width={LOGO_FULL.w} height={LOGO_FULL.h} alt="Renegade Sportfishing, Coast to Coast. Founded on Old Testament Values" fetchpriority="low" decoding="async" />
-    </picture>
     <h1 class="hero__h1" data-fold>
       {HOME.title.map((line, i) => <>{i > 0 && ' '}<span class="hero__line arrive-line" style={i ? `--i:${i}` : undefined}><span>{line}</span></span></>)}
     </h1>

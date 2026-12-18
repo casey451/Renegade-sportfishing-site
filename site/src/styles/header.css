@@ -67,8 +67,9 @@
 .sound[aria-pressed='true'] { border-color: var(--gold); color: var(--gold); }
 /* While the song waits for a tap the button wears the `glow` effect (motion.css): lit mustard, a radiating ring. */
 
-/* Under 375 px the bar has no room for it: it sits just under the bar, at the right. */
-@media (max-width: 23.4em) {
+/* Under 340 px (a 320 px phone) the bar has no room for it: it sits just under the bar, at the right. From 340 px
+   the phone bar's smaller controls leave it its place in the bar (Dec 17, 21:04). */
+@media (max-width: 21.2em) {
   .sound { position: fixed; top: calc(var(--header-h) + var(--space-2)); right: var(--gutter); background: var(--ink); }
   .menu-open .sound { display: none; }
 }
@@ -174,6 +175,18 @@
 }
 .menu-open .site-header__tide { visibility: hidden; }
 
+/* Phones (Dec 17, 21:04): the bar is 56 px and its controls 36 px in 44 px targets, so logo, Music, Book and
+   Menu sit in balance from 360 px up and none of them shouts. */
+@media (max-width: 47.99em) {
+  .site-header__bar { gap: 0.625rem; }
+  .site-header__logo img { height: 2.25rem; }
+  .sound { width: 2.25rem; height: 2.25rem; }
+  .sound::after { inset: -4px; }
+  .sound svg { width: 1rem; height: 0.8rem; }
+  .book--head { min-height: 2.25rem; padding: 0 1rem; font-size: 0.8125rem; }
+  .book--head::after { inset: -4px 0; }
+  .menu-btn { gap: 0.5rem; padding-left: var(--space-1); }
+}
 @media (min-width: 30em) {
   .site-header__wide { display: inline; }
 }
