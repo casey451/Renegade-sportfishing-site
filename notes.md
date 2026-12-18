@@ -852,7 +852,7 @@ No boat in them, checked: the scenic bands (`plates/out-*`, `blue-*`, `kelp-*`: 
 ### For Casey to know
 - **1024 to 1240 px wide** (a tablet on its side, a small laptop window) shows the Menu button, not the eight items. That is the price of eight items on one line.
 - **"Book Now" opens the proposed schedule**, where nothing can be bought yet. That is v23's behaviour and Casey's word; the dates say "Proposed" on every row.
-- **The livery.** This branch still shows the pre-livery boat (posters v3, `/boat/` v1). Nothing here names a file: it merges by the version constants.
+- **The livery is in.** The livery commit (83f4dff) was merged into this branch the same evening: loops v3, posters v4, boat stills v2, by the version constants alone; `npm run test:v23` check 11 runs beside the new check 12. The hero was looked at with the v3 loops playing in Chrome and WebKit at 390 and 1440: loaded by `src`, no `preload="none"`, in its panel, paused off screen, the readout and pause button on the picture.
 - **`npm run test:a11y`** (not part of `npm test`) had its page list brought up to date.
 
 ### Checked
