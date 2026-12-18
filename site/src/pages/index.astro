@@ -77,7 +77,7 @@ const localBusiness = {
       </div>
     </section>
 
-    <section class="explore" data-budget="explore" aria-labelledby="h-explore">
+    <section class="explore far" data-budget="explore" aria-labelledby="h-explore">
       <div class="wrap">
         <h2 class="sr-only" id="h-explore">Explore</h2>
         <a class="card card--photo lead" href={BOAT.href} data-rise data-press="row">
@@ -92,7 +92,7 @@ const localBusiness = {
           {REST.map((e, i) => (
             <li class="board__cell" style={`--ar:${(PICS[INSIDE[i]].w / PICS[INSIDE[i]].h).toFixed(3)}`} data-rise>
               <a class="card card--photo" href={e.href} data-press>
-                <Pic pic={INSIDE[i]} sizes={i ? '(min-width: 64em) 40vw, (min-width: 48em) 58vw, 100vw' : '(min-width: 64em) 24vw, (min-width: 48em) 34vw, 100vw'} />
+                <Pic pic={INSIDE[i]} sizes={i ? '(min-width: 64em) 40vw, (min-width: 48em) 58vw, calc(100vw - 3rem)' : '(min-width: 64em) 24vw, (min-width: 48em) 34vw, calc(100vw - 3rem)'} />
                 <span class="card__body">
                   <span class="card__title">{e.name}</span>
                   <span class="card__text">{e.line}</span>
@@ -127,7 +127,7 @@ const localBusiness = {
 
   /* Explore: v23's five cards as one board. The boat leads, edge to edge of the column; the galley and the bunk
      room stand the same height beside the two plain cards, each picture whole. */
-  .explore { padding-bottom: var(--section-pad); }
+  .explore { padding-bottom: var(--section-pad); contain-intrinsic-size: auto 110rem; }
   .lead { margin-bottom: var(--space-5); }
   .lead__pic { display: block; aspect-ratio: 1 / 1; }
   .lead__pic :global(.shot__img) { object-position: 46% 42%; }
@@ -147,6 +147,7 @@ const localBusiness = {
     .family__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
     .family__head { grid-column: 1 / span 5; }
     .family__text { grid-column: 7 / -1; margin-top: calc(var(--bar) + var(--space-4)); }
+    .explore { contain-intrinsic-size: auto 62rem; }
     .lead { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto; }
     .lead__pic { aspect-ratio: 21 / 9; }
     .lead__pic :global(.shot__img) { object-position: 60% 45%; }

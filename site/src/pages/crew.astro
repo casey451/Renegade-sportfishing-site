@@ -14,7 +14,7 @@ import { CREW } from '../data/content';
 import { BIRD } from '../data/site';
 import type { PicName } from '../data/photos';
 
-const SIZES = '(min-width: 48em) 30rem, 17.5rem';
+const SIZES = '(min-width: 48em) 30rem, 17rem';
 const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
   { who: CREW.fred, pic: 'fred', flip: true },
   { who: CREW.jason, pic: 'jason', flip: false },
@@ -52,7 +52,7 @@ const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
         </ul>
 
         {people.map(({ who, pic }) => (
-          <article class="split person">
+          <article class="split person far">
             <div class="split__pic--narrow" data-rise><Pic pic={pic} sizes={SIZES} /></div>
             <div class="split__text">
               <p class="eyebrow label" data-rise>{who.role}</p>
@@ -75,7 +75,7 @@ const people: { who: typeof CREW.fred; pic: PicName; flip: boolean }[] = [
   .pending__mark picture { display: block; width: 100%; }
   .pending__bird { display: block; width: 100%; height: auto; object-fit: contain; opacity: 0.85; } /* contain: the small file is a pixel off the mark's own shape; it is never stretched */
   .person + .person { margin-top: var(--space-8); }
-  @media (max-width: 47.99em) { .person :global(.split__pic--narrow) { max-width: 17.5rem; justify-self: start; } } /* a phone: the portrait whole, and the page head still the first thing painted */
+  @media (max-width: 47.99em) { .person :global(.split__pic--narrow) { max-width: 17rem; justify-self: start; } } /* a phone: the portrait whole, and the page head still the first thing painted */
   @media (min-width: 64em) {
     .person { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
     .pending { margin-block: var(--space-8); }

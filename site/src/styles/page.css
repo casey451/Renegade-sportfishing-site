@@ -271,3 +271,7 @@ a.card { -webkit-tap-highlight-color: transparent; transition: border-color var(
 .empty__text { max-width: 34em; color: var(--cream-2); font-size: var(--fs-lede); line-height: 1.5; }
 /* the foot of a page: its actions under a drawn rule */
 .page-actions { --rule: var(--line); margin-top: var(--space-8); padding-top: var(--space-6); }
+/* far: a section well below the first screen that is heavy with pictures. It is laid out, and its pictures are
+   fetched, only as it comes near, so the first screen's own picture is not kept waiting (the page head or the
+   hero is the largest paint; 04 §2). The size is a first guess; the browser remembers the real one. */
+.far { content-visibility: auto; contain-intrinsic-size: auto 60rem; }

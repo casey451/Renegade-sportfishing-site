@@ -16,7 +16,7 @@ import { GALLEY } from '../data/content';
     <ScenicBand view="kelp" title="The Galley" line={GALLEY.line} x={0.75} y={72} />
     <section class="v-sec">
       <div class="wrap split split--top">
-        <div class="split__pic--narrow galley__pic" data-rise><Pic pic="galley" sizes="(min-width: 48em) 30rem, 100vw" /></div>
+        <div class="split__pic--narrow galley__pic" data-rise><Pic pic="galley" sizes="(min-width: 48em) 30rem, calc(100vw - 3rem)" /></div>
         <div class="split__text">
           <h2 class="split__title" data-rise>{GALLEY.title}</h2>
           <p class="lede" data-rise>{GALLEY.text}</p>

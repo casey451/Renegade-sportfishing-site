@@ -20,6 +20,7 @@ import '../styles/motion.css';
 import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
 import { BAND_PORTRAIT, SEA, seaSet, type View } from '../data/photos';
+import { BAND_P_SIZES } from '../data/layout';
 
 interface Props {
   title: string | [string, string];
@@ -35,7 +36,8 @@ interface Props {
 const { title, eyebrow, line, view, quiet = false, x = 0.5, y = 45 } = Astro.props;
 const lines = typeof title === 'string' ? [title] : title;
 const still = (await transform(stillSource, { minify: true })).code.trim(); // byte-identical to the hero's: one CSP hash
-const { p, l } = SEA;
+const { l } = SEA;
+const p = { ...SEA.p, sizes: BAND_P_SIZES };
 ---
 <header class:list={['band', quiet && 'band--quiet']} style={`--band-x:${x};--band-y:${y}%`} data-budget="title-band">
   <div class="band__media" data-pull>

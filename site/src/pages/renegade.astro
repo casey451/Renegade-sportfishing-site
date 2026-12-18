@@ -29,7 +29,7 @@ const [galley, bunks, deck, amenities] = RENEGADE.rows;
 
     <section class="v-sec v-sec--tight" aria-labelledby="h-vessel">
       <div class="wrap split split--pic-wide">
-        <div data-rise><Pic pic="rest" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, 100vw" /></div>
+        <div data-rise><Pic pic="rest" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
         <div class="split__text">
           <h2 class="split__title" id="h-vessel" data-rise>{RENEGADE.title}</h2>
           <p class="lede" data-rise>{RENEGADE.about}</p>
@@ -45,12 +45,12 @@ const [galley, bunks, deck, amenities] = RENEGADE.rows;
       </div>
     </section>
 
-    <section class="v-sec" aria-label="On board">
+    <section class="v-sec far" aria-label="On board">
       <div class="wrap">
         <ul class="inside">
           <li class="inside__cell" style="--ar:0.814" data-rise>
             <a class="card card--photo" href="/galley/" data-press>
-              <Pic pic="galley" sizes="(min-width: 64em) 30vw, (min-width: 48em) 34vw, 100vw" />
+              <Pic pic="galley" sizes="(min-width: 64em) 30vw, (min-width: 48em) 34vw, calc(100vw - 3rem)" />
               <span class="card__body">
                 <span class="card__title">{galley[0]}</span>
                 <span class="card__text">{galley[1]}</span>
@@ -60,7 +60,7 @@ const [galley, bunks, deck, amenities] = RENEGADE.rows;
           </li>
           <li class="inside__cell" style="--ar:1.5" data-rise>
             <div class="card card--photo">
-              <Pic pic="bunks" sizes="(min-width: 64em) 56vw, (min-width: 48em) 58vw, 100vw" />
+              <Pic pic="bunks" sizes="(min-width: 64em) 56vw, (min-width: 48em) 58vw, calc(100vw - 3rem)" />
               <div class="card__body">
                 <h3 class="card__title">{bunks[0]}</h3>
                 <p class="card__text">{bunks[1]}</p>

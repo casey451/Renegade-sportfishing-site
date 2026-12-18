@@ -4,7 +4,7 @@ import '../styles/base.css';
 import { transform } from 'esbuild';
 import bootSource from '../scripts/boot.js?raw';
 import { PORTRAIT, STILL_TABLE, stillSet } from '../data/scenes';
-import { HERO_SIZES } from '../data/layout';
+import { BAND_P_SIZES, HERO_SIZES } from '../data/layout';
 import { BAND_PORTRAIT, SEA, seaSet, type View } from '../data/photos';
 import Header from '../components/Header.astro';
 import { SHARE } from '../data/site';
@@ -38,7 +38,7 @@ const ld = jsonld ? JSON.stringify(jsonld).replace(/</g, '\\u003c') : '';
 const preload = hero
   ? [PORTRAIT, stillSet('p', 'avif'), HERO_SIZES.p, stillSet('l', 'avif'), HERO_SIZES.l, STILL_TABLE]
   : band
-    ? [BAND_PORTRAIT, seaSet(band, 'p', 'avif'), SEA.p.sizes, seaSet(band, 'l', 'avif'), SEA.l.sizes]
+    ? [BAND_PORTRAIT, seaSet(band, 'p', 'avif'), BAND_P_SIZES, seaSet(band, 'l', 'avif'), SEA.l.sizes]
     : 0;
 const boot = (await transform(bootSource.replace('__P__', JSON.stringify(preload)), { minify: true })).code.trim();
 ---

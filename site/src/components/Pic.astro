@@ -5,6 +5,8 @@
 // bow, the stern and the rail stay in. No drift and no settle here on purpose: both would slide or scale the
 // picture inside its frame and cut its edges while they run. The figure may `rise` (the caller's data-rise).
 // A rendering carries the label "Rendering" (v23: label vessel and interior concepts as renderings).
+// Not eager (the default): lazy AND low priority, so a picture just under a page head never takes the line from the
+// head's own plate, which is the largest paint (Dec 17 evening; 04 §2).
 // Props: pic (name in PICS), sizes, caption (optional figcaption), eager (above the fold), label (false hides the tag
 // where a caption already says it).
 import '../styles/page.css';
@@ -25,7 +27,7 @@ const p: Pic = { ...PICS, ...OURS }[pic];
   <div class="pic__frame">
     <picture>
       <source type="image/avif" srcset={picSet(p, 'avif')} sizes={sizes} />
-      <img src={picSrc(p)} srcset={picSet(p, 'webp')} sizes={sizes} alt={p.alt} width={p.w} height={p.h} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+      <img src={picSrc(p)} srcset={picSet(p, 'webp')} sizes={sizes} alt={p.alt} width={p.w} height={p.h} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'low'} decoding="async" />
     </picture>
     {p.rendering && label && <span class="pic__tag label">Rendering</span>}
   </div>
