@@ -11,8 +11,8 @@ measures that, per picture, and writes src/data/hero-sky.json:
   right  steps, x falling: something whose LEFT edge is at or right of x may reach down to y
   (x and y are fractions of the plate, 0 0 at its top left.)
 
-Version 52 loops (Dec 18, evening): the hero's pictures are four loops made from Jimmy's starboard renderings,
-ONE 16:9 plate. Each is measured on its poster (frame 1, ../art/v52-loops/) and on every third frame of its
+v54 (Dec 18, night): the hero's pictures are six loops made from photoreal edits of Jimmy's starboard renderings,
+ONE 16:9 plate. Each is measured on its poster (frame 1, ../art/v54-loops/) and on every third frame of its
 H.264 loop (LOOPS below, the local copy in public/hero/video/), laid over one another, so the boat's roll is in it.
 
 How: whatever is not smooth sky is marked (an edge, or a thin line that a sideways median removes: the antennas);
@@ -33,13 +33,13 @@ import cv2
 import numpy as np
 
 SITE = Path(__file__).resolve().parents[2]
-ART = SITE.parent / "art" / "v52-loops"
+ART = SITE.parent / "art" / "v54-loops"
 VIDEO = SITE / "public" / "hero" / "video"
 OUT = SITE / "src" / "data" / "hero-sky.json"
 # picture -> its first frame (SCENES in src/data/scenes.ts)
-PICTURES = {name: f"{name}.png" for name in ("day-clear", "day-overcast", "dusk-clear", "night-clear")}
+PICTURES = {name: f"{name}.png" for name in ("day-clear", "day-overcast", "dusk-clear", "dawn-clear", "night-clear", "night-overcast")}
 # picture -> its H.264 loop under public/hero/video/ (CLIP_DIR and CLIP_VERSION in scenes.ts)
-LOOPS: dict[str, str] = {name: f"renegade-v52-upload/{name}.l.v52.h264.mp4" for name in PICTURES}
+LOOPS: dict[str, str] = {name: f"renegade-v54-upload/{name}.l.v54.h264.mp4" for name in PICTURES}
 SIZE = (1920, 1080)
 MX, MY = 0.024, 0.02  # margin kept clear of the measured outline, as fractions of the plate's width and height
 EVERY = 3
@@ -63,7 +63,7 @@ def outline(name: str, w: int, h: int) -> np.ndarray:
     k = int(w * 0.022) | 1
     still = cv2.resize(cv2.imread(str(ART / PICTURES[name]), cv2.IMREAD_GRAYSCALE), (w, h), interpolation=cv2.INTER_AREA)
     if name in LOOPS and not (VIDEO / LOOPS[name]).exists():
-        sys.exit(f"{VIDEO / LOOPS[name]} is not here: the loops are not in git; copy renegade-v52-upload/ into public/hero/video/ first")
+        sys.exit(f"{VIDEO / LOOPS[name]} is not here: the loops are not in git; copy renegade-v54-upload/ into public/hero/video/ first")
     for g in [still] + (frames(VIDEO / LOOPS[name], w, h) if name in LOOPS else []):
         soft = cv2.GaussianBlur(g.astype(np.float32), (0, 0), 1.0)
         med = cv2.medianBlur(cv2.GaussianBlur(g, (0, 0), 0.7), k).astype(np.float32)

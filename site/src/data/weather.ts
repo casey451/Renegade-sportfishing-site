@@ -179,12 +179,12 @@ export function weatherOf(c: Conditions | null | undefined): Weather {
 }
 
 /** Whether a reading shows anything over the picture. False on a plain clear or overcast day (most San Diego
- *  days): the hero then never downloads the effects (src/scripts/wx.ts, whose `lookFor` this mirrors). */
+ *  days) and on a clear, partly cloudy or overcast night (v54: the grey night has its own loop): the hero then never downloads the effects (src/scripts/wx.ts, whose `lookFor` this mirrors). */
 export const showsWx = (w: Weather, time: string): boolean =>
   !(
     (w.wx === 'clear' || w.wx === 'partly' || w.wx === 'overcast') &&
     !w.santaAna &&
-    (time === 'night' ? w.wx !== 'overcast' : w.wx !== 'partly' && w.wind === 'light')
+    (time === 'night' || (w.wx !== 'partly' && w.wind === 'light'))
   );
 
 /** The theme sky for a reading: what the Worker puts in `sky`. */

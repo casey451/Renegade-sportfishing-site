@@ -87,7 +87,7 @@ function lookFor(w: Weather, time: Time): Look {
   const look: Look = {};
   const by: Partial<Record<Wx, () => void>> = {
     partly: () => !night && (look.shade = [time === 'day' ? 0.5 : 0.36, 150]),
-    overcast: () => night && (look.grade = [AIR.dark.night, 0.34]), // the grey night borrows the moonlit loop: take the sparkle down
+    // overcast: nothing over the picture, by day or night: since v54 the grey night has its own loop (night-overcast)
     mist: () => {
       look.veil = [AIR.fog[time], 0.5 * t, 0.35, 0.1];
       look.bank = 0.22;

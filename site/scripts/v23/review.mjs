@@ -210,8 +210,9 @@ for (const width of WIDTHS) {
     return {
       split: copy.right <= pic.left + 1, stacked: pic.bottom <= copy.top + 1, vw: document.documentElement.clientWidth,
       boat: [left + bx0 * pw, left + bx1 * pw, top + by0 * ph, top + by1 * ph].map(Math.round), pic: [Math.round(pic.width), Math.round(pic.height)],
-      // everywhere she goes through the four loops as she rocks (art/v52-loops/poses.json): x 30.2–97.4%, y 1.6–83.3%
-      reach: [left + 0.302 * pw, left + 0.974 * pw, top + 0.016 * ph, top + 0.833 * ph].map(Math.round),
+      // everywhere she goes through the six v54 loops as she rides the swell (art/v54-loops/poses.json: measured
+      // x 31.3–96.1%, y 1.1–82.6%, her outline and every antenna; half a percent added): x 30.8–96.6%, y 0.6–83.1%
+      reach: [left + 0.308 * pw, left + 0.966 * pw, top + 0.006 * ph, top + 0.831 * ph].map(Math.round),
       buttons: [...document.querySelectorAll('.hero__actions a')].map((a) => a.getAttribute('href')).join(), h1: document.querySelector('.hero__h1').textContent.replace(/\s+/g, ' ').trim(),
       // Dec 17, 21:04 to 21:07 (Casey): no second logo under the header's, no "Rendering" label on the video (its alt
       // says it), the header's four controls inside the bar (what may lie on the picture: the Dec 18 check below)
@@ -248,14 +249,16 @@ for (const width of WIDTHS) {
   // boat, antennas included, in any of the five pictures. Where the sky is free: src/data/hero-sky.json (measured
   // from the loops, scripts/hero/sky-bounds.py). Checked with the picture at rest both ways (plain, and drawn 1.04
   // times by the pull-back effect), with a reading answered for each picture.
-  // Version 52 loops (Dec 18, evening): four pictures (day, grey day, golden hour, night), each frame 1 of its loop.
-  // Grey and blowing shows the calm grey picture: there is no rougher-water loop of the remodelled boat (SEA_CLIPS).
+  // v54 (Dec 18, night): six pictures (day, grey day, golden hour, first light, night, grey night), each frame 1 of
+  // its photoreal loop. Grey and blowing shows the calm grey picture: there is no rougher-water loop (SEA_CLIPS).
   const FIVE = [
     ['day-clear', '2026-12-17T20:00:00Z', { cloud: 0, windKt: 5 }],
     ['day-overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }],
     ['day-overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7 }],
     ['dusk-clear', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }],
+    ['dawn-clear', '2026-12-17T14:50:00Z', { cloud: 0, windKt: 5 }],
     ['night-clear', '2026-12-18T06:00:00Z', { cloud: 0, windKt: 5 }],
+    ['night-overcast', '2026-12-18T06:00:00Z', { cloud: 4, windKt: 5 }],
   ];
   for (const [picture, when, reading] of FIVE) {
     where = `home-card ${picture}`;
@@ -279,7 +282,7 @@ for (const width of WIDTHS) {
       const rel = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - P.left, t: b.top - P.top, r: b.right - P.left, b: b.bottom - P.top, w: b.width }; };
       const inSky = (b, side) => [1, PULL].every((s) => free[side].some(([x, y]) => { const [X, Y] = at(x, y, s); return (side === 'left' ? b.r <= X : b.l >= X) && b.b <= Y; }));
       // the boat's box on the plate (hero.css), with her reach through the loops, for what sits on the water
-      const [bx0, bx1, by0, by1] = [0.302, 0.974, 0.016, 0.833];
+      const [bx0, bx1, by0, by1] = [0.308, 0.966, 0.006, 0.831];
       const offBoat = (b) => [1, PULL].every((s) => { const [X0, Y0] = at(bx0, by0, s), [X1, Y1] = at(bx1, by1, s); return b.r <= X0 || b.l >= X1 || b.b <= Y0 || b.t >= Y1; });
       const card = document.querySelector('.wxc'), pause = document.querySelector('[data-hero-pause]');
       pause.hidden = false; // this build has no loops: show the button where it would be

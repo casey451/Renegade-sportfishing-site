@@ -125,16 +125,16 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
   eq(weatherOf({ cloud: 0, windKt: 3, windDeg: 60, humidity: 10 }).santaAna, false, 'santa ana: no wind');
   // which reading shows anything over the picture
   const shows = (name, time) => showsWx(weatherOf(PRESETS[name]), time);
-  eq([shows('clear', 'day'), shows('overcast', 'day'), shows('overcast', 'dusk'), shows('clear', 'night'), shows('windy', 'night')], [false, false, false, false, false], 'plain days load no effects');
-  eq([shows('overcast', 'night'), shows('partly', 'day'), shows('windy', 'day'), shows('santa-ana', 'day'), shows('fog', 'night'), shows('drizzle', 'dawn')], [true, true, true, true, true, true], 'weather loads the effects');
+  eq([shows('clear', 'day'), shows('overcast', 'day'), shows('overcast', 'dusk'), shows('clear', 'night'), shows('windy', 'night'), shows('overcast', 'night')], [false, false, false, false, false, false], 'plain days and nights load no effects');
+  eq([shows('partly', 'day'), shows('windy', 'day'), shows('santa-ana', 'day'), shows('fog', 'night'), shows('drizzle', 'dawn')], [true, true, true, true, true], 'weather loads the effects');
   // the picture each time and sky takes
-  // Version 52 loops (Dec 18, evening): four scenes made from Jimmy's starboard renderings; dawn is golden hour,
-  // a grey dawn or dusk the day's grey loop, every night sky the night loop
+  // v54 (Dec 18, night): six photoreal scenes made from Jimmy's starboard renderings; dawn has its own picture,
+  // a grey dawn or dusk the day's grey loop, a night under cloud, fog or rain the grey night
   const PIC = {
     day: ['day-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
     dusk: ['dusk-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
-    dawn: ['dusk-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
-    night: ['night-clear', 'night-clear', 'night-clear', 'night-clear'],
+    dawn: ['dawn-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
+    night: ['night-clear', 'night-overcast', 'night-overcast', 'night-overcast'],
   };
   for (const [time, want] of Object.entries(PIC))
     eq(['clear', 'overcast', 'fog', 'storm'].map((sky) => baseFor(time, sky)), want, `pictures at ${time}`);
@@ -160,9 +160,9 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
   // Version 52 (Dec 18): the remodelled boat. Pictures are v52 or later, loops v52 or later; nothing older (the boat
   // as she was) may be named again. One 16:9 plate: Jimmy's renderings are never cropped into a 9:16 file.
   if (!(Number(STILL_VERSION.slice(1)) >= 52)) fail(`STILL_VERSION ${STILL_VERSION}: the pictures of the remodelled boat start at v52`);
-  for (const key of PICTURES) if (!(Number(clipVersion(key).slice(1)) >= 52)) fail(`${key}: loop version ${clipVersion(key)}: the loops of the remodelled boat start at v52`);
+  for (const key of PICTURES) if (!(Number(clipVersion(key).slice(1)) >= 54)) fail(`${key}: loop version ${clipVersion(key)}: the photoreal loops start at v54 (v52 and the old boat's are retired)`);
   if (Object.keys(STILLS).join() !== 'l' || matchMediaNever(PORTRAIT)) fail('scenes.ts: Version 52 has one 16:9 plate (STILLS.l) and PORTRAIT must never match');
-  for (const name of ['wx-boat-l.v2.webp', 'wx-boat-l.v3.webp', 'water-l.v52.webp', 'wx-noise.v1.webp'])
+  for (const name of ['wx-boat-l.v2.webp', 'wx-boat-l.v4.webp', 'water-l.v52.webp', 'wx-noise.v1.webp'])
     if (!existsSync(new URL(`../public/hero/${name}`, import.meta.url))) fail(`missing public/hero/${name} (python3 -I scripts/v52/make_v52.py --only masks)`);
   // the effects: nothing animates outside the no-preference block, and the lightning stays under 3 flashes a second
   const css = readFileSync(new URL('../src/styles/wx.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');

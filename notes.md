@@ -402,11 +402,11 @@ Built the code side. No video was generated and no credit spent; the clip list a
 
 | Condition | Live reading (KSAN, buoy 46232) | Picture (loop and poster) | Code effects over it |
 |---|---|---|---|
-| Clear | cloud clear or few, visibility 7 mi or more, nothing falling | that hour's clear loop (dawn borrows dusk) | none; gull shadows by day |
+| Clear | cloud clear or few, visibility 7 mi or more, nothing falling | that hour's clear loop (dawn has its own since v54, Dec 18) | none; gull shadows by day |
 | Partly cloudy | cloud scattered | that hour's clear loop | soft cloud shadows drifting over the water (not at night). The sky itself stays cloudless: see the clip list |
-| Overcast, marine layer (May Gray, June Gloom) | cloud broken or overcast | day: the overcast loop. Dawn and dusk: the day overcast loop, dimmed (flat light has no direction, so this is honest). Night: the night loop | night only: a dark grade that takes the moon sparkle down |
+| Overcast, marine layer (May Gray, June Gloom) | cloud broken or overcast | day: the overcast loop. Dawn and dusk: the day overcast loop, dimmed (flat light has no direction, so this is honest). Night: the grey night loop (`night-overcast`, v54, Dec 18; before that the moonlit loop under a dark grade) | none |
 | Mist | mist reported and visibility under 5 mi | overcast loop under cloud, clear loop under a clear sky | thin grey veil, thickest at the horizon; faint drifting banks |
-| Fog | fog reported, or visibility under 1 mi; thicker down to 1/4 mi | overcast loop (night: night loop) | veil that hides the coast and horizon first and the boat last (masked with the boat's outline), slow drifting fog banks; colour follows the hour |
+| Fog | fog reported, or visibility under 1 mi; thicker down to 1/4 mi | overcast loop (night: the grey night loop) | veil that hides the coast and horizon first and the boat last (masked with the boat's outline), slow drifting fog banks; colour follows the hour |
 | Drizzle | drizzle falling (any strength) | overcast loop | fine slow rain, a few pocks on the water, light veil and banks |
 | Light rain | rain or showers reported light (`-RA`) | overcast loop | streaks, pocks, light rain curtain at the horizon |
 | Moderate rain | rain not marked light or heavy (`RA`) | overcast loop, storm theme | more streaks and pocks, darker grade, coast mostly gone |
@@ -1130,3 +1130,80 @@ Posters: frame 1 of each loop, `public/hero/{scene}-l{960,1280,1920}.v53.avif` a
 - Stills and a clip: `/mnt/user-data/outputs/v52-loops-review/` (contact sheet, home at 390 and 1440, a 6 s 720p clip of the day loop across its seam).
 - **Not checked:** a real phone or Safari on a Mac or iPhone (headless WebKit here played the AV1 file; a real iPhone takes HEVC, whose file is checked by ffprobe and codec string only); the loops watched as moving pictures by a person (frames, steps and differences only); R2.
 - **For Casey:** drag `renegade-v52-upload/` into `hero/renegade-hero-videos/` on R2; then all 24 files must answer `206` and `video/mp4` before `main` moves. Whether to buy a new choppy take.
+
+## Dec 18, 19:50: the plan for the remaining credits (Fable)
+`packet/15-spend-remaining.md`. **A plan only: nothing bought, nothing generated, no site code changed.** Balance 1,872 Runway credits.
+- Casey, 19:43: "Use up all remaining credits to make the website as good as possible." Casey, 19:47: "The videos need to look more realistic." The second is the first call on the money.
+- **Cause, as Fable reads it:** the loops start from CG renderings and a video model keeps its first frame's look. The fix is a photoreal start frame, not another video model.
+- **Rule changed (Casey's decision as relayed by the coordinator; his words were "more realistic"):** the "scaled in proportion and nothing else, no AI edit" rule for Jimmy's renderings is lifted for the hero loops and their posters only. The boat's design and his livery stay exactly his (a measured boat check on every frame; his lettering laid back from his own rendering if an edit softens it). Inner pages keep his untouched renderings. To confirm with Casey, and Jimmy should see the day frame before it ships. CLAUDE.md is not changed until the frames exist and pass.
+- **Plan:** 1. photoreal frames and all four loops again (1,491, with two shared retakes; the day scene is the proof and the run stops there if it fails twice); 2. a breezy-sea loop `day-clear-moderate` (277). Reserve 104. From unspent retakes only: `night-overcast`, `day-overcast-moderate`, `dawn-clear`.
+- **Fable's calls:** "moderate" instead of "choppy" (10 kt is most afternoons, 17 kt is rare; `sceneFor` shows moderate for choppy; a boat that barely answers a lively sea holds her place, which the Dec 18 choppy take did not); no upscale of the night rendering (the 4K edit replaces it); no fog loop; inner-page loops dropped (no money left, and the rule still holds there).
+- Made, free, not sent anywhere: `/home/claude/rw/v52-frames/{day,night}-port.start.3840x2160.png` (his port renderings set in 16:9 for a possible later loop; `rw/scripts15/pad_port.py`).
+
+## Dec 18, night: the photoreal loops, v54 (Fable)
+
+Casey, 19:43: "Use up all remaining credits to make the website as good as possible." 19:47: "The videos need to look more realistic." The coordinator ran `packet/15` item 1 and more: photoreal start frames (Nano Banana 3, 4K) and six 4K takes (Gemini Omni 1.2 Flash, 3840 × 2160, 24 fps, 10 s; `/home/claude/rw/v52/real/`): day, golden hour, grey day, **first light (new)**, night, **night under cloud (new)**. A breezy-sea rehearsal held her but came out nearly calm; its take was not bought. About 490 credits remain. This entry is what Fable did with the six takes. **Nothing was bought in this step. Nothing is uploaded. `build` is not pushed.**
+
+**Rule changed, by Casey's decision above:** the hero loops and their posters are photoreal AI edits of Jimmy's two starboard renderings. Only there. Inner pages keep his untouched renderings, labelled "Rendering" (CLAUDE.md; DESIGN-DECISIONS §0f). Jimmy has not seen the photoreal frames yet.
+
+### Gates, take by take
+Work files: `/home/claude/rw/v54/work/` (`design.py`, `track.py`, `gate.py`, `search.py`, `loop.py`, `finalize.py`).
+
+**The boat against Jimmy's rendering (first frame of each take, `design.py`):** her place within 0.03 to 0.29 px, size within 0.05%, rotation under 0.03°; his antennas and mast found again 95 to 99.7%; windows and all lettering in place (edges 0.82 to 0.97 against his, and sharper than his on the large lettering).
+
+| Take | Travel of a corner (v52's limit 1.5% of width) | Rise and fall of her centre in the loop | Pitch range | Antennas and mast, every 12th frame | Lettering, by eye at 4K at 0, 25, 50, 75, 100% | Nothing new | Result |
+|---|---|---|---|---|---|---|---|
+| day-clear | 4.0% | 4.1% of height | 4.3° | 98.6% or more | holds, sharp | yes | **pass** (motion: below) |
+| dusk-clear | 4.4% | 2.8% | 4.8° | 98.0% | holds | yes | **pass** |
+| day-overcast | 4.6% | 4.1% | 3.2° | 98.2% | holds | yes | **pass** |
+| dawn-clear | 4.0% | 3.7% | 3.6° | 97.9% | holds | yes | **pass** |
+| night-clear | 1.5% | 0.8% | 2.6° | 97.8% | holds | yes | **pass.** Lights: wheelhouse red within 7.1% over the take, galley 2.4%, blue strip 2.5%; largest single-frame step 2.4% |
+| night-overcast | 2.6% | 2.6% | 2.9° | 100% | holds | yes | **pass.** Lights: 7.6%, 2.9%, 2.3%; largest step 2.3% |
+
+- **Travel: over the old number in five takes, passed on purpose.** The prompts asked for a 1° roll; the model gave a passing swell: once in each take she lifts, shows a strip of bottom paint and settles, with a real change of attitude (the low lettering scores in `gate.py` at those frames are that, not damage: read at 4K, every letter is whole). The 1.5% limit existed for three reasons and each is checked on its own: (1) the whole boat in the frame and in the picture panel: her reach is x 31.3 to 96.1%, y 1.1 to 82.6% (the tallest antenna comes within 9 px of the top at 1080p and never leaves), and `review.mjs` holds the panel to it at every width; (2) the card and the pause button on free sky: measured through each loop; (3) a loop that closes: below. No calm stretch of any day take is long enough for a loop (the best was 5.2 s with a 15 px mismatch), so the swell is in the loops. The camera is still (the far shore moves under 1 px by day).
+- **Realism gate (new):** by eye at 1920 and at page size, beside the v52 frames (`/mnt/user-data/outputs/v54-review/before-after.jpg`). Day, golden hour, grey day and first light read as photographs: real haze and cloud, natural colour, water with more than one scale, no turquoise HDR. **Two tells remain, both from his renderings:** the bright water-light pattern on the hull (also under the grey sky and at night, where no sun could make it), and at night a white hull lit as evenly as by day. The two nights are the weakest. All six are clearly better than v52; none fails.
+- **Known and left:** (a) his bright light in the water at the stern is much dimmer in both night frames than in his rendering (a small teal glow); (b) the 4 px tagline of the wheelhouse-front lockup is soft in every start frame ("COART"), as it is soft in his rendering.
+
+### Repair: none
+The front lockup, which wobbled in every v52 take, holds in these. A patch of his own lockup from his day rendering was built and tried on the day take (`repair.py`, changed to take his 4K rendering as its source): it spelled the tagline but was softer than its surround and showed a seam at the panel's corner, so it was dropped. Nothing is laid on any frame.
+
+### Loops
+Cut as on Dec 18 evening (motion matched at the cut, the constant pose gap taken out over the loop, a 24-frame dissolve with both sides at one boat pose); cuts chosen so both ends of the dissolve lie in calm water either side of the swell.
+
+| Loop | Frames of the take | Length | Pose gap taken out | Mismatch inside the fade | Seam step vs median (p95) |
+|---|---|---|---|---|---|
+| day-clear | 25 to 173 | 149, 6.21 s | 16.3 px | 7.3 px | 5.30 vs 6.38 (9.17) |
+| dusk-clear | 25 to 179 | 155, 6.46 s | 22.5 px | 4.8 px | 6.39 vs 6.30 (7.31) |
+| day-overcast | 29 to 193 | 165, 6.88 s | 17.3 px | 8.7 px | 6.27 vs 6.04 (8.23) |
+| dawn-clear | 42 to 179 | 138, 5.75 s | 13.7 px | 2.7 px | 7.70 vs 6.28 (9.04) |
+| night-clear | 40 to 227 | 188, 7.83 s | 7.0 px | 0.9 px | 4.28 vs 3.89 (4.94) |
+| night-overcast | 26 to 175 | 150, 6.25 s | 1.3 px | 2.2 px | 4.35 vs 5.09 (6.01) |
+
+Every seam is inside an ordinary frame's step. A mid-fade frame of the day, grey and golden loops was looked at full size: nothing doubled. The water moves two to ten times more per frame than in v52.
+
+### Encode
+`{scene}.{l|p}.v54.{av1,hevc,h264}.mp4`, as v52 (BT.709 tagged, no audio, `+faststart`); the takes' own matrix is BT.601 and is read as such. l 2.08 to 2.84 MB; **p 1.35 to 1.88 MB: over packet/14's 1.5 MB target, inside 04 §2's 2 MB**, because the water moves more. 36 files, 76.8 MB. Codec strings unchanged. Upload folder `/home/claude/rw/upload/renegade-v54-upload/` (copies: `/mnt/user-data/outputs/renegade-v54-upload/`, `site/public/hero/video/renegade-v54-upload/`). Posters v54 (frame 1 of each loop, 24 files, inside budget, labelled generated); the v53 posters are deleted. Masters and poses: `art/v54-loops/` (was `art/v52-loops/`).
+
+### Site
+- `scenes.ts`: six `SCENES`; `BORROW` empty (dawn has its own picture); a night under cloud, fog or rain takes `night-overcast` through `baseFor`, no new code; `CLIP_VERSION`, `STILL_VERSION` `v54`; `CLIP_DIR` `renegade-v54-upload/`.
+- **A plain overcast night shows nothing over the picture:** the dark grade that dimmed the moonlit loop is gone (`wx.ts`), and `showsWx` no longer loads the effects for it (`weather.ts`; the table in "Dec 15, live weather" above is updated).
+- Weather mask **v4** (`wx-boat-l.v4.webp`; v3 deleted): what is boat in every frame of all six loops. She keeps 76.5% of her still outline (91.9% in v52): fog and rain cross her edges as she rides.
+- Sky limits and loading gradients re-measured (`hero-sky.json`, six pictures, debug pictures looked at; `hero-placeholders.json`, dawn from its own picture).
+- Checks: `test:v23` 11 holds hero pictures and loops to v54 or later; `test:scene` six pictures, the new night table, loops v54 or later; `review.mjs` her new reach (x 30.8 to 96.6%, y 0.6 to 83.1%) and seven readings over six pictures; `loop-shots.mjs` plays dawn and the grey night too.
+
+### Fable's calls
+1. **The swell stays.** By the old number five takes fail; by what the number was for, all pass, and a boat that answers the sea is part of why this reads as footage. If Casey finds it too lively the fix is a calmer take, not a warp: damping her in code would stretch the water at her waterline.
+2. **No lettering patch.** A sharp, slightly misspelt 4 px line beats a correct soft one with a seam.
+3. **p files up to 2 MB** (the spec's own ceiling) instead of starving livelier water at 1.5.
+
+### Retakes Fable would consider (the coordinator holds about 490 credits; none is needed to ship)
+- **The nights' stern light** (Jimmy named it: "stern underwater color changing lights"). New night start frame from the same two references with this added: "Keep the underwater light at the stern exactly as bright and as large as in the first image: a wide pool of bright white-blue light in the water under the stern." Then `night-overcast` from that frame, and one 4K take of each with the night prompt plus "she barely moves: a slow roll of one degree, no rise and fall". Two edits and two takes, about 446 credits: all of the reserve. Worth it only if Casey or Jimmy misses the light.
+- **A calmer day take**, if the swell reads as too much on the live page: the same day start frame (`day-clear.start.png`), the same prompt with "The sea is almost flat. She barely moves: a slow roll of one degree and no rise and fall; her waterline never lifts." 211 credits.
+
+### Checked
+- `npm run build && npm test` (CHROME_PATH=/usr/bin/google-chrome), normal build: exit 0 (scene, v23 1 to 13, worker, word budget, copy, axe, /book/, Lighthouse CI on 21 pages).
+- `review.mjs` on a build with the local loops, Chrome and WebKit: all pages and widths clean.
+- `loop-shots.mjs`: home at 390 and 1440, day, night, golden hour, grey, first light, grey night and rain in Chrome, day and night in WebKit: every loop plays, p at 390 and l at 1440, no shimmer, no rocking.
+- Review files: `/mnt/user-data/outputs/v54-review/` (before/after sheet, home at 390 and 1440 by day, night, first light and grey night, a 6 s 720p clip of the day loop across its seam).
+- **Not checked:** the loops watched as moving pictures by a person; a real iPhone or Safari on a Mac; R2.
+- **For Casey:** drag `renegade-v54-upload/` into `hero/renegade-hero-videos/` on R2; all 36 files must answer `206` and `video/mp4` before `main` moves. Show Jimmy the day frame.

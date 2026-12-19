@@ -2,6 +2,23 @@
 
 Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
 
+## 0f. Dec 18, night: the photoreal hero loops, v54 (Fable). This section wins over §0e.
+
+Casey, Dec 18, 19:43: "Use up all remaining credits to make the website as good as possible." 19:47: "The videos need to look more realistic." The Version 52 loops started from Jimmy's CG renderings, and a video model keeps the look of its first frame; so the start frames were re-photographed by an image model and every loop made again from them (`packet/15-spend-remaining.md`). How each take was gated, closed and encoded: `notes.md`, "Dec 18, night: the photoreal loops".
+
+| Part | Now |
+|---|---|
+| Hero picture | **A loop per scene, made from a photoreal AI edit of Jimmy's starboard renderings, over its own first frame.** Six scenes: day, golden hour, grey day, **first light (new: dawn no longer borrows golden hour)**, night, **night under cloud (new: no moon or stars; a night under cloud, fog or rain)**. A grey dawn or dusk still shows the grey day under the weather layers. 5.8 to 7.8 s each. One 16:9 plate; phones get the same frame at 1280 × 720. |
+| The rule this changes | "A derivative of Jimmy's pictures is the original scaled in proportion and nothing else: no AI edit" is lifted **for the hero loops and their posters only**, by Casey's decision above. Inner pages keep his untouched renderings, labelled "Rendering". The hero has no visible label; its alt text still says "Rendering of the Renegade …"; the posters are labelled as generated inside the file. |
+| What stays Jimmy's | The boat. Each start frame against his rendering: her place within 0.3 px, her size within 0.05%, no rotation; windows, antennas, mast, rails and every piece of lettering found again in place. In every take: antennas and mast in every 12th frame, the lettering read at full size at five moments. Nothing is laid on her; nothing is drawn or retyped. |
+| The lettering | Holds through all six takes, sharp. **No repair this time:** the small lockup on the wheelhouse front does not wobble in these takes. Its 4 px tagline is soft in the start frames, as it is in his rendering; a patch from his rendering was tried and looked worse (softer than its surround, a seam), so it was left. |
+| Her motion | **She rides a swell.** In five takes she rises and falls by 2.6 to 4.1% of the frame's height and pitches three to five degrees once per loop; the clear night is the calm one (0.8%). This is more than §0e's 1.5% limit, which was set for three reasons, each checked on its own instead: the whole boat stays in the frame and in the picture panel at every width (reach x 31.3 to 96.1%, y 1.1 to 82.6%), the card and pause button sit on sky measured through each loop, and every loop closes with a seam no larger than an ordinary frame's step. A boat that answers the sea is part of what makes it read as footage. If Casey finds it too lively, a calmer take is the fix (notes.md). |
+| Realism, honestly | Sky, haze, water and light now read as photographed; the turquoise HDR look is gone. Two tells remain, both carried over from his renderings: the bright water-light pattern on the hull (it is there under the grey sky and at night too, where the sun could not make it), and at night an evenly lit white hull. The nights are the least convincing of the six. |
+| Night lights | Still off. Both night loops carry his lighting: red wheelhouse, warm galley, blue strip, steady through each take (within 8%; no flicker). **His bright light in the water at the stern came out much dimmer than in his rendering in both night frames.** |
+| Weather | A plain overcast night shows nothing over the picture now: it has its own loop, and the dark grade that dimmed the moonlit loop is gone. Weather mask v4: what is boat in every frame of all six loops (76.5% of her still outline: fog and rain cross her edges as she moves). |
+| Rough water | Still no loop. The breezy rehearsal came out nearly calm and its take was not bought. |
+| Posters | Frame 1 of each loop (`STILL_VERSION` v54). |
+
 ## 0e. Dec 18, evening: the Version 52 hero loops (Fable). This section wins over §0d's "Hero motion" and "Grey skies" rows.
 
 The run in `packet/14-hero-video-v52.md` was made (Casey's yes; about 1,178 credits). Four of the five takes passed their gates and are the hero's loops; the fifth did not and is not shipped. How each was gated, repaired, closed and encoded: `notes.md`, "Dec 18, evening: the Version 52 loops".

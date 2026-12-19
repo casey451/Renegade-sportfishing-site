@@ -17,7 +17,7 @@ const server = createServer((req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}`;
 const browser = await (engine === 'webkit' ? webkit.launch() : chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--autoplay-policy=no-user-gesture-required'] }));
-const CASES = [['day', '2026-12-17T20:00:00Z', { cloud: 0, windKt: 5 }], ['night', '2026-12-18T06:00:00Z', { cloud: 0, windKt: 5 }], ['dusk', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }], ['overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }], ['rain', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7, rain: 'moderate', precipIn: 0.1 }]];
+const CASES = [['day', '2026-12-17T20:00:00Z', { cloud: 0, windKt: 5 }], ['night', '2026-12-18T06:00:00Z', { cloud: 0, windKt: 5 }], ['dusk', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }], ['overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }], ['dawn', '2026-12-17T14:50:00Z', { cloud: 0, windKt: 5 }], ['night-overcast', '2026-12-18T06:00:00Z', { cloud: 4, windKt: 5 }], ['rain', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7, rain: 'moderate', precipIn: 0.1 }]];
 for (const width of [390, 1440]) for (const [name, when, reading] of CASES) {
   if (process.argv[4] && !process.argv[4].split(',').includes(name)) continue;
   const ctx = await browser.newContext({ viewport: { width, height: width < 600 ? 844 : 900 }, deviceScaleFactor: width < 600 ? 2 : 1 });

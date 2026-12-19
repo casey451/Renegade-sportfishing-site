@@ -161,11 +161,14 @@ for (const [page, html] of Object.entries(pages)) if (/plates\/stand-in|logo-com
 
 // 11
 // Where pictures live, and whether the boat's outside is in them. Since Version 52 (Dec 18) every picture of the
-// boat is one of Jimmy's four final renderings of her AFTER the remodel, scaled and nothing else: the hero's two
-// pictures (public/hero/, v52 or later) and the four in public/v52/. A page that asks for an older picture of the
-// boat (the boat as she was: hero posters before v52, anything in /boat/) fails, and so does a folder not named here.
+// boat is one of Jimmy's four final renderings of her AFTER the remodel: the four in public/v52/, scaled and
+// nothing else, and the hero's pictures (public/hero/), which since v54 (Dec 18, night; Casey: "The videos need to
+// look more realistic") are frame 1 of the photoreal loops made from his two starboard renderings: the one place
+// an AI edit of his pictures is allowed (CLAUDE.md). A page that asks for an older hero picture or loop (before
+// v54: the Version 52 loops and the boat as she was), or for anything in /boat/, fails, and so does a folder not
+// named here.
 const LIVERY_FOLDERS = {
-  '/hero/': { boat: true, from: 52, what: 'hero pictures' },        // {scene}-l{width}.vN; wx-*, water-* and sea-* are masks, no picture
+  '/hero/': { boat: true, from: 54, what: 'hero pictures' },        // {scene}-l{width}.vN; wx-*, water-* and sea-* are masks, no picture
   '/v52/': { boat: true, from: 1, what: "Jimmy's Version 52 renderings" }, // boat-day, boat-day-port, boat-night, boat-night-port
   '/plates/': { boat: false },                                       // sea-and-sky scenery, the wake, the closing pictures
   '/v51/': { boat: false },                                          // Version 51: the drone, Captain Johnny (its exterior boat is barred by check 13)
@@ -189,17 +192,17 @@ for (const [page, html] of Object.entries(pages)) {
     if (!rule.boat || /^(wx-|sea-|water-)/.test(name)) continue;
     boatRefs++;
     const v = Number(/\.v(\d+)$/.exec(name)?.[1]);
-    if (!(v >= rule.from)) fail(`${page}: ${url} is a picture of the boat before her remodel (${rule.what} must be v${rule.from} or later)`);
+    if (!(v >= rule.from)) fail(`${page}: ${url} is a retired picture of the boat (${rule.what} must be v${rule.from} or later)`);
     seenBoat.set(`${folder}${name.replace(/\{s\}/, '{scene}').replace(/-?\d+\.v\d+$/, '')}`, (seenBoat.get(`${folder}${name.replace(/\{s\}/, '{scene}').replace(/-?\d+\.v\d+$/, '')}`) ?? new Set()).add(page));
   }
-  for (const [url, v] of html.matchAll(/[\w./:-]*\.[lp]\.v(\d+)\.(?:av1|hevc|h264)\.mp4/g)) if (!/wake-/.test(url) && Number(v) < 52) fail(`${page}: ${url} is a hero loop of the boat before her remodel (v52 or later)`);
+  for (const [url, v] of html.matchAll(/[\w./:-]*\.[lp]\.v(\d+)\.(?:av1|hevc|h264)\.mp4/g)) if (!/wake-/.test(url) && Number(v) < 54) fail(`${page}: ${url} is a retired hero loop (the photoreal loops are v54 or later)`);
   if (/\/gallery\/stand-in\//.test(html)) fail(`${page}: a stand-in gallery picture (the old boat) is on a real page; they are for the lab only`);
 }
-for (const f of readdirSync(join(root, 'public/hero'))) { const v = /-[lp]\d+\.v(\d+)\.(?:avif|webp)$/.exec(f); if (v && Number(v[1]) < 52) fail(`public/hero/${f}: a picture of the boat before her remodel is still in public/`); }
+for (const f of readdirSync(join(root, 'public/hero'))) { const v = /-[lp]\d+\.v(\d+)\.(?:avif|webp)$/.exec(f); if (v && Number(v[1]) < 54) fail(`public/hero/${f}: a retired hero picture (before v54) is still in public/`); }
 if (/\/hero\/[\w{}-]*-p\d+\./.test(pages['/'])) fail('/: asks for a 9:16 hero plate; Version 52 has one 16:9 plate (Jimmy\'s renderings are never cropped into another file)');
 if (existsSync(join(dist, 'gallery/stand-in'))) fail('dist/gallery/stand-in/ exists: the stand-in pictures of the old boat must not be in a normal build');
 if (!boatRefs) fail('the livery check found no picture of the boat on any page: its pattern is broken');
-if (!failed) ok(`the remodelled boat: ${boatRefs} references to pictures of the boat on ${Object.keys(pages).length} pages, every one Jimmy's Version 52 rendering (${[...seenBoat].map(([k, v]) => `${k} on ${[...v].join(' ')}`).join('; ')})`);
+if (!failed) ok(`the remodelled boat: ${boatRefs} references to pictures of the boat on ${Object.keys(pages).length} pages, every one Jimmy's Version 52 rendering or, in the hero, frame 1 of a photoreal loop made from it (${[...seenBoat].map(([k, v]) => `${k} on ${[...v].join(' ')}`).join('; ')})`);
 
 // 12 (Dec 17, evening). The site follows v23's structure: its eight menu items in its order, then Book Now; every
 // page of its list exists; every old address still answers; no link anywhere to H&M Landing's site or Instagram.
