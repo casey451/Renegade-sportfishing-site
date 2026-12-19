@@ -7,9 +7,10 @@
 // picture: the hero loop in San Diego's light and weather, in its own panel (`.hero__pic`), whole, with no shade
 // over her (v23: "Do not add a dark image overlay"); the seam between panel and picture is a short fade, not a box.
 // Dec 18: the live readings are a small glass card on the picture's sky (`.wxc`, src/scripts/card.ts).
-// Version 52 (Dec 18): the picture is Jimmy's own final rendering of the remodelled boat (day or night by San
-// Diego's clock), ONE 16:9 plate at every size, never cropped into another file; the water's shimmer is drawn
-// over it (src/scripts/drift.ts) until the new hero loops exist (packet/14-hero-video-v52.md).
+// Version 52 (Dec 18): the picture is a loop made from Jimmy's own final rendering of the remodelled boat (day,
+// grey day, golden hour or night by San Diego's clock and sky), over its own first frame; ONE 16:9 plate at every
+// size, never cropped into another file. Where there is no loop the water's shimmer is drawn over the still
+// (src/scripts/drift.ts).
 // Markup and first paint only; behaviour is in src/scripts/hero.ts and scene.ts.
 // Load order (04 §3): 1. boot.js in <head> picks the scene (time of day, and the sky from the last page view)
 // and preloads its poster. 2. This markup paints: scene-coloured gradient, then the poster (the LCP element,

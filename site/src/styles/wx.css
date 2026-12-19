@@ -25,8 +25,8 @@
   );
 }
 .wx__veil:not(.wx__veil--near), .wx__water {
-  -webkit-mask: url('/hero/wx-boat-l.v2.webp') var(--hero-pos) / cover no-repeat;
-  mask: url('/hero/wx-boat-l.v2.webp') var(--hero-pos) / cover no-repeat;
+  -webkit-mask: url('/hero/wx-boat-l.v3.webp') var(--hero-pos) / cover no-repeat;
+  mask: url('/hero/wx-boat-l.v3.webp') var(--hero-pos) / cover no-repeat;
 }
 
 /* Fog banks and water shadows: a strip twice the hero's width, a flat colour cut into soft patches by the noise

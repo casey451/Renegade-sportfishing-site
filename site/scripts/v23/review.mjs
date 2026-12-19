@@ -210,6 +210,8 @@ for (const width of WIDTHS) {
     return {
       split: copy.right <= pic.left + 1, stacked: pic.bottom <= copy.top + 1, vw: document.documentElement.clientWidth,
       boat: [left + bx0 * pw, left + bx1 * pw, top + by0 * ph, top + by1 * ph].map(Math.round), pic: [Math.round(pic.width), Math.round(pic.height)],
+      // everywhere she goes through the four loops as she rocks (art/v52-loops/poses.json): x 30.2–97.4%, y 1.6–83.3%
+      reach: [left + 0.302 * pw, left + 0.974 * pw, top + 0.016 * ph, top + 0.833 * ph].map(Math.round),
       buttons: [...document.querySelectorAll('.hero__actions a')].map((a) => a.getAttribute('href')).join(), h1: document.querySelector('.hero__h1').textContent.replace(/\s+/g, ' ').trim(),
       // Dec 17, 21:04 to 21:07 (Casey): no second logo under the header's, no "Rendering" label on the video (its alt
       // says it), the header's four controls inside the bar (what may lie on the picture: the Dec 18 check below)
@@ -235,6 +237,9 @@ for (const width of WIDTHS) {
   });
   const [b0, b1, b2, b3] = hero.boat;
   if (b0 < -2 || b1 > hero.pic[0] + 2 || b2 < -2 || b3 > hero.pic[1] + 2) note(`${engine} ${width}: hero: the boat is cut by the picture panel: boat ${hero.boat} in ${hero.pic}`);
+  // ... and in every frame of the loops, not only at rest
+  const [r0, r1, r2, r3] = hero.reach;
+  if (r0 < -1 || r1 > hero.pic[0] + 1 || r2 < -1 || r3 > hero.pic[1] + 1) note(`${engine} ${width}: hero: the boat leaves the picture panel as she rocks in the loops: reach ${hero.reach} in ${hero.pic}`);
   // upright phones and tablets: sky over the antennas and clear water under the hull (Casey: "Water is cut off").
   // Jimmy's rendering has 3.2% of its height of sky over the antenna tips, no more: all of it must show.
   if (width < 992 && (b2 < hero.pic[0] * 0.015 || hero.pic[1] - b3 < hero.pic[0] * 0.07)) note(`${engine} ${width}: hero: too little sky or water around the boat: boat ${hero.boat} in ${hero.pic}`);
@@ -243,12 +248,13 @@ for (const width of WIDTHS) {
   // boat, antennas included, in any of the five pictures. Where the sky is free: src/data/hero-sky.json (measured
   // from the loops, scripts/hero/sky-bounds.py). Checked with the picture at rest both ways (plain, and drawn 1.04
   // times by the pull-back effect), with a reading answered for each picture.
-  // Version 52: two pictures (Jimmy's day and night renderings); grey skies, rough water and dusk are told over them
+  // Version 52 loops (Dec 18, evening): four pictures (day, grey day, golden hour, night), each frame 1 of its loop.
+  // Grey and blowing shows the calm grey picture: there is no rougher-water loop of the remodelled boat (SEA_CLIPS).
   const FIVE = [
     ['day-clear', '2026-12-17T20:00:00Z', { cloud: 0, windKt: 5 }],
-    ['day-clear', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }],
-    ['day-clear', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7 }],
-    ['day-clear', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }],
+    ['day-overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }],
+    ['day-overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7 }],
+    ['dusk-clear', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }],
     ['night-clear', '2026-12-18T06:00:00Z', { cloud: 0, windKt: 5 }],
   ];
   for (const [picture, when, reading] of FIVE) {
@@ -272,8 +278,8 @@ for (const width of WIDTHS) {
       const at = (x, y, s) => [tx + (left + x * pw - tx) * s, ty + (top + y * ph - ty) * s]; // a point of the plate, in the panel
       const rel = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - P.left, t: b.top - P.top, r: b.right - P.left, b: b.bottom - P.top, w: b.width }; };
       const inSky = (b, side) => [1, PULL].every((s) => free[side].some(([x, y]) => { const [X, Y] = at(x, y, s); return (side === 'left' ? b.r <= X : b.l >= X) && b.b <= Y; }));
-      // the boat's box on the plate (hero.css), for what sits on the water
-      const [bx0, bx1, by0, by1] = [0.312, 0.966, 0.032, 0.815];
+      // the boat's box on the plate (hero.css), with her reach through the loops, for what sits on the water
+      const [bx0, bx1, by0, by1] = [0.302, 0.974, 0.016, 0.833];
       const offBoat = (b) => [1, PULL].every((s) => { const [X0, Y0] = at(bx0, by0, s), [X1, Y1] = at(bx1, by1, s); return b.r <= X0 || b.l >= X1 || b.b <= Y0 || b.t >= Y1; });
       const card = document.querySelector('.wxc'), pause = document.querySelector('[data-hero-pause]');
       pause.hidden = false; // this build has no loops: show the button where it would be

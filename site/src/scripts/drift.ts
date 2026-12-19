@@ -1,5 +1,6 @@
-// The water's shimmer on the hero (Version 52, Dec 18). Until the new hero loops are made from Jimmy's renderings
-// (packet/14-hero-video-v52.md) the hero is his rendering itself, and a still sea looks frozen. This draws the
+// The water's shimmer on the hero (Version 52, Dec 18). THE FALLBACK since the Version 52 loops (Dec 18, evening):
+// hero.ts makes it only where there is no loop (a build without clips, a loop that cannot load or decode), over
+// the loop's poster; never under a loop. Without a loop a still sea looks frozen. This draws the
 // open water of that same picture again, a few thousandths of its height out of place and moving, so the ripples
 // and the hull's reflection shimmer. Rules:
 //   - Only water moves. Where the water is comes from a mask made from the rendering (public/hero/water-l.v52.webp,

@@ -7,27 +7,33 @@ export type Theme = Time | 'overcast' | 'fog' | 'storm';
 export type Plate = 'p' | 'l'; // portrait 9:16, landscape 16:9 (DESIGN-DECISIONS §2.3)
 import type { SeaState } from './weather';
 
-/** The media query that would pick the 9:16 plate. Version 52 (Dec 18): Jimmy's renderings are 16:9 and are never
+/** The media query that would pick a 9:16 plate. Version 52 (Dec 18): Jimmy's renderings are 16:9 and are never
  *  cropped into another file, so there is ONE plate, `l`, at every size and this query never matches. hero.css
- *  shapes the picture panel so the whole boat is in it. (Until Dec 18 this was '(orientation: portrait)'; a 9:16
- *  plate may come back with the new hero loops, packet/14-hero-video-v52.md.) */
+ *  shapes the picture panel so the whole boat is in it. The Version 52 loops are 16:9 too (packet/14 §6): their
+ *  `p` file is the SAME frame at 1280 x 720, picked by width (`SMALL`), not by this query. */
 export const PORTRAIT = 'not all';
+/** Screens that get the loop's smaller file ({scene}.p.…, 1280 x 720): phones. For the clip only; the poster,
+ *  the masks, the weather card's sky and the layout are the same at every size. */
+export const SMALL = '(max-width: 47.99em)';
 
 // ---- Scenes with a picture of their own ------------------------------------------------------------
 // Version 52 (Dec 18). Jimmy: "we are doing a complete remodel on it … this is exactly how it will look when we
-// are done". The boat is being rebuilt with a new, larger wheelhouse, so our AI loops showed the OLD boat and are
-// retired. Until new loops are made from his renderings (packet/14-hero-video-v52.md) the hero shows the
-// renderings themselves (../art/v52/, scaled and nothing else): his day starboard picture and his night starboard
-// picture, chosen by San Diego's clock as before. Every other time and sky borrows one (`baseFor`), and the
-// weather the picture does not show is told in code over it (src/scripts/wx.ts):
-//   dawn and dusk have no picture of their own yet: they show the day picture;
-//   overcast, fog and storm take that time's clear picture, graded by the weather layers.
-// When the new loops exist, add their scenes here again (day-overcast, dusk-clear) and their posters; nothing
-// else needs to change.
-export const SCENES = ['day-clear', 'night-clear'] as const;
+// are done". The boat is being rebuilt with a new, larger wheelhouse, so our earlier AI loops showed the OLD boat
+// and are retired. The loops of the remodelled boat (Dec 18, evening; packet/14-hero-video-v52.md) are each made
+// from one of his starboard renderings, all in the same frame:
+//   day-clear      from his day rendering, untouched
+//   night-clear    from his night rendering (his lighting is in it)
+//   dusk-clear     from his day rendering relit to golden hour
+//   day-overcast   from his day rendering under a grey sky
+// Every other time and sky borrows one (`baseFor`), and the weather the picture does not show is told in code
+// over it (src/scripts/wx.ts):
+//   dawn has no picture of its own: it shows golden hour (the dusk loop);
+//   a grey dawn or dusk takes the day's grey loop, dimmed by the weather layers; a grey night the night loop;
+//   fog and storm take that time's grey picture.
+export const SCENES = ['day-clear', 'day-overcast', 'dusk-clear', 'night-clear'] as const;
 export type SceneKey = (typeof SCENES)[number];
-export const BORROW: Partial<Record<Time, Time>> = { dawn: 'day', dusk: 'day' };
-export const GREY: Partial<Record<Time, Time>> = {};
+export const BORROW: Partial<Record<Time, Time>> = { dawn: 'dusk' };
+export const GREY: Partial<Record<Time, Time>> = { dawn: 'day', dusk: 'day' };
 const has = (key: string): key is SceneKey => (SCENES as readonly string[]).includes(key);
 
 /** The generated scene shown for a time and sky, before the sea state. */
@@ -40,8 +46,11 @@ export const baseFor = (time: Time, sky: Sky): SceneKey => {
 };
 
 // ---- Sea state (Dec 15): rougher water is a clip, never code ----------------------------------------
-// Version 52: none yet (the rougher-water loop showed the old boat; a new one is in packet/14). Rougher-water
-// loops are named HERE and nowhere else (notes.md, "Dec 15, rough-water clips"):
+// Version 52: NONE. The rougher-water loop of the old boat is retired, and the take made for the remodelled boat
+// on Dec 18 failed its gates (she travels 17% of the frame and pitches ten degrees, leaves the phone's picture
+// panel and has no place to close a loop; notes.md "Dec 18, the Version 52 loops"), so grey and blowing shows the
+// calm grey loop, as packet/14 §7 says. Rougher-water loops are named HERE and nowhere else (notes.md, "Dec 15,
+// rough-water clips"):
 //   1. name the sea states a scene has a loop for, e.g. `'day-overcast': ['choppy']`;
 //   2. put the files beside the others as {scene}-{sea}.{l|p}.{version}.{av1|hevc|h264}.mp4 (R2, and the local copy);
 //   3. write their posters as {scene}-{sea}-l{960,1280,1920}.{version}.{avif,webp} in public/hero/.
@@ -71,11 +80,13 @@ export const STILL_TABLE = Object.fromEntries(
 ) as Record<Time, Record<Sky, SceneKey>>;
 
 // ---- Stills ---------------------------------------------------------------------------------------
-// One picture per scene, in public/hero/ as {scene}-l{width}.{version}.{avif|webp}. v52 (Dec 18): Jimmy's final
-// renderings of the remodelled boat, scaled in proportion and nothing else (scripts/v52/make_v52.py). Everything
-// older (v5 and before: our AI pictures of the boat as she was) is retired and deleted; `npm run test:v23` fails
-// if one comes back. To replace: write new posters under a new version and bump it here.
-export const STILL_VERSION = 'v52';
+// One picture per scene, in public/hero/ as {scene}-l{width}.{version}.{avif|webp}. v53 (Dec 18, evening): frame 1
+// of each Version 52 loop (scripts/v52/make_loop_posters.py, from ../art/v52-loops/), so a loop fades in over the
+// picture it starts with; AI-made frames of Jimmy's renderings, labelled as generated inside the file. v52 was his
+// two renderings themselves (they stay on the inner pages, public/v52/). Everything older (v5 and before: our AI
+// pictures of the boat as she was) is retired and deleted; `npm run test:v23` fails if one comes back. To
+// replace: write new posters under a new version and bump it here.
+export const STILL_VERSION = 'v53';
 
 /** One plate, 16:9 (see PORTRAIT). `sizes` is the drawn width of the cover-fitted plate. */
 export const STILLS: Record<'l', { w: number; h: number; avif: number[]; webp: number[]; sizes: string }> = {
@@ -87,11 +98,10 @@ export const stillSet = (_plate: Plate, format: 'avif' | 'webp') =>
   STILLS.l[format].map((w) => `/hero/{s}-l${w}.${STILL_VERSION}.${format} ${w}w`).join(', ');
 
 // ---- Clips ----------------------------------------------------------------------------------------
-// THERE ARE NO HERO LOOPS TODAY (`LOOPS` below). The old ones (v1 to v4, on R2) show the boat before her remodel
-// and are never asked for again. The new ones will be made from Jimmy's renderings: packet/14-hero-video-v52.md.
-// When they are on R2: name the folder and version below, set LOOPS to true, and re-measure the sky
-// (scripts/hero/sky-bounds.py). Until then the hero is the rendering with the water's shimmer drawn over it
-// (src/scripts/drift.ts).
+// The Version 52 loops (Dec 18, evening): four scenes, each a 7 s loop cut from one 4K take of Jimmy's rendering
+// (packet/14-hero-video-v52.md; how they were gated, repaired and closed: notes.md "Dec 18, the Version 52 loops").
+// The loops of the old boat (v1 to v4, on R2) are never asked for again. `LOOPS` below is the one switch: with it
+// off, or where a loop cannot play, the hero is the poster with the water's shimmer over it (src/scripts/drift.ts).
 // The loops are NOT in the repo. They live on R2 (04 §1, §3 step 8) under versioned names
 // {scene}.{plate}.{version}.{codec}.mp4 (rougher water: {scene}-{sea}.…, one folder down).
 // Where they are read from is decided at build time (astro.config.mjs, `__MEDIA_BASE__`):
@@ -113,13 +123,14 @@ export const CODECS: Record<Plate, [codec: string, codecs: string][]> = {
   l: [['av1', 'av01.0.08M.10'], ['hevc', 'hvc1.1.6.L120.90'], ['h264', 'avc1.640032']],
   p: [['av1', 'av01.0.05M.10'], ['hevc', 'hvc1.1.6.L93.90'], ['h264', 'avc1.64001f']],
 };
-/** The one switch for the hero loops. false since Dec 18 (Version 52): none exist of the remodelled boat. */
-export const LOOPS = false;
-/** The version the new loops will carry (packet/14). Retired, on R2, never asked for: v4, v3, v2, v1 (the old boat). */
+/** The one switch for the hero loops. true since Dec 18, evening: the Version 52 loops. `main` must not get this
+ *  commit before all 24 files answer on R2 (CLAUDE.md "Hero video"). */
+export const LOOPS = true;
+/** The version the loops carry (packet/14). Retired, on R2, never asked for: v4, v3, v2, v1 (the old boat). */
 export const CLIP_VERSION = 'v52';
 export const SEA_CLIP_VERSION = 'v52';
 export const clipVersion = (key: PictureKey): string => ((SCENES as readonly string[]).includes(key) ? CLIP_VERSION : SEA_CLIP_VERSION);
-/** Where the new loops will sit under MEDIA_BASE: one folder, made to be dragged whole into
+/** Where the loops sit under MEDIA_BASE: one folder, made to be dragged whole into
  *  hero/renegade-hero-videos/ on R2, its rougher-water loops in renegade-choppy-clips/ inside it. The local copy in
  *  public/hero/video/ has the same two folders. PUBLIC_MEDIA_BASE is unchanged. */
 export const CLIP_DIR = 'renegade-v52-upload/';

@@ -1,6 +1,8 @@
 # 14. Hero video, Version 52: the loops of the remodelled boat
 
-Dec 18, 2026 (Fable). **Nothing in this file has been bought or generated.** Every paid step needs Casey's yes in the chat for that step (CLAUDE.md). Balance today: 50 credits; Casey buys more before the run.
+**Status, Dec 18 evening: the run is DONE** (Casey's yes; about 1,178 credits). Four loops shipped to `build` (day, night, dusk, overcast); the choppy take failed its gates and is not shipped; the upload to R2 is still Casey's to do. What happened at each step: `notes.md`, "Dec 18, evening: the Version 52 loops". The plan below is kept as written.
+
+Dec 18, 2026 (Fable). *(As written before the run:)* **Nothing in this file has been bought or generated.** Every paid step needs Casey's yes in the chat for that step (CLAUDE.md). Balance today: 50 credits; Casey buys more before the run.
 
 Why: Jimmy, Dec 18: "we are doing a complete remodel on it … this is exactly how it will look when we are done". The boat gets a new, much larger wheelhouse, so the loops on R2 (v1 to v4) show a boat that will no longer exist. Casey decided to remake the hero loops from Jimmy's final renderings. Until they exist the hero shows the renderings themselves with the water's shimmer drawn in code (DESIGN-DECISIONS §0d).
 

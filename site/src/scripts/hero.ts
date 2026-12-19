@@ -1,6 +1,7 @@
-// Version 52 (Dec 18): the picture is Jimmy's rendering of the remodelled boat and there are no loops yet
-// (scenes.ts LOOPS). What moves until they exist: the water's shimmer (drift.ts) and the frame's slight rocking
-// (the `sway` effect), both under the pause button; the night lights are off (his lighting is in his picture).
+// Version 52 (Dec 18): the picture is a loop made from Jimmy's rendering of the remodelled boat, over its own
+// first frame (scenes.ts). Where there is no loop (a build without clips, a loop that cannot load or decode) the
+// water's shimmer (drift.ts) and the frame's slight rocking (the `sway` effect) move instead, under the same
+// pause button; never both. The night lights are off (his lighting is in his picture).
 // Hero (04 §3, DESIGN-DECISIONS §2.3 and §4): the still is already painted by the time this runs. This file
 // adds, in order and only where allowed: the weather tint, the weather card on the sky (card.ts), the hero loop (or the retired
 // moving sea, if SEA_LIVE were switched back on), the gull shadows and the live weather (rain, fog, haze, wind:
@@ -11,7 +12,7 @@
 // The loop is asked for only after the page has loaded (the poster, the LCP element, is in) and the browser is
 // idle; never with reduced motion, Save-Data or a slow link (a play button instead).
 // Every step fails to "the still stays"; nothing here can leave the hero broken or empty.
-import { clipFor, MEDIA_BASE, PORTRAIT, sceneFor, type Clip } from '../data/scenes';
+import { clipFor, MEDIA_BASE, PORTRAIT, SMALL, sceneFor, type Clip } from '../data/scenes';
 import { GEO, lookFor, matteFor, SEA_LIVE } from '../data/sea';
 import { startScene, sunriseText, type Conditions, type Scene } from './scene';
 import { showsWx } from '../data/weather';
@@ -36,6 +37,7 @@ if (hero) {
   const readout = $('readout');
   const cardEl = $('card');
   const portrait = matchMedia(PORTRAIT);
+  const small = matchMedia(SMALL); // phones take the loop's 1280 x 720 file; nothing else depends on it
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const net = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
   const idle = (run: () => void) =>
@@ -105,8 +107,8 @@ if (hero) {
     wx?.motion(fxOn);
     wx?.run(fxOn && inView && !document.hidden);
     lights?.run(fxOn && inView && !document.hidden);
-    // the shimmer and the rocking: never under a loop (the loop is the motion then)
-    const moving = fxOn && inView && !document.hidden && !video && !!drift?.ok;
+    // the shimmer and the rocking: never under a loop, playing or paused (the loop is the motion then)
+    const moving = fxOn && inView && !document.hidden && !video && !clip && !!drift?.ok;
     drift?.run(moving);
     sway.toggleAttribute('data-run', moving);
     if (run && scene?.sunny && !reduce.matches && liveOn) {
@@ -212,7 +214,7 @@ if (hero) {
     v.tabIndex = -1;
     v.disablePictureInPicture = true;
     const key = (v.dataset.key = clipKey);
-    const files = clip[portrait.matches ? 'p' : 'l'].filter((file) => v.canPlayType(file.type));
+    const files = clip[small.matches ? 'p' : 'l'].filter((file) => v.canPlayType(file.type));
     let shown = false;
     let watch = 0;
     let stuck = 0;
@@ -227,6 +229,7 @@ if (hero) {
       if (!refused) {
         broken.add(key);
         clip = undefined;
+        setDrift(); // no loop this visit: the shimmer over the poster instead
       }
       show();
       sync();

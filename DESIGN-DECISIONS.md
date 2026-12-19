@@ -2,6 +2,21 @@
 
 Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
 
+## 0e. Dec 18, evening: the Version 52 hero loops (Fable). This section wins over §0d's "Hero motion" and "Grey skies" rows.
+
+The run in `packet/14-hero-video-v52.md` was made (Casey's yes; about 1,178 credits). Four of the five takes passed their gates and are the hero's loops; the fifth did not and is not shipped. How each was gated, repaired, closed and encoded: `notes.md`, "Dec 18, evening: the Version 52 loops".
+
+| Part | Now |
+|---|---|
+| Hero picture | **A loop per scene, made from Jimmy's starboard renderings, over its own first frame:** day, grey day, golden hour, night. Dawn shows golden hour; a grey dawn or dusk the grey day under the weather layers; every night sky the night loop. About 7 s each, closed so the seam's step is an ordinary frame's. Still one 16:9 plate: phones get the same frame at 1280 × 720 (picked by width, under 768 px), everything else at 1920 × 1080. |
+| The lettering | Jimmy's. The hull's and the cabin side's held through every take. The small lockup on the wheelhouse front wobbled in the middle of each take, so it is laid back in every frame from the take's own first frame, carried by the tracked boat, in the frame's light. Nothing is drawn or retyped. |
+| Posters | Frame 1 of each loop (`STILL_VERSION` v53), labelled as generated inside the file. His untouched renderings stay on the inner pages. |
+| Hero motion without a loop | The shimmer and the rocking of §0d, only where a loop is not to be had (a build without clips, a loop that cannot load). Never both. |
+| Rough water | **No loop.** The take pitched her ten degrees and carried her across 17% of the frame: she leaves the phone's panel, the weather mask cannot follow, and no two moments are alike to close a loop on. Grey and blowing shows the grey loop, calm (`packet/14` §7). A new one needs a new take. |
+| Weather mask | What is boat in every frame of all four loops (`wx-boat-l.v3.webp`), so rain and fog never open on the sky beside her as she rocks. |
+| Weather card, pause button | Placed by the free sky measured through each loop. At night she rolls furthest, so phones show the card's smallest size there. |
+| Night lights | Still off: the night loop carries his lighting, and it holds (brightness within a few percent, no flicker). |
+
 ## 0d. Dec 18, afternoon: Version 52, the remodelled boat (Fable). This section wins over §0c and everything below.
 
 Jimmy, Dec 18: "we are doing a complete remodel on it … this is exactly how it will look when we are done". The boat is being rebuilt with a new, much larger wheelhouse. His four final renderings (`art/v52/`) are the boat; our AI loops and stills showed her as she was and are retired. Casey: remake all hero videos from the renderings (plan: `packet/14-hero-video-v52.md`); until they exist, the renderings themselves. Reasons and checks: `notes.md`, "Dec 18, afternoon: Version 52".

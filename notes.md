@@ -1064,3 +1064,69 @@ At 900 × 600 and 844 × 390 (any window on its side under 992 px) the hero's pi
 - Stills: `/mnt/user-data/outputs/v52-review/`.
 - **Not checked:** a real phone; the shimmer and the rocking in motion by eye (frames and their differences only); frame rate on a slow phone (the code gives up under 15 frames a second, untested on hardware).
 - **Not done:** `build` is not pushed. Nothing uploaded. Runway not touched.
+
+## Dec 18, evening: the Version 52 loops (Fable)
+
+Casey approved the run in `packet/14-hero-video-v52.md`; about 1,178 credits were spent and five 4K takes came back (Gemini Omni 1.2 Flash, 3840 × 2160, 24 fps, 10 s, in `/home/claude/rw/v52/`). This entry is what was done with them, from §5 step 4 on. **Nothing was bought in this step. Nothing is uploaded. `build` is not pushed.**
+
+### Gates (§5.4), take by take
+Measured on every frame at 1920 × 1080 with the boat tracked (ECC, affine, on the house and rail; `rw/v52/work/track.py`), and looked at full size at 0, 25, 50, 75 and 100%.
+
+| Take | Boat's travel (limit 1.5% of width) | Roll | Antennas, mast, lights, rails | Lettering | Result |
+|---|---|---|---|---|---|
+| day-clear | 0.49% | 0.5° | all there in every 12th frame (99.8% of the thin structure found again, nothing new) | hull and cabin side hold (0.97 to 0.99 against frame 1); wheelhouse-front lockup wobbles (the E of RENEGADE misshapen mid-take) | **pass, with repair** |
+| night-clear | 1.31% | 1.9° | all there (98.8%) | hull and cabin side hold; front lockup wobbles | **pass, with repair.** Lights steady: wheelhouse red within 7% over the take, galley 3%, blue strip 1.3%, largest single-frame step 4% (1.4 grey levels), colours unchanged |
+| dusk-clear | 1.02% | 1.6° | all there (99.9%) | hull and cabin side hold; front lockup 0.78 at its worst | **pass, with repair** |
+| day-overcast | 1.15% | 1.5° | all there (99.3%) | hull and cabin side hold; front lockup the worst of the calm takes (0.76 at mid-take) | **pass, with repair** |
+| day-overcast-choppy | **17.4%** | **10.4°**, scale changing 11% | all there; spray crosses the hull lettering, which is honest | readable where the spray lets it | **FAIL** |
+
+Nothing new appeared in any take: no people, birds, other boats, outriggers or text.
+
+**Why choppy fails, and what it costs.** The prompt asked her to roll and pitch in place; the take carries her 12% of the frame aft and back while she pitches hard enough to show her bottom paint. Three things follow, any one enough: (1) her stern reaches 22.5% of the frame's width, and a tall phone's picture panel begins at 24%, so the rule "the whole boat at every size" breaks for about two seconds of every loop; (2) the weather mask and the sky limits are still shapes and cannot follow her; (3) there are no two moments in the take alike to close a loop on: the best pair is 40 px apart in pose with 59 px of mismatched motion inside the fade, a visible lurch. Per §7 it ships as its nearest neighbour: **grey and blowing shows the calm grey loop** (`SEA_CLIPS` is empty), under the weather layers and the card's own wind and swell. The take is kept (`rw/v52/day-overcast-choppy.4k.mp4`). A choppy loop needs a new take that holds her in place (211 credits; Casey's yes): start it from a frame that is already rough, ask for less roll, and say twice that she does not travel.
+
+### Repair (§5.5): the wheelhouse-front lockup
+In all four calm takes the small RENEGADE / COAST TO COAST on the wheelhouse front lost letter shapes in the middle frames. It is laid back in every frame from **the take's own first frame at 4K** (so: Jimmy's lettering as the start frame had it), carried by the tracked boat and pinned locally (a translation found on the panel, smoothed), with that frame's light (the white panel's own brightness, low-passed, as gain). One soft-edged patch on the white panel, 123 × 56 px at 1080p. Nothing is drawn, retyped or added (`rw/v52/work/repair.py`). After: 0.94 to 0.96 against frame 1 in every frame, the level of the lettering that never moved.
+- **Known and left:** the tiny COAST TO COAST of that lockup is not cleanly lettered in the start frames themselves: in Jimmy's two renderings it is already soft ("COAST TO COART" in the day picture), and the overcast edit made it "COALT". It is 4 px tall on the page. The repair restores what frame 1 has; it does not improve on it.
+- The hull lettering looked worse than it is in a first, cruder measure: the hull slides a pixel or two against the house as she rolls (real parallax), and thin text scores badly a pixel off. Registered locally it holds at 0.90 to 0.99.
+
+### Loop (§5.6), changed from the plan
+The plan cut where the pose at the end matched the start and cross-faded the water with the boat taken from one side. On these takes no cut had matching poses (she drifts 4 to 18 px over a take) and her hull carries moving caustics, which a one-sided boat would have snapped at the seam. So (`rw/v52/work/loop.py`):
+1. The cut is chosen where her **motion** over the second before the end matches the second before the start; a constant offset in pose is allowed.
+2. That offset is taken out slowly over the whole loop: one smooth displacement carries the boat, and the water close to her falling off over 110 px, from the take's pose to the pose the seam needs. 4 to 18 px over 7 s.
+3. Over the last 24 frames the picture dissolves into the frames before the start, both sides brought to one boat pose first: nothing on her doubles; water, reflection and caustics dissolve.
+
+| Loop | Frames from the take | Length | Offset taken out | Seam step vs median step |
+|---|---|---|---|---|
+| day-clear | 64 to 234 | 171 frames, 7.12 s | 9.4 px | 0.36 vs 0.43 |
+| night-clear | 25 to 195 | 171, 7.12 s | 4.3 px | 2.08 vs 2.14 |
+| dusk-clear | 36 to 216 | 181, 7.54 s | 4.2 px | 3.64 vs 3.54 (p95 4.81) |
+| day-overcast | 25 to 185 | 161, 6.71 s | 17.6 px | 3.60 vs 3.71 |
+
+Dusk's seam is 3% over the median and well inside ordinary frames; its first cut landed by chance on a frame where the take itself steps (the delivered files pulse every 24 frames, and the day take at three frames: most likely the generator's own keyframes; 1.3 to 1.6 times an ordinary step in the grey and dusk takes, and small in grey levels in the day take, where an ordinary step is almost nothing), so the seam was moved off those frames.
+
+### Encode (§5.7)
+`rw/v52/work/finalize.py`: `{scene}.{l|p}.v52.{av1,hevc,h264}.mp4`, l 1920 × 1080, p 1280 × 720 (the same frame scaled, §6), 24 fps, no audio, `+faststart`, SVT-AV1 10-bit / x265 `hvc1` / x264 High. **New: converted and tagged BT.709** (the earlier scripts named no matrix and wrote no tag, leaving it to ffmpeg's and the browser's defaults; here frame 1 of each encode, decoded as 709, was held against its poster's master). l files 2.15 to 2.84 MB, p files 1.02 to 1.41 MB, all inside the targets; 24 files, 46.6 MB. Codec strings unchanged (`CODECS`; `npm run test:scene` reads them from the files). Upload folder: `/home/claude/rw/upload/renegade-v52-upload/` (copy in `/mnt/user-data/outputs/renegade-v52-upload/`, local copy in `site/public/hero/video/renegade-v52-upload/`). **No `renegade-choppy-clips/` folder in it: there is no choppy loop.**
+
+Posters: frame 1 of each loop, `public/hero/{scene}-l{960,1280,1920}.v53.avif` and `-l1920.v53.webp` (`scripts/v52/make_loop_posters.py`, masters in `art/v52-loops/`), inside 04 §2's budgets, each with the IPTC "generated" label. The two v52 hero stills (Jimmy's untouched renderings as hero) are deleted from `public/hero/`; his renderings stay on the inner pages.
+
+### Site (§5.9)
+- `scenes.ts`: `SCENES` four again, `BORROW` and `GREY` as on Dec 17, `SEA_CLIPS` empty, `LOOPS = true`, `STILL_VERSION = 'v53'`, new `SMALL` (`(max-width: 47.99em)`): the clip's p file by width. `hero.ts` uses it for the clip only.
+- **Shimmer and rocking stand down under a loop** (`hero.ts`): they are made only when there is no clip, never run while one exists, and now also come in when a loop fails to load or decode this visit (before, that visitor got a frozen still).
+- **Weather mask v3** (`scripts/v52/make_loop_mask.py`): a still outline would have been off by up to 7.6% of its area as she rocks, opening rain-free sky beside her. v3 is what is boat in every measured frame of all four loops (91.9% of the still outline). `art/v52-loops/poses.json` holds the tracked poses.
+- **Sky limits** re-measured through the loops. `sky-bounds.py` now takes each frame's own big shape before laying frames over one another: adding the marks up first let the moon's clouds join the boat across frames and took the pause button's sky away at night. At night she rolls furthest (1.9°), so the left limit by the antennas is tighter and phones show the card's smallest size.
+- `review.mjs`: the four pictures; the boat's whole reach through the loops (x 30.2 to 97.4%, y 1.6 to 83.3% of the plate) must stay inside the picture panel at every width, and the pause button clear of it.
+- `test-scene.mjs`: the picture table of Dec 17; the dormant night-lights data is held against the night loop's length only if the lights are switched on (they are off; the data is the old boat's).
+
+### Fable's calls, and why
+1. **Choppy not shipped** rather than forced. A loop that lurches at its seam and clips her stern on phones would undersell the page more than a calm grey sea under a card that says 19 knots.
+2. **The lockup is restored from each take's own frame 1, not from Jimmy's day rendering.** For day and night they are the same thing. For dusk and overcast the start frame was an image edit, and laying the day picture's lettering in would have needed a relight of its gold and black by hand; frame 1 already has that light.
+3. **The drift is taken out over the whole loop** instead of buying a retake for a better pose match. It moves her against the far water by at most 18 px in 7 s.
+
+### Checked
+- `npm run build && npm test` (CHROME_PATH=/usr/bin/google-chrome): exit 0 on the normal build (no clips): scene, v23 checks 1 to 13, worker, word budget, copy check, axe, /book/, Lighthouse CI on 21 pages.
+- `node scripts/v23/review.mjs` in Chrome and in WebKit on a build with the local loops (`PUBLIC_MEDIA_BASE=/hero/video/`): all pages and widths clean.
+- `node scripts/v52/loop-shots.mjs`: home at 390 and 1440 px, day, night, dusk, overcast and rain, in Chrome; day and night in WebKit: the loop plays in every case, the p file at 390 and the l file at 1440, no shimmer canvas, no rocking, the pause button says "Pause motion".
+- By eye: the lettering before and after repair at the worst frames; a mid-fade frame of the grey and night loops (nothing doubled); the sky limits over each picture.
+- Stills and a clip: `/mnt/user-data/outputs/v52-loops-review/` (contact sheet, home at 390 and 1440, a 6 s 720p clip of the day loop across its seam).
+- **Not checked:** a real phone or Safari on a Mac or iPhone (headless WebKit here played the AV1 file; a real iPhone takes HEVC, whose file is checked by ffprobe and codec string only); the loops watched as moving pictures by a person (frames, steps and differences only); R2.
+- **For Casey:** drag `renegade-v52-upload/` into `hero/renegade-hero-videos/` on R2; then all 24 files must answer `206` and `video/mp4` before `main` moves. Whether to buy a new choppy take.
