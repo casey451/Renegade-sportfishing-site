@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check files
-        run: sha256sum -c SHA256SUMS --quiet && cd renegade-v54-upload && ls | wc -l
+        run: cd renegade-v54-upload && sha256sum -c ../SHA256SUMS --quiet && ls | wc -l
         working-directory: .
       - name: Upload to R2
         env:
