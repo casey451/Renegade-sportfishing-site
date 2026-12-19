@@ -1,0 +1,42 @@
+name: Upload hero videos to R2
+# Throwaway branch (Dec 19): copies renegade-v54-upload/ into the renegade-media
+# R2 bucket under hero/renegade-hero-videos/. Needs repository secrets
+# R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY (an R2 token limited to renegade-media).
+on:
+  push:
+    branches: [hero-upload-v54]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check files
+        run: sha256sum -c SHA256SUMS --quiet && cd renegade-v54-upload && ls | wc -l
+        working-directory: .
+      - name: Upload to R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          test -n "$AWS_ACCESS_KEY_ID" || { echo "Secret R2_ACCESS_KEY_ID is missing"; exit 1; }
+          EP=https://896c71271092f0d9a77f4560a038f3e4.r2.cloudflarestorage.com
+          for f in renegade-v54-upload/*.mp4; do
+            aws s3 cp "$f" "s3://renegade-media/hero/renegade-hero-videos/$f" \
+              --endpoint-url "$EP" --content-type video/mp4 \
+              --cache-control "public, max-age=31536000, immutable" --only-show-errors
+            echo "uploaded $f"
+          done
+      - name: Check they answer
+        run: |
+          sleep 5
+          for f in renegade-v54-upload/*.mp4; do
+            sz=$(stat -c%s "$f")
+            h=$(curl -s -D - -o /dev/null -r 0-99 "https://media.renegadesportfishingsd.com/hero/renegade-hero-videos/$f" | tr -d '\r')
+            echo "$h" | grep -q " 206" && echo "$h" | grep -qi "content-type: video/mp4" && echo "$h" | grep -q "/$sz" || { echo "BAD $f"; echo "$h"; exit 1; }
+          done
+          echo "all files answer 206 video/mp4"
