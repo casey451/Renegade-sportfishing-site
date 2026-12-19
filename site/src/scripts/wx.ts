@@ -26,11 +26,10 @@ import '../styles/wx.css';
 import type { Plate, Time } from '../data/scenes';
 import type { Precip, Weather, Wx } from '../data/weather';
 
-/** Where things are in the v3 posters, as fractions of the plate: horizon, the hull's foot, bow and stern. */
-const GEO: Record<Plate, { aspect: number; hz: number; foot: number; x0: number; x1: number }> = {
-  l: { aspect: 16 / 9, hz: 0.556, foot: 0.7, x0: 0.36, x1: 0.965 },
-  p: { aspect: 9 / 16, hz: 0.447, foot: 0.535, x0: 0.11, x1: 0.93 },
-};
+/** Where things are in Jimmy's starboard renderings (Version 52; scripts/v52/make_v52.py prints them), as fractions
+ *  of the plate: horizon, the hull's foot, stern and bow. One 16:9 plate; `p` is not in use (scenes.ts PORTRAIT). */
+const L = { aspect: 16 / 9, hz: 0.655, foot: 0.8, x0: 0.312, x1: 0.966 };
+const GEO: Record<Plate, { aspect: number; hz: number; foot: number; x0: number; x1: number }> = { l: L, p: L };
 
 type RGB = string; // "r g b"
 type ByTime = Record<Time, RGB>;

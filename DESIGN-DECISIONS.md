@@ -2,6 +2,23 @@
 
 Dec 14, 2026. Written by Fable after reading the packet, the six renderings in `mockup/`, and what phase 3 built. **This file is the binding spec for all page, hero and motion work. Where it differs from `packet/01`, `02`, `08` or the renderings, this file wins.** Every change to the packet is listed in §6 and logged in `notes.md`.
 
+## 0d. Dec 18, afternoon: Version 52, the remodelled boat (Fable). This section wins over §0c and everything below.
+
+Jimmy, Dec 18: "we are doing a complete remodel on it … this is exactly how it will look when we are done". The boat is being rebuilt with a new, much larger wheelhouse. His four final renderings (`art/v52/`) are the boat; our AI loops and stills showed her as she was and are retired. Casey: remake all hero videos from the renderings (plan: `packet/14-hero-video-v52.md`); until they exist, the renderings themselves. Reasons and checks: `notes.md`, "Dec 18, afternoon: Version 52".
+
+| Part | Now |
+|---|---|
+| The boat's outside | **Jimmy's Version 52 renderings, everywhere.** Scaled in proportion and nothing else; whole on every inner page, labelled "Rendering". `art/v23/boat.webp` and `art/v51/renegade-offshore-antennas.webp` stay in the archive, on no page. Our AI boat (old loops, `public/boat/`, the lettering pipeline) is gone from the site. This replaces §0c's last row and §0b's "our picture" rule. |
+| Hero picture | His day starboard rendering by day, dawn and dusk; his night starboard rendering at night; chosen by San Diego's clock as before. **One 16:9 plate at every size** (no 9:16 file: his pictures are never cropped into another file). The picture panel is shaped to the picture so the whole boat shows: upright under 992 px it is 70vw to 74vw tall; in the split at most 41vw tall and, on very wide screens, at least 26.5vw. The plate is pushed right, so the open sky is on the left for the weather card. |
+| Hero motion, until the loops | **The water shimmers and the frame rocks a little.** The open water of the same picture is drawn again a few thousandths of its height out of place (`drift.ts`, WebGL, a mask made from the rendering): ripples and the hull's reflection move, the boat never does. The whole frame rolls an eighth of a degree and heaves a fifth of a percent (`sway`, motion.css), picture and weather as one, so nothing slides against the boat or warps her. Under the pause button ("Pause motion"); off under reduced motion, Save-Data and slow links until the visitor presses play; no WebGL or a slow device: the still. |
+| Night lights | **Off.** His night rendering has its lighting painted in (red wheelhouse, warm galley, light under the stern). `lights.ts` and its data stay in the repo, dormant, for a new night loop. |
+| Grey skies, dusk, rough water | No pictures of their own yet (they are in the video plan). Overcast, fog, rain and storm are told by the weather layers over the day or night picture; dawn and dusk show the day picture as Jimmy made it, with no dim over it. |
+| Weather card, pause button | As before, placed by the free sky measured on the new pictures (`hero-sky.json`). The button stands in the sky's top right under the split and on the water, lower left, in the split. |
+| Home, Explore board | The boat leads with his **port-side day** rendering, whole (it was a cropped bow shot of our boat). |
+| `/renegade/` | His **starboard day** rendering. |
+| `/story/` | His **port-side night** rendering. |
+| `/charters/` | His **starboard night** rendering. |
+
 ## 0c. Dec 18: Jimmy's Version 51 changes (Fable). This section wins over §0b and everything below.
 
 Source: `packet/13-v51-changes.md` (Jimmy's updated preview, relayed by Casey, Dec 18, 08:08 and 08:11 MST). Reasons and checks: `notes.md`, "Dec 18: Version 51".

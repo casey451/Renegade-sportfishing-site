@@ -2,27 +2,26 @@
 // Home (Dec 17 evening: Version 23's home, section for section; Casey: "copy this site. Just add some polish …
 // It needs to be like this one just better"). v23 home: 1 first screen · 2 boat · 3 launch offer · 4 Join the
 // Renegade family · 5 Explore. Ours, in that order:
-//   hero         v23's copy panel beside OUR boat picture: the hero loop, live weather (Hero.astro)
+//   hero         v23's copy panel beside the boat: Jimmy's Version 52 rendering, day or night, live weather (Hero.astro)
 //   launch       the red May special (LaunchBand); it retires itself after May 31, 2027
 //   collab       MAXXN × Renegade, coming soon: "GEAR UP. GET rewarded." and the prize (Version 51, Dec 18; CollabBand)
 //   family       "Join the Renegade family.", the statement, Our Story and Where It Started side by side
 //   redefining   "Redefining Sportfishing in Southern California" (Version 51, Dec 18; Jimmy's words, exact)
-//   explore      the boat (our picture of the bow, labelled Rendering), the galley and the bunk room (Jimmy's
-//                renderings, whole), then Innovation with Jimmy's drone picture (Dec 18) and MAXXN: v23's five
+//   explore      the boat (Jimmy's Version 52 rendering from her port side, whole, labelled Rendering), the galley
+//                and the bunk room (his renderings, whole), then Innovation with Jimmy's drone picture (Dec 18) and MAXXN: v23's five
 //                cards as one board
 //   closing      the gull over the swell (AI-made scenery), into the footer
 // Charter rates, the stats and the Trip Info rows that were on home until today live on /charters/, /renegade/
 // and /info/: v23's home sends people on, it does not repeat the pages (notes.md, Dec 17 "copy this site").
 // Copy is v23's, word for word (content.ts HOME, FAMILY, EXPLORE; packet/12).
-// Effects by name (motion.css): arrive (hero lines), pull-back + veil (hero picture), rise, line-draw, settle
-// (the bow), press (cards), drift (the closing picture); depth and tide-line run under everything.
+// Effects by name (motion.css): arrive (hero lines), pull-back + veil (hero picture), rise, line-draw,
+// press (cards), drift (the closing picture); depth and tide-line run under everything.
 import '../styles/ui.css';
 import '../styles/page.css';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import CloseBand from '../components/CloseBand.astro';
 import Pic from '../components/Pic.astro';
-import Shot from '../components/Shot.astro';
 import LaunchBand from '../components/LaunchBand.astro';
 import CollabBand from '../components/CollabBand.astro';
 import Arrow from '../components/Arrow.astro';
@@ -98,7 +97,7 @@ const localBusiness = {
       <div class="wrap">
         <h2 class="sr-only" id="h-explore">Explore</h2>
         <a class="card card--photo lead" href={BOAT.href} data-rise data-press="row">
-          <span class="lead__pic frame"><Shot shot="bow" /></span>
+          <Pic pic="boatPort" sizes="(min-width: 64em) 62vw, calc(100vw - 3rem)" />
           <span class="card__body lead__body">
             <span class="card__title lead__title">{BOAT.name}</span>
             <span class="card__text">{BOAT.line}</span>
@@ -160,9 +159,6 @@ const localBusiness = {
      (v51) beside MAXXN's plain card. */
   .explore { padding-bottom: var(--section-pad); contain-intrinsic-size: auto 140rem; }
   .lead { margin-bottom: var(--space-5); }
-  .lead__pic { display: block; aspect-ratio: 1 / 1; }
-  .lead__pic :global(.shot__img) { object-position: 46% 42%; }
-  .lead__pic :global(.shot__tag) { z-index: 1; }
   .lead__title { font-size: var(--fs-stat); }
   .board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
   .board__cell { display: grid; min-width: 0; }
@@ -184,9 +180,6 @@ const localBusiness = {
     .wide { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
     .wide :global(.pic) { align-self: center; }
     .wide :global(.card__body) { align-content: center; border-left: var(--hairline); }
-    /* tablets show the upright bow picture: 3:2 and low enough that the hull's lettering is whole (v3 stills, Dec 18) */
-    .lead__pic { aspect-ratio: 3 / 2; }
-    .lead__pic :global(.shot__img) { object-position: 50% 61%; }
   }
   @media (min-width: 64em) {
     .family__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
@@ -198,8 +191,7 @@ const localBusiness = {
     .redef__tag { grid-column: 1 / -1; margin-top: var(--space-6); }
     .explore { contain-intrinsic-size: auto 78rem; }
     .lead { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto; }
-    .lead__pic { aspect-ratio: 21 / 9; }
-    .lead__pic :global(.shot__img) { object-position: 60% 45%; }
+    .lead :global(.pic) { align-self: center; }
     .lead__body { align-content: center; border-left: var(--hairline); }
     .board--more { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   }

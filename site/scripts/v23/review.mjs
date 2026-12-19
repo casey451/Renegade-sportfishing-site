@@ -199,11 +199,10 @@ for (const width of WIDTHS) {
   const hero = await page.evaluate(() => {
     const q = (s) => document.querySelector(s)?.getBoundingClientRect();
     const pic = q('.hero__pic'), copy = q('.hero__copy'), img = document.querySelector('.hero__fill');
-    const portrait = matchMedia('(orientation: portrait)').matches;
-    // where the boat sits on the plate (hero.css): 16:9 hull x 35.9–96.3%, boat y 4–72%; 9:16 boat x 11.5–92%, y 22–55%
-    // (antenna tops to the waterline of the rougher-water loop, which sits lowest)
-    const [bx0, bx1, by0, by1] = portrait ? [0.115, 0.92, 0.22, 0.55] : [0.359, 0.963, 0.04, 0.72];
-    const ar = portrait ? 9 / 16 : 16 / 9;
+    // where the boat sits on the plate (hero.css; Version 52: Jimmy's starboard renderings, one 16:9 plate):
+    // x 31.2–96.6%, y 3.2–81.5% (antenna tips to the foot of the hull)
+    const [bx0, bx1, by0, by1] = [0.312, 0.966, 0.032, 0.815];
+    const ar = 16 / 9;
     const scale = Math.max(pic.width / ar, pic.height); // the plate's drawn height (cover)
     const pw = scale * ar, ph = scale;
     const [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
@@ -236,18 +235,20 @@ for (const width of WIDTHS) {
   });
   const [b0, b1, b2, b3] = hero.boat;
   if (b0 < -2 || b1 > hero.pic[0] + 2 || b2 < -2 || b3 > hero.pic[1] + 2) note(`${engine} ${width}: hero: the boat is cut by the picture panel: boat ${hero.boat} in ${hero.pic}`);
-  // upright phones and tablets: sky over the antennas and clear water under the hull (Casey: "Water is cut off")
-  if (width < 992 && (b2 < hero.pic[0] * 0.03 || hero.pic[1] - b3 < hero.pic[0] * 0.07)) note(`${engine} ${width}: hero: too little sky or water around the boat: boat ${hero.boat} in ${hero.pic}`);
+  // upright phones and tablets: sky over the antennas and clear water under the hull (Casey: "Water is cut off").
+  // Jimmy's rendering has 3.2% of its height of sky over the antenna tips, no more: all of it must show.
+  if (width < 992 && (b2 < hero.pic[0] * 0.015 || hero.pic[1] - b3 < hero.pic[0] * 0.07)) note(`${engine} ${width}: hero: too little sky or water around the boat: boat ${hero.boat} in ${hero.pic}`);
   // Dec 18 (Casey: "Up here can we have some sort of semi transparent weather report"): the weather card may sit on
   // the SKY of the picture, and the pause button too; nothing else may be on the picture, and neither may touch the
   // boat, antennas included, in any of the five pictures. Where the sky is free: src/data/hero-sky.json (measured
   // from the loops, scripts/hero/sky-bounds.py). Checked with the picture at rest both ways (plain, and drawn 1.04
   // times by the pull-back effect), with a reading answered for each picture.
+  // Version 52: two pictures (Jimmy's day and night renderings); grey skies, rough water and dusk are told over them
   const FIVE = [
     ['day-clear', '2026-12-17T20:00:00Z', { cloud: 0, windKt: 5 }],
-    ['day-overcast', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }],
-    ['day-overcast-choppy', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7 }],
-    ['dusk-clear', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }],
+    ['day-clear', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 5 }],
+    ['day-clear', '2026-12-17T20:00:00Z', { cloud: 4, windKt: 19, gustKt: 26, swellFt: 7 }],
+    ['day-clear', '2026-12-18T00:25:00Z', { cloud: 0, windKt: 5 }],
     ['night-clear', '2026-12-18T06:00:00Z', { cloud: 0, windKt: 5 }],
   ];
   for (const [picture, when, reading] of FIVE) {
@@ -260,8 +261,8 @@ for (const width of WIDTHS) {
     const c = await page.evaluate(({ SKY, PULL }) => {
       for (const a of document.querySelector('.wxc').getAnimations()) a.finish(); // the clock is held still here: end the fade by hand
       const pic = document.querySelector('.hero__pic'), P = pic.getBoundingClientRect(), img = document.querySelector('.hero__fill');
-      const plate = matchMedia('(orientation: portrait)').matches ? 'p' : 'l';
-      const ar = plate === 'p' ? 9 / 16 : 16 / 9;
+      const plate = 'l';
+      const ar = 16 / 9;
       const ph = Math.max(P.width / ar, P.height), pw = ph * ar;
       const [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
       const left = (P.width - pw) * ox, top = (P.height - ph) * oy;
@@ -272,7 +273,7 @@ for (const width of WIDTHS) {
       const rel = (e) => { const b = e.getBoundingClientRect(); return { l: b.left - P.left, t: b.top - P.top, r: b.right - P.left, b: b.bottom - P.top, w: b.width }; };
       const inSky = (b, side) => [1, PULL].every((s) => free[side].some(([x, y]) => { const [X, Y] = at(x, y, s); return (side === 'left' ? b.r <= X : b.l >= X) && b.b <= Y; }));
       // the boat's box on the plate (hero.css), for what sits on the water
-      const [bx0, bx1, by0, by1] = plate === 'p' ? [0.115, 0.92, 0.22, 0.55] : [0.359, 0.963, 0.04, 0.72];
+      const [bx0, bx1, by0, by1] = [0.312, 0.966, 0.032, 0.815];
       const offBoat = (b) => [1, PULL].every((s) => { const [X0, Y0] = at(bx0, by0, s), [X1, Y1] = at(bx1, by1, s); return b.r <= X0 || b.l >= X1 || b.b <= Y0 || b.t >= Y1; });
       const card = document.querySelector('.wxc'), pause = document.querySelector('[data-hero-pause]');
       pause.hidden = false; // this build has no loops: show the button where it would be
@@ -287,7 +288,7 @@ for (const width of WIDTHS) {
       const pb = rel(pause);
       out.pause = { box: [pb.l, pb.t, pb.r, pb.b].map(Math.round), onPic: pb.b > 0 && pb.t < P.height && pb.r > 0 && pb.l < P.width, clear: out.split ? offBoat(pb) : inSky(pb, 'right'), target: (() => { const a = getComputedStyle(pause, '::after'); return pb.w - parseFloat(a.left) - parseFloat(a.right); })() };
       // anything else laid on the picture: nothing may be
-      const known = new Set(['hero__media', 'hero__dim', 'hero__tint', 'hero__veil', 'hero__seam', 'wxc']);
+      const known = new Set(['hero__sway', 'hero__media', 'hero__dim', 'hero__tint', 'hero__veil', 'hero__seam', 'wxc']);
       out.extra = [...pic.children].filter((e) => ![...e.classList].some((k) => known.has(k))).map((e) => e.className || e.tagName);
       for (const e of document.querySelectorAll('.hero__bar *, .hero__copy *')) {
         if (e === pause || pause.contains(e) || !shown(e) || e.children.length) continue;
@@ -301,17 +302,18 @@ for (const width of WIDTHS) {
     // wheel house"): at night, and only at night, the lights are on the boat: three red panes and three warm ones
     // inside the boat's box, the pool of light at the stern, all in the picture's own layer and clear of the card.
     // This run asks for reduced motion: the colour must hold still (no animation running).
-    if (picture === 'night-clear') await page.waitForFunction(() => document.querySelector('.nl.is-on .nl__pane'), null, { timeout: 8000 }).catch(() => {});
+    // Version 52: OFF in every picture. Jimmy's night rendering has his lighting painted in (red wheelhouse, lit
+    // galley, the light under the stern); ours, measured on the old boat, must not be laid over it.
     const nl = await page.evaluate(() => {
       const root = document.querySelector('.nl');
       if (!root || !root.classList.contains('is-on')) return { on: false };
       const P = document.querySelector('.hero__pic').getBoundingClientRect(), img = document.querySelector('.hero__fill');
-      const plate = matchMedia('(orientation: portrait)').matches ? 'p' : 'l';
-      const ar = plate === 'p' ? 9 / 16 : 16 / 9;
+      const plate = 'l';
+      const ar = 16 / 9;
       const ph = Math.max(P.width / ar, P.height), pw = ph * ar;
       const [ox, oy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
       const left = P.left + (P.width - pw) * ox, top = P.top + (P.height - ph) * oy;
-      const [bx0, bx1, by0, by1] = plate === 'p' ? [0.115, 0.92, 0.22, 0.55] : [0.359, 0.963, 0.04, 0.72];
+      const [bx0, bx1, by0, by1] = [0.312, 0.966, 0.032, 0.815];
       const box = (e) => e.getBoundingClientRect();
       const onBoat = (e) => { const b = box(e); return b.width > 2 && b.left >= left + bx0 * pw - 2 && b.right <= left + bx1 * pw + 2 && b.top >= top + by0 * ph - 2 && b.bottom <= top + by1 * ph + 2; };
       const card = document.querySelector('.wxc'), cb = card.getClientRects().length ? box(card) : null;
@@ -322,9 +324,10 @@ for (const width of WIDTHS) {
         stern: [Math.round(s.left - left - 0.5 * (bx0 + bx1) * pw), Math.round(s.top - top - by0 * ph), Math.round(top + by1 * ph - s.top)], hues: root.querySelectorAll('.nl__hue').length,
         moving: root.getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && a.animationName).length, first: +getComputedStyle(root.querySelector('.nl__hue')).opacity };
     });
-    if (picture === 'night-clear') {
-      if (!nl.on || !nl.inMedia || nl.hidden !== 'true' || nl.wheel !== 3 || nl.galley !== 3 || !nl.onBoat || !nl.clear || !nl.wheelOverGalley || nl.stern[0] <= 0 || nl.stern[1] <= 0 || nl.stern[2] < -2 || nl.hues !== 5 || nl.moving || nl.first !== 1) note(`${engine} ${width}: night lights: ${JSON.stringify(nl)}`);
-    } else if (nl.on) note(`${engine} ${width} ${picture}: the night lights are on in a picture that is not the night`);
+    if (nl.on || (await page.evaluate(() => !!document.querySelector('.nl')))) note(`${engine} ${width} ${picture}: our night lights are on; since Version 52 they are off in every picture`);
+    // the shimmer's canvas is in the picture's own layer and only over water (under the horizon of the plate)
+    const water = await page.evaluate(() => { const c = document.querySelector('.hero__water'); if (!c) return null; const b = c.getBoundingClientRect(), i = document.querySelector('.hero__pic').getBoundingClientRect(); return { inMedia: !!c.closest('.hero__media'), top: (b.top - i.top) / i.height, hidden: c.getAttribute('aria-hidden') }; });
+    if (water && (!water.inMedia || water.hidden !== 'true' || water.top < 0.3)) note(`${engine} ${width} ${picture}: the water shimmer: ${JSON.stringify(water)}`);
     if (c.still !== picture) note(`${engine} ${width}: weather card: expected the ${picture} picture, got ${c.still}`);
     if (c.extra.length) note(`${engine} ${width} ${picture}: something else is laid on the hero picture: ${c.extra.join(', ')}`);
     if (c.sideways) {

@@ -1,4 +1,8 @@
-"""Weather-effect assets for the hero (src/scripts/wx.ts). Usage: python3 -I scripts/hero/wx-assets.py [POSTER_DIR]
+"""RETIRED for the boat cut-out since Version 52 (Dec 18): wx-boat-l.v2.webp is made from Jimmy's rendering by
+scripts/v52/make_v52.py --only masks. This script still made wx-noise.v1.webp, which is unchanged; do not run it
+for the boat (its boxes are the old boat's).
+
+Weather-effect assets for the hero (src/scripts/wx.ts). Usage: python3 -I scripts/hero/wx-assets.py [POSTER_DIR]
 
 Writes into public/hero/:
   wx-boat-{l,p}.v1.webp   where the vessel is in the v3 posters, as transparency (opaque = sea and sky, clear =

@@ -1,6 +1,6 @@
 """Writes src/data/hero-placeholders.json: the six-stop gradient that stands behind the hero still while it
-loads (04 §3 step 2, O27), one per time of day and plate, sampled from the scene poster that time shows
-(src/data/scenes.ts: dawn borrows dusk). Run from site/ after new posters go into public/hero/:
+loads (04 §3 step 2, O27), one per time of day, sampled from the picture that time shows
+(src/data/scenes.ts: since Version 52 dawn and dusk show the day picture; one 16:9 plate). Run from site/ after new posters go into public/hero/:
     python3 -I scripts/hero/poster-placeholders.py
 Needs numpy and Pillow (WebP)."""
 import json, os
@@ -8,9 +8,9 @@ import numpy as np
 from PIL import Image
 
 SITE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-VERSION = 'v5'  # STILL_VERSION in src/data/scenes.ts
-SHOWN = {'dawn': 'dusk-clear', 'day': 'day-clear', 'dusk': 'dusk-clear', 'night': 'night-clear'}
-FILE = {'l': 'l1920', 'p': 'p1080'}
+VERSION = 'v52'  # STILL_VERSION in src/data/scenes.ts
+SHOWN = {'dawn': 'day-clear', 'day': 'day-clear', 'dusk': 'day-clear', 'night': 'night-clear'}
+FILE = {'l': 'l1920'}
 
 ph = {}
 for time, scene in SHOWN.items():

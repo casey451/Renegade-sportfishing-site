@@ -1,18 +1,21 @@
-/* Home hero (Dec 17 evening: Version 23's first screen, with our living picture; DESIGN-DECISIONS §0b).
+/* Home hero (Dec 17 evening: Version 23's first screen; DESIGN-DECISIONS §0b; the picture: Version 52, Dec 18).
    v23: a black copy panel (43%) beside the boat; under 1000 px the boat is on top and the copy under it.
-   Ours: the same two parts. The picture panel (`.hero__pic`) holds the hero loop, cover-fitted and placed so the
-   WHOLE boat is in it at every size, antennas to waterline, with nothing laid over her. Which plate it shows
-   (9:16 or 16:9) is still chosen by orientation alone (PORTRAIT in src/data/scenes.ts; Hero.astro, hero.ts,
-   boot.js); both sit well in a wide panel:
-     16:9  the hull spans x 35.9–96.3% and the boat y 4–72% of the plate: the panel is never taller than 0.89 of
-           its width, and the plate is pushed right (--hero-pos), so bow and stern are both in;
-     9:16  the boat spans x 11.5–92% and y 22–55% of the plate (0.59 of its width, antennas to waterline, in
-           every scene; the rougher-water loop sits lowest). The panel is 0.72 to 0.88 of its width tall, so there
-           is sky over the antennas and clear water under the hull (Casey, Dec 17, 21:04: "Water is cut off").
-   Nothing is laid on the picture under the split: the readout and the pause button sit in a slim row under it.
+   Ours: the same two parts. The picture panel (`.hero__pic`) holds Jimmy's final rendering of the remodelled boat
+   (day or night; later the loops made from it), cover-fitted and placed so the WHOLE boat is in it at every size,
+   antennas to waterline, with nothing laid over her. ONE 16:9 plate (src/data/scenes.ts; Jimmy's pictures are
+   never cropped into another file). On it the boat spans x 31.2–96.6% and y 3.2–81.5% (antenna tip to the foot of
+   the hull; her reflection runs on to 97%), and the picture has only 3% of sky over the antennas, so the PANEL
+   is shaped to the picture, never the other way round:
+     - the panel is never narrower than 1.28 of its height (the boat is 1.16 of the picture's height wide, and
+       wants a little water past bow and stern); the plate is then fitted by height and pushed right
+       (--hero-pos 100%), so bow and stern are both in and the open sky is on the left, for the weather card;
+     - it is never wider than 2.1 of its height (fitted by width, the plate would lose the antennas or the
+       waterline); a phone on its side is the one exception: the hull and the water come first there.
+   Under the split, upright: the panel is 70vw to 74vw tall. Two things may lie on the picture, on open sky or
+   water and never on the boat: the weather card and the pause button.
    The full logo left the hero on Dec 17 (Casey, 21:06) and is back since Dec 18 (Jimmy: "If they can add renegade
    sportfishing under the boat"; Casey: "Yes, Jimmy's way"): under the picture, between "San Diego, California" and
-   the headline (`.hero__logo`), never on the picture. No "Rendering" label on the video (Casey, Dec 17, 21:07). */
+   the headline (`.hero__logo`), never on the picture. No "Rendering" label on the hero (Casey, Dec 17, 21:07). */
 
 .hero {
   position: relative;
@@ -24,33 +27,35 @@
   isolation: isolate;
   --pull-range: 70svh;
   --wxc-inset: clamp(0.5rem, 2.6vw, 0.75rem); /* the card and the pause button from the picture's edges */
-  --pull-origin: 50% 46%;
+  --pull-origin: 60% 6%; /* near the antenna tops: held 1.04 large at rest, the picture must not lose the little sky over them */
 }
 
 /* ---------- the picture ---------- */
 .hero__pic {
   position: relative;
   grid-area: 1 / 1;
-  /* upright (the 9:16 plate): what the first screen has left once the header, the row under the picture, the
-     headline, the promise and both buttons are in it (--hero-rest), but never under 72vw (the whole boat with
-     sky and water; the buttons then start below the fold of a short phone) and never over 88vw */
-  height: clamp(72vw, 100svh - var(--hero-rest), 88vw);
+  /* upright: what the first screen has left once the header, the logo, the headline, the promise and both buttons
+     are in it (--hero-rest), but never under 70vw (the buttons then start below the fold of a short phone) and
+     never over 74vw: taller, and the 16:9 plate would be drawn too large for the boat to fit across */
+  height: clamp(70vw, 100svh - var(--hero-rest), 74vw);
   --hero-rest: 27.5rem; /* Dec 18: 22.75rem and the full logo under the picture (4.75rem with its gap) */
   overflow: clip;
-  background: var(--hero-ph-p, var(--black)); /* scene-coloured gradient behind the still while it loads */
-  --hero-pos: 52% 32%;
+  background: var(--hero-ph-l, var(--black)); /* scene-coloured gradient behind the still while it loads */
+  --hero-pos: 100% 12%;
 }
-/* on its side, under the split (a tablet, a small window): the 16:9 plate fits by width; it sits high, so the
-   antennas are in. A phone on its side has no room for the whole boat: the hull and the water come first. */
+/* on its side, under the split (a small window): the plate fits by width; the panel is at least 47vw tall, which
+   is 84% of the plate's height: with the plate sitting high (12%), antennas and waterline are both in.
+   A phone on its side has no room for the whole boat: the hull and the water come first. */
 @media (orientation: landscape) {
-  .hero__pic { height: clamp(15rem, 56svh, 30rem); background: var(--hero-ph-l, var(--black)); --hero-pos: 100% 12%; }
+  .hero__pic { height: clamp(47vw, 56svh, 56.25vw); }
 }
 @media (orientation: landscape) and (max-height: 31em) {
-  .hero__pic { --hero-pos: 100% 50%; }
+  .hero__pic { height: clamp(15rem, 56svh, 30rem); --hero-pos: 100% 75%; }
 }
 
-/* Media: still, then the loop, then gull, all in one wrapper so `pull-back` moves them as one layer. */
-.hero__media { position: absolute; inset: 0; }
+/* Media: the picture, then the shimmer, the weather and (one day) the loop, all in one wrapper so `pull-back`
+   moves them as one layer; `.hero__sway` round it rocks the whole frame (the `sway` effect, motion.css). */
+.hero__sway, .hero__media { position: absolute; inset: 0; }
 .hero__fill {
   position: absolute;
   inset: 0;
@@ -64,6 +69,10 @@
   transition: opacity var(--dur-video) linear;
 }
 .hero__video.is-on, .hero__sea.is-on { opacity: 1; }
+/* The water's shimmer (src/scripts/drift.ts): a canvas over the open water only, drawn from the picture's own
+   pixels; it fades in over the still it is made of, and out again when the picture changes. */
+.hero__water { opacity: 0; pointer-events: none; transition: opacity 900ms linear; }
+.hero__water.is-on { opacity: 1; }
 /* A scene change (day into golden hour, the marine layer clearing): the new loop comes in slowly over the old
    one, and the old poster, kept as a copy on top of the new, fades away under it. */
 .hero__video--cross { transition-duration: 2400ms; }
@@ -80,15 +89,13 @@
 
 /* Over the media: hour dim, weather tint, scroll veil. Each is one flat layer. No shade over the boat. */
 .hero__dim, .hero__tint, .hero__veil, .hero__seam { position: absolute; inset: 0; pointer-events: none; }
-/* A grey sky at dawn or dusk shows the DAY overcast picture (scenes.ts, GREY): flat light has no direction, so
-   dimming it is honest. Set from <html>'s attributes, which boot.js writes before first paint. */
+/* The hour dim: not used since Version 52. Dawn and dusk show Jimmy's day rendering as he made it (no dusk
+   picture yet, packet/14); a grey sky is graded by the weather layers (wx.ts). The layer waits for the loops. */
 .hero__dim {
   background: rgb(14 18 34);
   opacity: 0;
   transition: opacity 1800ms linear;
 }
-:root[data-time='dusk'][data-still^='day-'] .hero__dim { opacity: 0.5; }
-:root[data-time='dawn'][data-still^='day-'] .hero__dim { opacity: 0.42; }
 .hero__tint {
   background: var(--tint); /* carries its own data-scene, so it cross-fades by opacity alone */
   opacity: 0;
@@ -244,7 +251,9 @@
   .hero__readout b { font-weight: inherit; color: var(--cream); }
   .hero__readout [data-r]:not([hidden]) ~ [data-r]:not([hidden])::before { content: '·'; margin: 0 0.5em; color: var(--gold); }
   .hero__readout .hero__wide { display: none; }
-  .hero__copy { grid-row: 3; }
+  /* `.hero` in front: the copy's own rule (row 2) comes later in this file and would win, and the copy, pushed
+     out of the bar's cell into a second column, left the picture no width at all (found Dec 18) */
+  .hero .hero__copy { grid-row: 3; }
 }
 
 /* ---------- the copy ---------- */
@@ -301,12 +310,14 @@
 @media (min-width: 62em) {
   .hero {
     grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
-    /* never taller than 48vw: the 16:9 plate's whole hull, with the water past bow and stern, then fits the
-       picture panel (0.57 of the width, less a scroll bar) */
-    min-height: calc(var(--header-h) + min(clamp(31rem, 72svh, 46rem), 48vw));
+    /* The picture panel is 0.57 of the width (less a scroll bar). Never taller than 41vw: the whole boat, with the
+       water past bow and stern, then fits across it. Never shorter than 26.5vw (a very wide screen): the plate is
+       then fitted by width and still keeps its antennas and waterline. */
+    min-height: calc(var(--header-h) + min(max(clamp(31rem, 72svh, 46rem), 26.5vw), 41vw));
     --pull-range: 80svh;
   }
-  .hero__pic { grid-area: 1 / 2; height: auto; min-height: 100%; --hero-pos: 52% 30%; }
+  /* if the copy ever needs more height than that (large text), the picture keeps its shape and sits centred */
+  .hero__pic { grid-area: 1 / 2; align-self: center; height: 100%; max-height: 41vw; --hero-pos: 100% 12%; }
   .hero__seam { background: linear-gradient(90deg, #000, rgb(0 0 0 / 0.5) 5%, rgb(0 0 0 / 0) 13%); }
   /* the card: top left of the sky, past the dark of the seam; the pause button on the picture's water, lower left,
      clear of the hull */
@@ -319,9 +330,6 @@
   .hero__copy { grid-area: 1 / 1; gap: clamp(1rem, 2.2svh, 1.75rem); padding: var(--space-5) var(--space-6) var(--space-5) var(--gutter); }
   .hero__actions { margin-top: var(--space-2); flex-wrap: nowrap; }
   .hero__actions > :is(.book, .btn) { flex: none; padding-inline: clamp(0.875rem, 1.6vw, 1.75rem); white-space: nowrap; }
-}
-@media (min-width: 62em) and (orientation: landscape) {
-  .hero__pic { --hero-pos: 100% 42%; }
 }
 /* 992 to 1152 px (a tablet on its side): the copy panel is 340 px wide and may be 476 px tall, so everything in
    it is a size smaller and both buttons keep to one row */

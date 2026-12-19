@@ -2,7 +2,7 @@
 // /charters/ (Dec 17 evening; v23 10 "Private Charters"): the whole boat for one group. v23's order: the boat
 // beside "Your group. Your boat.", who it suits and the deposit terms → the rate sheet ("Full-vessel prices, not
 // individual tickets.") → the note on dates, fuel and meals → the first six benefits, with the exact Starlink
-// sentence in "Onboard amenities". The boat is OUR picture of her (photos.ts OURS, labelled Rendering).
+// sentence in "Onboard amenities". The boat is Jimmy's Version 52 night rendering (PICS `boatNight`, whole, labelled Rendering).
 // No Select or checkout column: v23's demo checkout stays out. "Book a Charter" appears by itself once the
 // booking service is live (`calendarLive`); until then nothing on this page pretends a date can be bought.
 // Effects by name: arrive, pull-back + veil (band), rise, row + span (rates), line-draw (benefits).
@@ -24,7 +24,7 @@ import { bookLink, calendarLive } from '../scripts/booking';
 
     <section class="v-sec v-sec--tight" id="charter" aria-labelledby="h-charter">
       <div class="wrap split split--pic-wide">
-        <div data-rise><Pic pic="underway" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
+        <div data-rise><Pic pic="boatNight" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
         <div class="split__text">
           <h2 class="split__title" id="h-charter" data-rise>{CHARTER.title}</h2>
           <p class="prose" data-rise>{CHARTER.text}</p>

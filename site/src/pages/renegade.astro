@@ -4,9 +4,9 @@
 // that says these are renderings → four cards: the galley and the bunk room (pictures), the fishing deck and the
 // onboard amenities (words). Ours adds, between the two, her numbers (the stat strip that was on home) and the
 // faith line; the spec rows of the Dec 14 page are folded into that strip and the cards.
-// PICTURES: the boat's outside is OUR picture (photos.ts OURS `rest`: the hero's dusk picture, AI-made; Casey,
-// Dec 17: "Use the images we made"). The bunk room and the galley are Jimmy's own renderings of the planned
-// remodel (PICS). All three are shown whole and labelled "Rendering".
+// PICTURES: the boat's outside is Jimmy's Version 52 rendering of her after the remodel, from starboard (PICS
+// `boatDay`; Dec 18: "this is exactly how it will look when we are done"). The bunk room and the galley are his
+// renderings too. All three are shown whole and labelled "Rendering".
 // The Starlink sentence is exact, inside "Onboard amenities" (content.ts WIFI).
 // The gallery still waits for six real photographs (src/data/gallery.ts); three renderings are not a gallery.
 // Effects by name: arrive, pull-back + veil (band), rise, line-draw + count (stats), press (cards).
@@ -29,7 +29,7 @@ const [galley, bunks, deck, amenities] = RENEGADE.rows;
 
     <section class="v-sec v-sec--tight" aria-labelledby="h-vessel">
       <div class="wrap split split--pic-wide">
-        <div data-rise><Pic pic="rest" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
+        <div data-rise><Pic pic="boatDay" sizes="(min-width: 64em) 52vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
         <div class="split__text">
           <h2 class="split__title" id="h-vessel" data-rise>{RENEGADE.title}</h2>
           <p class="lede" data-rise>{RENEGADE.about}</p>

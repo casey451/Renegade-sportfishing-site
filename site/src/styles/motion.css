@@ -79,6 +79,14 @@
                                      cross-faded into the next over two; opacity only. Held while the hero is
                                      paused, off screen or in a hidden tab (`.nl[data-still]`).
                                                                     same | the lights are on, teal, and hold
+   sway        .hero__sway           (Hero.astro; Version 52, Dec 18) the hero's whole frame rocks a very little,
+                                     as a camera held on the water does: a quarter of a degree of roll about the
+                                     boat's waterline and a fifth of a percent of heave, on two periods that never
+                                     meet (7.3 s and 5.3 s). Picture, shimmer and weather move as one, so nothing
+                                     slides against the boat and nothing is warped. The frame is drawn 1.2% large
+                                     so its edges never show. Runs only while hero.ts says so (`data-run`): held
+                                     by the pause button, off screen and in a hidden tab.
+                                                                                          same | static
    glow        .round[data-glow]     a round control that must be noticed and tapped: the Music button while the
                                      song waits (Header.astro; put on and taken off by sound.ts; Dec 17, made
                                      loud at Casey's word: "needs some sort of pulsing glow so it gets people
@@ -196,6 +204,22 @@
     animation: glow-ring 1600ms cubic-bezier(0.2, 0.6, 0.35, 1) 12, glow-ring 3200ms cubic-bezier(0.2, 0.6, 0.35, 1) 19200ms infinite;
   }
   .round[data-glow] svg { animation: glow-beat 1600ms var(--ease) 12, glow-beat 3200ms var(--ease) 19200ms infinite; }
+  /* sway: roll and heave are separate properties, so the two periods run side by side on one element */
+  .hero__sway {
+    transform-origin: 64% 80%;
+    scale: 1.012;
+    animation: sway-roll 7300ms ease-in-out infinite alternate, sway-heave 5300ms ease-in-out infinite alternate;
+    animation-play-state: paused;
+  }
+  .hero__sway[data-run] { animation-play-state: running; will-change: transform; }
+  @keyframes sway-roll {
+    from { rotate: -0.13deg; }
+    to { rotate: 0.13deg; }
+  }
+  @keyframes sway-heave {
+    from { translate: 0 -0.2%; }
+    to { translate: 0 0.2%; }
+  }
   /* stern-lights: each colour layer takes its turn (--i, 0 to 4): on for its six seconds of thirty, the last two
      of them fading out while the next fades in, so the two always add up to one light. */
   .nl__hue { animation: stern-hue 30s linear calc(var(--i) * 6s - 30s) infinite; }

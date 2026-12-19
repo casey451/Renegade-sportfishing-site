@@ -9,17 +9,16 @@
 //   "generated" label inside every file, and empty alt text (they are decoration). Never call them photos, never
 //   caption them with a place name, and never use a generated picture for what a visitor would take as fact:
 //   her deck, cabins or gear, people, fish, a catch. Those are Jimmy's own pictures only (PICS below, gallery.ts).
-//   THE ONE EXCEPTION is the boat's outside (Casey, Dec 17): the hero's AI boat, as the hero loop and as the three
-//   stills in SHOTS and OURS below, each labelled "Rendering" on the page. No new boat is generated for them.
+//   The boat's outside is Jimmy's own Version 52 renderings (PICS below; Dec 18). Our AI pictures of the boat as
+//   she was before her remodel (the old hero loops, SHOTS and OURS, public/boat/) are retired and gone.
 //   WAKE: the one moving scenery picture, the wake at first light that closes /trips/ (components/WakeBand.astro).
 //   CLOSERS: the still pictures that close the home page and /info/ the same way (components/CloseBand.astro).
 //
 // PICS (Dec 17): the real pictures from Jimmy's Version 23 handoff: the galley and bunk-room renderings, the
 // people, the 1970s family photo. Rules are with the list below.
-// SHOTS and OURS (Dec 17, later the same day): the boat's outside on home 02, /renegade/ and /story/ is OUR
-// picture of her, cut from the pictures the hero was made from. Jimmy's exterior rendering was on those pages
-// for an hour; Casey: "Dont use this. Use the images we made. This one looks cheap". It is on no page now
-// (the original stays in ../art/v23/boat.webp, untouched).
+// History: from Dec 17 to Dec 18 the boat's outside was our own AI picture (Casey, on Jimmy's first exterior
+// rendering: "Dont use this. Use the images we made"). On Dec 18 Jimmy said the boat is being completely
+// remodelled and sent the final renderings; Casey decided they are the boat from now on (notes.md, Dec 18).
 
 const V = 'v1';
 
@@ -102,8 +101,13 @@ export const closeSet = (name: Closer, plate: 'p' | 'l', format: 'avif' | 'webp'
 //   - `rendering: true` (the galley, the bunk room): designs of the planned remodel, not photographs.
 //     Pic prints the label "Rendering" on them until post-remodel photos replace them; then set it to false.
 //   - `family-1970s` is used on /where-it-started/ ONLY (scripts/test-scene.mjs checks no other page loads it).
-//   - `made` is 'supplied', never 'ai'. Jimmy's exterior rendering of the boat (art/v23/boat.webp) is NOT in this
-//     list and on no page (Casey, Dec 17); `npm run test:v23` fails if a page asks for it.
+//   - `made` is 'supplied', never 'ai'.
+//   - THE BOAT'S OUTSIDE (Version 52, Dec 18): Jimmy's four final renderings of the remodelled boat (`boatDay`,
+//     `boatPort`, `boatNight`, `boatNightPort`; originals in ../art/v52/, files in public/v52/ by
+//     scripts/v52/make_v52.py). Jimmy: "we are doing a complete remodel on it … this is exactly how it will look
+//     when we are done". They replace our AI pictures of the boat as she was (public/boat/, gone) and his two
+//     earlier exterior renderings (art/v23/boat.webp, art/v51/renegade-offshore-antennas.webp), which stay in the
+//     archive and on no page; `npm run test:v23` fails if a page asks for either, or for an old boat picture.
 export interface Pic {
   name: string;
   w: number;
@@ -123,9 +127,13 @@ export const PICS = {
   jimmy: { name: 'jimmy', w: 1206, h: 1509, widths: [480, 800, 1206], alt: 'Jimmy Wilkie with his daughter', made: 'supplied' },
   fred: { name: 'fred', w: 900, h: 1600, widths: [480, 900], alt: 'Fred Redick aboard a sportfishing boat', made: 'supplied' },
   jason: { name: 'jason', w: 1206, h: 1592, widths: [480, 800, 1206], alt: 'Jason holding a dorado on deck', made: 'supplied' },
+  // Version 52 (Dec 18): the remodelled boat, as Jimmy's renderings show her. Whole, labelled Rendering.
+  boatDay: { name: 'boat-day', dir: '/v52/', w: 3840, h: 2160, widths: [720, 1080, 1600, 2160], alt: 'Rendering of the Renegade after her remodel, from her starboard side on calm blue water, her name on the hull and the wheelhouse', made: 'supplied', rendering: true },
+  boatPort: { name: 'boat-day-port', dir: '/v52/', w: 3840, h: 2023, widths: [720, 1080, 1600, 2160], alt: 'Rendering of the Renegade after her remodel, from her port side, the coast far off', made: 'supplied', rendering: true },
+  boatNight: { name: 'boat-night', dir: '/v52/', w: 1536, h: 864, widths: [720, 1080, 1536], alt: 'Rendering of the Renegade at night under a full moon: red light in the wheelhouse, a lit galley and light in the water at her stern', made: 'supplied', rendering: true },
+  boatNightPort: { name: 'boat-night-port', dir: '/v52/', w: 1536, h: 809, widths: [720, 1080, 1536], alt: 'Rendering of the Renegade at night from her port side, the wheelhouse lit red and the galley lit', made: 'supplied', rendering: true },
   // Version 51 (Dec 18; originals in ../art/v51/, files in public/v51/): Captain Johnny, and the drone for
-  // Innovation on the Water. Jimmy's new exterior rendering of the boat is NOT here and on no page: Casey kept our
-  // own boat (Dec 18), and `npm run test:v23` fails if a page asks for it.
+  // Innovation on the Water. (Its exterior rendering is on no page: Version 52's replaced it.)
   johnny: { name: 'johnny', dir: '/v51/', w: 945, h: 1260, widths: [480, 945], alt: 'Captain Johnny holding a tuna aboard a sportfishing boat', made: 'supplied' },
   drone: { name: 'drone', dir: '/v51/', w: 900, h: 600, widths: [600, 900], alt: 'Camera drone scouting offshore waters', made: 'supplied' },
   family: { name: 'family-1970s', w: 1206, h: 1062, widths: [600, 900, 1206], alt: 'My mother in a yellow jacket and Uncle Burnt in a plaid shirt fishing side by side at the rail', made: 'supplied' },
@@ -133,42 +141,3 @@ export const PICS = {
 export type PicName = keyof typeof PICS;
 export const picSet = (p: Pic, format: 'avif' | 'webp') => p.widths.map((w) => `${p.dir ?? '/v23/'}${p.name}-${w}.${p.v ?? V}.${format} ${w}w`).join(', ');
 export const picSrc = (p: Pic) => `${p.dir ?? '/v23/'}${p.name}-${p.widths[Math.min(1, p.widths.length - 1)]}.${p.v ?? V}.webp`;
-
-// ---- our pictures of the boat (Dec 17) ------------------------------------------------------------------
-// The boat's outside, wherever a page shows her below the hero. AI-MADE, like the hero loop they come from
-// (`made: 'ai'`, the IPTC "generated" label in every file, checked by scripts/test-scene.mjs) and labelled
-// "Rendering" on the page: never call one a photo. Files public/boat/, made by scripts/boat/make_boat.py from the
-// two masters that scripts/boat/livery.py letters with the Renegade's livery (../art/processed/, ../art/boat/). They are cut to the shape
-// they are shown at, so Pic shows OURS whole like any other picture. When real photographs of the finished boat
-// arrive, they replace these.
-const BOAT_DIR = '/boat/';
-/** v3 (Dec 18): the livery stacked on the hull as Jimmy stacks it and centred on the aft-cabin panel (scripts/boat/livery.py).
- *  v2 (Dec 17) ran the bird beside the word. No page may ask for an older boat picture. */
-export const BOAT_V = 'v3';
-export const OURS = {
-  /** /renegade/: the whole boat lying to at golden hour, the city far off (the hero's dusk picture). */
-  rest: { name: 'at-rest', dir: BOAT_DIR, v: BOAT_V, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade lying to on calm water at golden hour, the San Diego skyline far off', made: 'ai', rendering: true },
-  /** /story/: the whole boat underway in daylight. */
-  underway: { name: 'underway', dir: BOAT_DIR, v: BOAT_V, w: 1600, h: 1067, widths: [720, 1080, 1600], alt: 'Rendering of the Renegade underway offshore, her name on the bow', made: 'ai', rendering: true },
-} satisfies Record<string, Pic>;
-export type OurName = keyof typeof OURS;
-
-/** A full-bleed picture with a crop per breakpoint (components/Shot.astro). */
-interface Variant { media?: string; name: string; widths: number[]; w: number; h: number; sizes: string }
-export interface Shot { alt: string; made: 'ai'; rendering: boolean; dir: string; variants: Variant[] }
-export const SHOTS = {
-  /** Home 02: the hull side underway, her name large (re-cut round the livery, Dec 17). Phone and tablet 3:4 (held full-screen), desktop 21:9. */
-  bow: {
-    alt: 'Rendering of the Renegade underway, her name on the hull',
-    made: 'ai',
-    rendering: true,
-    dir: BOAT_DIR,
-    variants: [
-      { media: '(min-width: 64em)', name: 'bow-l-', widths: [1280, 1920], w: 1920, h: 823, sizes: 'max(100vw, 206vh)' },
-      { name: 'bow-p-', widths: [810], w: 810, h: 1080, sizes: 'max(100vw, 75vh)' },
-    ],
-  },
-} satisfies Record<string, Shot>;
-export const shotSet = (s: Shot, v: Variant, format: 'avif' | 'webp') =>
-  (format === 'avif' ? v.widths : v.widths.slice(-1)).map((w) => `${s.dir}${v.name}${w}.${BOAT_V}.${format} ${w}w`).join(', ');
-export const shotSrc = (s: Shot, v: Variant) => `${s.dir}${v.name}${v.widths.at(-1)}.${BOAT_V}.webp`;

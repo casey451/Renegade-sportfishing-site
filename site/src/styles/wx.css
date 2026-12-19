@@ -25,14 +25,8 @@
   );
 }
 .wx__veil:not(.wx__veil--near), .wx__water {
-  -webkit-mask: url('/hero/wx-boat-l.v1.webp') var(--hero-pos) / cover no-repeat;
-  mask: url('/hero/wx-boat-l.v1.webp') var(--hero-pos) / cover no-repeat;
-}
-@media (orientation: portrait) {
-  .wx__veil:not(.wx__veil--near), .wx__water {
-    -webkit-mask-image: url('/hero/wx-boat-p.v1.webp');
-    mask-image: url('/hero/wx-boat-p.v1.webp');
-  }
+  -webkit-mask: url('/hero/wx-boat-l.v2.webp') var(--hero-pos) / cover no-repeat;
+  mask: url('/hero/wx-boat-l.v2.webp') var(--hero-pos) / cover no-repeat;
 }
 
 /* Fog banks and water shadows: a strip twice the hero's width, a flat colour cut into soft patches by the noise

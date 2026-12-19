@@ -14,11 +14,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { sun, sunrise } from '../src/lib/sun.ts';
-import { CODECS, clipDir, clipVersion, PICTURES, SCENES, SEA_CLIPS, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
-import { CLOSERS, OURS, PICS, SEA, SHOTS, VIEWS, WAKE, closeSet, picSet, seaSet, shotSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
+import { CODECS, LOOPS, PORTRAIT, clipDir, clipVersion, PICTURES, SCENES, SEA_CLIPS, STILLS, STILL_TABLE, STILL_VERSION, baseFor, sceneFor } from '../src/data/scenes.ts';
+import { CLOSERS, PICS, SEA, VIEWS, WAKE, closeSet, picSet, seaSet, wakeFiles, wakeSet } from '../src/data/photos.ts';
 import { PRESETS, T, seaOf, showsWx, weatherOf, wxOf } from '../src/data/weather.ts';
 
 let failed = false;
+/** A media query that can never match (`not all`): Version 52 has no 9:16 plate. */
+const matchMediaNever = (q) => q !== 'not all';
 const fail = (msg) => { console.error(`FAIL ${msg}`); failed = true; };
 
 // Almanac sunrise and sunset for San Diego (32.715 N, 117.161 W), to the minute. [instant of the event UTC, kind]
@@ -126,10 +128,11 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
   eq([shows('clear', 'day'), shows('overcast', 'day'), shows('overcast', 'dusk'), shows('clear', 'night'), shows('windy', 'night')], [false, false, false, false, false], 'plain days load no effects');
   eq([shows('overcast', 'night'), shows('partly', 'day'), shows('windy', 'day'), shows('santa-ana', 'day'), shows('fog', 'night'), shows('drizzle', 'dawn')], [true, true, true, true, true, true], 'weather loads the effects');
   // the picture each time and sky takes
+  // Version 52 (Dec 18): Jimmy's two starboard renderings, day and night; every sky is told over them in code
   const PIC = {
-    day: ['day-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
-    dusk: ['dusk-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
-    dawn: ['dusk-clear', 'day-overcast', 'day-overcast', 'day-overcast'],
+    day: ['day-clear', 'day-clear', 'day-clear', 'day-clear'],
+    dusk: ['day-clear', 'day-clear', 'day-clear', 'day-clear'],
+    dawn: ['day-clear', 'day-clear', 'day-clear', 'day-clear'],
     night: ['night-clear', 'night-clear', 'night-clear', 'night-clear'],
   };
   for (const [time, want] of Object.entries(PIC))
@@ -153,11 +156,13 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
           const file = new URL(`../public/hero/${key}-${plate}${w}.${STILL_VERSION}.${format}`, import.meta.url);
           if (!existsSync(file)) fail(`missing poster ${file.pathname}`);
         }
-  // the livery, stacked on the hull (Dec 18): posters are v5 or later, loops v4 or later; nothing older may be named again
-  if (!(Number(STILL_VERSION.slice(1)) >= 5)) fail(`STILL_VERSION ${STILL_VERSION}: the posters with the stacked livery start at v5`);
-  for (const key of PICTURES) if (!(Number(clipVersion(key).slice(1)) >= 4)) fail(`${key}: loop version ${clipVersion(key)}: the loops with the stacked livery start at v4`);
-  for (const name of ['wx-boat-l.v1.webp', 'wx-boat-p.v1.webp', 'wx-noise.v1.webp'])
-    if (!existsSync(new URL(`../public/hero/${name}`, import.meta.url))) fail(`missing public/hero/${name} (python3 -I scripts/hero/wx-assets.py)`);
+  // Version 52 (Dec 18): the remodelled boat. Pictures are v52 or later, loops v52 or later; nothing older (the boat
+  // as she was) may be named again. One 16:9 plate: Jimmy's renderings are never cropped into a 9:16 file.
+  if (!(Number(STILL_VERSION.slice(1)) >= 52)) fail(`STILL_VERSION ${STILL_VERSION}: the pictures of the remodelled boat start at v52`);
+  for (const key of PICTURES) if (!(Number(clipVersion(key).slice(1)) >= 52)) fail(`${key}: loop version ${clipVersion(key)}: the loops of the remodelled boat start at v52`);
+  if (Object.keys(STILLS).join() !== 'l' || matchMediaNever(PORTRAIT)) fail('scenes.ts: Version 52 has one 16:9 plate (STILLS.l) and PORTRAIT must never match');
+  for (const name of ['wx-boat-l.v2.webp', 'water-l.v52.webp', 'wx-noise.v1.webp'])
+    if (!existsSync(new URL(`../public/hero/${name}`, import.meta.url))) fail(`missing public/hero/${name} (python3 -I scripts/v52/make_v52.py --only masks)`);
   // the effects: nothing animates outside the no-preference block, and the lightning stays under 3 flashes a second
   const css = readFileSync(new URL('../src/styles/wx.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
   if (/animation/.test(css.slice(0, css.indexOf('@media (prefers-reduced-motion: no-preference)')))) fail('wx.css: an animation outside prefers-reduced-motion: no-preference');
@@ -169,6 +174,7 @@ if (seen.size !== 4) fail(`expected all four times of day over a year, saw ${[..
 
 // 4. the loops' codec strings, read from the files themselves
 const videoDir = new URL('../public/hero/video/', import.meta.url);
+if (!LOOPS) console.log('skip hero loop codec check: there are no hero loops since Version 52 (scenes.ts LOOPS; packet/14-hero-video-v52.md)');
 if (existsSync(videoDir)) {
   const codecOf = (b) => {
     let i = b.indexOf('av1C');
@@ -189,7 +195,7 @@ if (existsSync(videoDir)) {
     return 'avc1.' + [...b.subarray(i + 5, i + 8)].map((x) => x.toString(16).padStart(2, '0')).join('');
   };
   let files = 0;
-  for (const key of PICTURES)
+  for (const key of LOOPS ? PICTURES : [])
     for (const [plate, list] of Object.entries(CODECS))
       for (const [codec, codecs] of list) {
         const url = new URL(`${clipDir(key)}${key}.${plate}.${clipVersion(key)}.${codec}.mp4`, videoDir);
@@ -198,7 +204,7 @@ if (existsSync(videoDir)) {
         files++;
         if (got !== codecs) fail(`${key}.${plate} ${codec}: file says ${got}, scenes.ts says ${codecs}`);
       }
-  if (!failed) console.log(`ok   ${files} hero loops in public/hero/video/ match their codecs strings`);
+  if (!failed && LOOPS) console.log(`ok   ${files} hero loops in public/hero/video/ match their codecs strings`);
   // 5. the wake loop (scenery), in its own folder
   const wake = ['l', 'p'].flatMap((plate) => wakeFiles(plate, './').map((file) => [file, new URL(file.src, videoDir)]));
   if (wake.every(([, url]) => existsSync(url))) {
@@ -217,9 +223,6 @@ if (existsSync(videoDir)) {
     ...Object.keys(VIEWS).flatMap((view) => ['dawn', 'day', 'dusk', 'night'].flatMap((time) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => seaSet(view, plate, f, time))))),
     ...['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => wakeSet(plate, f))),
     ...Object.keys(CLOSERS).flatMap((name) => ['p', 'l'].flatMap((plate) => ['avif', 'webp'].map((f) => closeSet(name, plate, f)))),
-    // our pictures of the boat (Dec 17): AI-made like the hero loop they come from
-    ...Object.values(OURS).flatMap((p) => ['avif', 'webp'].map((f) => picSet(p, f))),
-    ...Object.values(SHOTS).flatMap((s) => s.variants.flatMap((v) => ['avif', 'webp'].map((f) => shotSet(s, v, f)))),
   ].flatMap((set) => set.split(', ').map((entry) => entry.split(' ')[0]));
   let n = 0;
   for (const name of names) {
@@ -228,9 +231,14 @@ if (existsSync(videoDir)) {
     if (!readFileSync(pub + name).includes('trainedAlgorithmicMedia')) fail(`${name} has no "generated" label (encode-images.py --ai)`);
   }
   if ([...Object.values(VIEWS), ...Object.values(CLOSERS)].some((v) => v.made !== 'ai') || WAKE.made !== 'ai' || !SEA.p) fail('photos.ts: scenery must be marked made: ai');
-  if ([...Object.values(OURS), ...Object.values(SHOTS)].some((p) => p.made !== 'ai' || !p.rendering)) fail('photos.ts: our boat pictures must be made: ai and rendering: true (the page prints "Rendering")');
+  // the boat's outside (Version 52): Jimmy's four renderings, on disk, each marked a rendering
+  for (const name of ['boatDay', 'boatPort', 'boatNight', 'boatNightPort']) {
+    const p = PICS[name];
+    if (!p || !p.rendering || p.dir !== '/v52/') { fail(`photos.ts: PICS.${name} must be a Version 52 rendering (rendering: true, dir /v52/)`); continue; }
+    for (const f of ['avif', 'webp']) for (const entry of picSet(p, f).split(', ')) if (!existsSync(pub + entry.split(' ')[0])) fail(`missing ${entry.split(' ')[0]} (python3 -I scripts/v52/make_v52.py --only pics)`);
+  }
   if (Object.values(PICS).some((p) => p.made !== 'supplied')) fail('photos.ts: PICS holds only Jimmy\'s supplied pictures');
-  if (!failed) console.log(`ok   ${n} scenery plates, wake posters, closing pictures and boat pictures on disk, each labelled as generated`);
+  if (!failed) console.log(`ok   ${n} scenery plates, wake posters and closing pictures on disk, each labelled as generated; Jimmy's four Version 52 renderings on disk`);
   const wake = readFileSync(new URL('../src/scripts/wake.ts', import.meta.url), 'utf8').replace(/\/\/.*|\/\*[^]*?\*\//g, '');
   if (/preload\s*=\s*['"]none|createElement\(['"]source/.test(wake)) fail('wake.ts: preload="none" or <source> on the wake loop (breaks Safari)');
 }
@@ -239,15 +247,29 @@ if (existsSync(videoDir)) {
 {
   const sky = JSON.parse(readFileSync(new URL('../src/data/hero-sky.json', import.meta.url), 'utf8'));
   let bad = 0;
-  for (const plate of ['p', 'l'])
+  for (const plate of Object.keys(STILLS))
     for (const key of PICTURES) {
       const f = sky[plate]?.[key];
-      const steps = (a) => Array.isArray(a) && a.length > 0 && a.every(([x, y]) => x >= 0 && x <= 1 && y > 0.05 && y < 0.6);
+      const steps = (a) => Array.isArray(a) && a.length > 0 && a.every(([x, y]) => x >= 0 && x <= 1 && y > 0.05 && y < 0.66);
       if (!f || !steps(f.left) || !steps(f.right)) { fail(`src/data/hero-sky.json has no measure for ${key} (${plate}): python3 -I scripts/hero/sky-bounds.py`); bad++; }
     }
-  if (!bad) console.log(`ok   hero-sky.json: free sky measured for ${PICTURES.length} pictures, both plates`);
+  if (!bad) console.log(`ok   hero-sky.json: free sky measured for ${PICTURES.length} pictures`);
 }
 
+// The water's shimmer and the frame's rocking (Version 52): they move only where motion is allowed, and only water.
+{
+  const motion = readFileSync(new URL('../src/styles/motion.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  const before = motion.slice(0, motion.indexOf('@media (prefers-reduced-motion: no-preference)'));
+  if (!/sway-roll/.test(motion) || /sway/.test(before)) fail('motion.css: the sway effect must be inside prefers-reduced-motion: no-preference');
+  const heroCss = readFileSync(new URL('../src/styles/hero.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '');
+  if (/@keyframes|animation:/.test(heroCss)) fail('hero.css: no animation here; the frame\'s rocking is the sway effect in motion.css');
+  const heroTs = readFileSync(new URL('../src/scripts/hero.ts', import.meta.url), 'utf8');
+  if (!/const NIGHT: string = '';/.test(heroTs)) fail('hero.ts: the night lights are off since Version 52 (NIGHT must be empty): Jimmy\'s night rendering has its lighting painted in');
+  else console.log('ok   sway moves only where motion is allowed; the night lights are off (Jimmy\'s night rendering carries its own)');
+}
+
+// DORMANT since Version 52: the night lights are off (hero.ts NIGHT). The checks below keep their data whole for
+// the day they return over a new night loop.
 // The night lights (Dec 18; Jimmy: stern underwater lights, a lit galley, a red wheelhouse) are placed by where
 // the panes and the stern are in the night loop, frame by frame: the measure must be there, whole, and as long as
 // the loop. Their colour may move only where motion is allowed.
@@ -265,7 +287,7 @@ if (existsSync(videoDir)) {
       : '';
     if (why) { fail(`src/data/hero-lights.json (${plate}): ${why}: python3 -I scripts/hero/night-lights.py`); bad++; continue; }
     const file = new URL(`../public/hero/video/${clipDir('night-clear')}night-clear.${plate}.${clipVersion('night-clear')}.h264.mp4`, import.meta.url);
-    if (existsSync(file)) {
+    if (LOOPS && existsSync(file)) {
       let frames = 0;
       try { frames = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', file.pathname]).toString().trim()); } catch {} // no ffprobe: the length is not checked
       if (frames && frames !== m.frames) { fail(`src/data/hero-lights.json (${plate}) was measured on a loop of ${m.frames} frames; the night loop has ${frames}: python3 -I scripts/hero/night-lights.py`); bad++; }

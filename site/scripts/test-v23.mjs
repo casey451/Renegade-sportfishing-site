@@ -11,13 +11,12 @@
 //     of the boat; the drone range keeps every condition.
 //  8. The launch special's card total is the amount plus trips.ts CARD_FEE_PERCENT; no phone or email on /contact/.
 //  9. No page uses the old stand-in files or the old drawn logo files.
-// 10. Jimmy's exterior boat rendering is on no page and not in public/ (Casey, Dec 17: "Dont use this. Use the
-//     images we made."); home 02, /renegade/ and /story/ each show our own boat picture, labelled "Rendering".
-// 11. The livery (Casey, Dec 17: "Make sure the other renderings of the boat on other pages match"): every picture
-//     of our boat a page asks for is a livery version, and since Dec 18 the stacked one (Casey: "put the bird part under renegade on the
-//     bottom and have it more positioned like Jimmy did"): hero posters v5 or later, /boat/ pictures v3 or later,
-//     hero loops v4 or later. No older boat file is left in public/. Every picture on every page comes from a folder
-//     this check knows (LIVERY_FOLDERS: which show the boat and which do not), so a new one cannot slip past it.
+// 10. Version 52 (Dec 18): Jimmy's four final renderings of the remodelled boat are untouched in ../art/v52/ and
+//     are the boat on home, /renegade/, /story/ and /charters/, whole and labelled "Rendering"; his earlier exterior
+//     renderings and our AI pictures of the boat as she was are on no page and not in public/.
+// 11. Every picture of the boat a page asks for is a Version 52 one (hero pictures v52 or later, public/v52/), one
+//     16:9 hero plate, no older boat file left in public/. Every picture on every page comes from a folder this
+//     check knows (LIVERY_FOLDERS: which show the boat and which do not), so a new one cannot slip past it.
 // 13. Version 51 (Dec 18, packet/13-v51-changes.md): the three originals in ../art/v51/ are untouched; Jimmy's new
 //     exterior rendering is on no page; the drone and Captain Johnny are where v51 puts them; every proposed trip
 //     carries the Book Now button in waiting and no link; the MAXXN x Renegade promotion and "Redefining
@@ -110,15 +109,35 @@ if (PROMO.ends !== '2027-06-01T07:00:00Z') fail('launch special must end with Ma
 if (!PHONE && !EMAIL && /href="(?:tel|mailto):/.test(pages['/contact/'])) fail('/contact/: a phone or email is shown before Jimmy verified one');
 // 9
 for (const [page, html] of Object.entries(pages)) if (/plates\/stand-in|logo-compact|logo-full\.v1|favicon\.svg|share\.v1/.test(html)) fail(`${page}: still uses a stand-in vessel crop or an old logo file`);
-// 10
-for (const [page, html] of Object.entries(pages)) if (/\/v23\/boat-/.test(html)) fail(`${page}: shows Jimmy's exterior boat rendering, which Casey took off the site (Dec 17)`);
-if (readdirSync(join(root, 'public/v23')).some((f) => f.startsWith('boat-'))) fail('public/v23/ still holds the exterior boat rendering (boat-*): delete it, the original stays in art/v23/');
-for (const [page, file] of [['/', '/boat/bow-p-'], ['/renegade/', '/boat/at-rest-'], ['/story/', '/boat/underway-']]) {
-  const at = pages[page].indexOf(file);
-  if (at < 0) { fail(`${page}: our boat picture (${file}*) is missing`); continue; }
-  if (!/>Rendering</.test(pages[page].slice(at, at + 4000))) fail(`${page}: our boat picture must carry the label "Rendering" (it is AI-made, never a photo)`);
+// 10 (Version 52, Dec 18). Jimmy: "we are doing a complete remodel on it … this is exactly how it will look when
+// we are done". His four final renderings (art/v52/) ARE the boat: the hero's picture and the boat on home,
+// /renegade/, /story/ and /charters/, each whole and labelled Rendering. His two earlier exterior renderings stay in
+// the archive and on no page; our AI pictures of the boat as she was (public/boat/, the v5 posters) are gone.
+{
+  const V52 = {
+    'Renegade_Daytime_Clean_Cabin_4K.png': 'ebb5bdea9b0f2a45eafefac7602881ddda4a31aabb0ddd3eef7eb4f1cb224006',
+    'Renegade_Day_Sky_Matched_Port_4K.png': 'abef8503894fbc526fed8b5798ce972f03bea7e2ecc8c334cedee9ea7b892a9d',
+    'Renegade_Night_Starboard_Matched_Lighting.png': '7c15ce15a76860e29b4de9be89caa07a4f2a680f7e1a6380ea2dd81142436331',
+    'Renegade_Night_Sky_Matched_Port.png': '6fade1cae2479afd13a1970942ca1bdc6c95605c0fb76c66a076d7007068dac5',
+  };
+  const dir = join(root, '../art/v52');
+  for (const [file, sha] of Object.entries(V52)) {
+    if (!existsSync(join(dir, file))) fail(`art/v52/${file} is missing`);
+    else if (createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha) fail(`art/v52/${file} is not the file Jimmy supplied (hash differs)`);
+  }
+  if (readdirSync(dir).length !== 4) fail('art/v52/ holds Jimmy\'s four renderings and nothing else');
+  for (const [page, html] of Object.entries(pages)) if (/\/v23\/boat-/.test(html)) fail(`${page}: shows Jimmy's first exterior rendering (Version 23), which Version 52 replaced`);
+  if (readdirSync(join(root, 'public/v23')).some((f) => f.startsWith('boat-'))) fail('public/v23/ still holds the first exterior boat rendering (boat-*): delete it, the original stays in art/v23/');
+  if (existsSync(join(root, 'public/boat'))) fail('public/boat/ is back: our AI pictures of the boat before her remodel must not be in public/');
+  if (readdirSync(join(root, 'public/v52')).some((f) => !/^boat-(day|day-port|night|night-port)-\d+\.v1\.(avif|webp)$/.test(f))) fail('public/v52/ holds a file that is not one of the four renderings');
+  for (const [page, file] of [['/', '/v52/boat-day-port-'], ['/renegade/', '/v52/boat-day-'], ['/story/', '/v52/boat-night-port-'], ['/charters/', '/v52/boat-night-']]) {
+    const at = pages[page].indexOf(file);
+    if (at < 0) { fail(`${page}: Jimmy's rendering of the boat (${file}*) is missing`); continue; }
+    if (!/>Rendering</.test(pages[page].slice(at, at + 4000))) fail(`${page}: the boat's picture must carry the label "Rendering"`);
+    if (!/class="pic__frame"/.test(pages[page].slice(Math.max(0, at - 600), at))) fail(`${page}: the boat's picture must be shown whole (components/Pic.astro)`);
+  }
+  if (!failed) ok('the boat (Version 52): 4 originals in art/v52/ untouched; Jimmy\'s renderings on home, /renegade/, /story/ and /charters/, whole and labelled Rendering; no older boat picture anywhere');
 }
-if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/ and /story/, each labelled Rendering; the supplied exterior rendering on no page');
 // 10b (Dec 17, 21:06 and 21:07, Casey: "Dont need to see the same thing twice in one frame", "That video doent need
 // to say rendering"): the hero video has no printed label, and its poster's alt text says what it is. The logo
 // rule changed on Dec 18 (below).
@@ -141,15 +160,16 @@ if (!failed) ok('the boat outside the hero: our own pictures on home, /renegade/
 }
 
 // 11
-// Where pictures live, and whether the boat's outside is in them. A folder that shows the boat names the first
-// version that carries the livery as it is now: the lockup stacked on the hull (RENEGADE, the bird under it, COAST
-// TO COAST) and centred on the aft-cabin panel. Looked at one by one on Dec 18 (notes.md "Dec 18, the livery stacked").
+// Where pictures live, and whether the boat's outside is in them. Since Version 52 (Dec 18) every picture of the
+// boat is one of Jimmy's four final renderings of her AFTER the remodel, scaled and nothing else: the hero's two
+// pictures (public/hero/, v52 or later) and the four in public/v52/. A page that asks for an older picture of the
+// boat (the boat as she was: hero posters before v52, anything in /boat/) fails, and so does a folder not named here.
 const LIVERY_FOLDERS = {
-  '/hero/': { boat: true, from: 5, what: 'hero posters' },          // {scene}-{l|p}{width}.vN; wx-* and sea-* are masks, no picture
-  '/boat/': { boat: true, from: 3, what: 'our boat pictures' },     // bow, at-rest, underway
+  '/hero/': { boat: true, from: 52, what: 'hero pictures' },        // {scene}-l{width}.vN; wx-*, water-* and sea-* are masks, no picture
+  '/v52/': { boat: true, from: 1, what: "Jimmy's Version 52 renderings" }, // boat-day, boat-day-port, boat-night, boat-night-port
   '/plates/': { boat: false },                                       // sea-and-sky scenery, the wake, the closing pictures
-  '/v51/': { boat: false },                                          // Version 51: the drone, Captain Johnny (his new exterior boat is barred by check 13)
-  '/v23/': { boat: false },                                          // Jimmy's galley, bunk room, people, MAXXN (his exterior boat is barred by check 10)
+  '/v51/': { boat: false },                                          // Version 51: the drone, Captain Johnny (its exterior boat is barred by check 13)
+  '/v23/': { boat: false },                                          // Jimmy's galley, bunk room, people, MAXXN (its exterior boat is barred by check 10)
   '/brand/': { boat: false },                                        // logos, the bird, the grain
   '/og/': { boat: false },                                           // the share card: the logo on ink
 };
@@ -166,20 +186,20 @@ for (const [page, html] of Object.entries(pages)) {
       continue;
     }
     const rule = LIVERY_FOLDERS[folder];
-    if (!rule.boat || /^(wx-|sea-)/.test(name)) continue;
+    if (!rule.boat || /^(wx-|sea-|water-)/.test(name)) continue;
     boatRefs++;
     const v = Number(/\.v(\d+)$/.exec(name)?.[1]);
-    if (!(v >= rule.from)) fail(`${page}: ${url} is a picture of the boat from before the stacked livery (${rule.what} must be v${rule.from} or later)`);
+    if (!(v >= rule.from)) fail(`${page}: ${url} is a picture of the boat before her remodel (${rule.what} must be v${rule.from} or later)`);
     seenBoat.set(`${folder}${name.replace(/\{s\}/, '{scene}').replace(/-?\d+\.v\d+$/, '')}`, (seenBoat.get(`${folder}${name.replace(/\{s\}/, '{scene}').replace(/-?\d+\.v\d+$/, '')}`) ?? new Set()).add(page));
   }
-  for (const [url, v] of html.matchAll(/[\w./:-]*\.[lp]\.v(\d+)\.(?:av1|hevc|h264)\.mp4/g)) if (!/wake-/.test(url) && Number(v) < 4) fail(`${page}: ${url} is a hero loop from before the stacked livery (v4 or later)`);
+  for (const [url, v] of html.matchAll(/[\w./:-]*\.[lp]\.v(\d+)\.(?:av1|hevc|h264)\.mp4/g)) if (!/wake-/.test(url) && Number(v) < 52) fail(`${page}: ${url} is a hero loop of the boat before her remodel (v52 or later)`);
   if (/\/gallery\/stand-in\//.test(html)) fail(`${page}: a stand-in gallery picture (the old boat) is on a real page; they are for the lab only`);
 }
-for (const f of readdirSync(join(root, 'public/hero'))) { const v = /-[lp]\d+\.v(\d+)\.(?:avif|webp)$/.exec(f); if (v && Number(v[1]) < 5) fail(`public/hero/${f}: a poster from before the stacked livery is still in public/`); }
-for (const f of readdirSync(join(root, 'public/boat'))) { const v = /\.v(\d+)\.(?:avif|webp)$/.exec(f); if (!v || Number(v[1]) < 3) fail(`public/boat/${f}: a boat picture from before the stacked livery is still in public/`); }
+for (const f of readdirSync(join(root, 'public/hero'))) { const v = /-[lp]\d+\.v(\d+)\.(?:avif|webp)$/.exec(f); if (v && Number(v[1]) < 52) fail(`public/hero/${f}: a picture of the boat before her remodel is still in public/`); }
+if (/\/hero\/[\w{}-]*-p\d+\./.test(pages['/'])) fail('/: asks for a 9:16 hero plate; Version 52 has one 16:9 plate (Jimmy\'s renderings are never cropped into another file)');
 if (existsSync(join(dist, 'gallery/stand-in'))) fail('dist/gallery/stand-in/ exists: the stand-in pictures of the old boat must not be in a normal build');
 if (!boatRefs) fail('the livery check found no picture of the boat on any page: its pattern is broken');
-if (!failed) ok(`livery: ${boatRefs} references to pictures of the boat on ${Object.keys(pages).length} pages, every one a livery version (${[...seenBoat].map(([k, v]) => `${k} on ${[...v].join(' ')}`).join('; ')})`);
+if (!failed) ok(`the remodelled boat: ${boatRefs} references to pictures of the boat on ${Object.keys(pages).length} pages, every one Jimmy's Version 52 rendering (${[...seenBoat].map(([k, v]) => `${k} on ${[...v].join(' ')}`).join('; ')})`);
 
 // 12 (Dec 17, evening). The site follows v23's structure: its eight menu items in its order, then Book Now; every
 // page of its list exists; every old address still answers; no link anywhere to H&M Landing's site or Instagram.
@@ -210,7 +230,7 @@ if (!failed) ok(`livery: ${boatRefs} references to pictures of the boat on ${Obj
     else if (createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha) fail(`art/v51/${file} is not the file Jimmy supplied (hash differs)`);
   }
   if (readdirSync(dir).length !== 3) fail('art/v51/ holds Jimmy\'s three files and nothing else');
-  for (const [page, html] of Object.entries(pages)) if (/offshore-antennas|\/v51\/(?!drone-|johnny-)/.test(html)) fail(`${page}: shows a Version 51 picture that is not the drone or Captain Johnny (Jimmy's new exterior rendering is on no page: Casey kept our boat, Dec 18)`);
+  for (const [page, html] of Object.entries(pages)) if (/offshore-antennas|\/v51\/(?!drone-|johnny-)/.test(html)) fail(`${page}: shows a Version 51 picture that is not the drone or Captain Johnny (its exterior rendering is on no page: Version 52's replaced it)`);
   if (readdirSync(join(root, 'public/v51')).some((f) => !/^(drone|johnny)-\d+\.v1\.(avif|webp)$/.test(f))) fail('public/v51/ holds a file that is not the drone or Captain Johnny');
   const crew = text(main(pages['/crew/']));
   const order = ['Jimmy Wilkie', 'Where It Started', 'Captain Johnny', 'Second Captain', 'Fred Redick', 'Jason'].map((w) => crew.indexOf(w));

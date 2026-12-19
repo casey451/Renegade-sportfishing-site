@@ -1,8 +1,8 @@
 ---
 // /story/ (Dec 17 evening; v23 02A "Our Story"): v23's order and layout: "A dream turned reality." in mustard,
 // the mission beside the boat (words left, picture right, as v23 floats it), the closing line, then Where It
-// Started and Meet the Crew as two buttons. The boat is OUR picture of her underway (photos.ts OURS; labelled
-// Rendering). The family photo and the tribute are NOT here: they live on /where-it-started/ only (v23).
+// Started and Meet the Crew as two buttons. The boat is Jimmy's Version 52 rendering of her at night, from port
+// (PICS `boatNightPort`; whole, labelled Rendering). The family photo and the tribute are NOT here: they live on /where-it-started/ only (v23).
 // Copy: src/data/content.ts STORY (packet/12).
 // Effects by name: arrive, pull-back + veil (band), rise (heading, picture, paragraphs, closing line), line-draw (page end).
 import '../styles/page.css';
@@ -18,7 +18,7 @@ import { STORY } from '../data/content';
     <ScenicBand view="blue" title="Our Story" x={0.7} y={58} />
     <section class="v-sec">
       <div class="wrap split split--flip split--top">
-        <div class="story__pic" data-rise><Pic pic="underway" sizes="(min-width: 64em) 44vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
+        <div class="story__pic" data-rise><Pic pic="boatNightPort" sizes="(min-width: 64em) 44vw, (min-width: 48em) 46vw, calc(100vw - 3rem)" /></div>
         <div class="split__text">
           <h2 class="split__title split__title--gold" data-rise>{STORY.title}</h2>
           <div class="prose">

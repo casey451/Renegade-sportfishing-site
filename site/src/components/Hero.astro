@@ -7,6 +7,9 @@
 // picture: the hero loop in San Diego's light and weather, in its own panel (`.hero__pic`), whole, with no shade
 // over her (v23: "Do not add a dark image overlay"); the seam between panel and picture is a short fade, not a box.
 // Dec 18: the live readings are a small glass card on the picture's sky (`.wxc`, src/scripts/card.ts).
+// Version 52 (Dec 18): the picture is Jimmy's own final rendering of the remodelled boat (day or night by San
+// Diego's clock), ONE 16:9 plate at every size, never cropped into another file; the water's shimmer is drawn
+// over it (src/scripts/drift.ts) until the new hero loops exist (packet/14-hero-video-v52.md).
 // Markup and first paint only; behaviour is in src/scripts/hero.ts and scene.ts.
 // Load order (04 §3): 1. boot.js in <head> picks the scene (time of day, and the sky from the last page view)
 // and preloads its poster. 2. This markup paints: scene-coloured gradient, then the poster (the LCP element,
@@ -20,50 +23,50 @@ import '../styles/motion.css';
 import { transform } from 'esbuild';
 import stillSource from '../scripts/still.js?raw';
 import placeholders from '../data/hero-placeholders.json';
-import { PORTRAIT, STILLS, stillSet } from '../data/scenes';
+import { STILLS, stillSet } from '../data/scenes';
 import { HERO_SIZES } from '../data/layout';
 import { HOME } from '../data/content';
 import { LOGO_FULL, SHARE } from '../data/site';
 
 const still = (await transform(stillSource, { minify: true })).code.trim();
-const { p, l } = STILLS;
+const { l } = STILLS;
 const day = (set: string) => set.replaceAll('{s}', 'day-clear');
 
 // Gradient stand-ins for the "blur placeholder": six stops sampled from each time's poster (scripts/hero/poster-placeholders.py), about 1 KB.
-const ph = Object.entries(placeholders as Record<string, Record<'p' | 'l', [number, string][]>>)
+const ph = Object.entries(placeholders as Record<string, Record<'l', [number, string][]>>)
   .map(([time, plates]) => {
     const g = (stops: [number, string][]) => `linear-gradient(${stops.map(([at, c]) => `${c} ${at}%`).join(',')})`;
     const sel = time === 'day' ? ':root' : `[data-time=${time}]`;
-    return `${sel}{--hero-ph-p:${g(plates.p)};--hero-ph-l:${g(plates.l)}}`;
+    return `${sel}{--hero-ph-l:${g(plates.l)}}`;
   })
   .sort((a) => (a.startsWith(':root') ? -1 : 1))
   .join('');
 
 const sizes = HERO_SIZES;
-// The loop and its poster are AI-made. Casey, Dec 17, 21:07: "That video doent need to say rendering": no label on
-// screen; the picture still says what it is to anyone who cannot see it (the poster's alt), and every file keeps
-// its IPTC "generated" label.
-const ALT = 'Rendering of the Renegade on the water, her name on the hull';
+// The picture is a rendering (Jimmy's, of the boat as she will be). Casey, Dec 17, 21:07: "That video doent need to
+// say rendering": no label on screen in the hero; the picture still says what it is to anyone who cannot see it.
+const ALT = 'Rendering of the Renegade after her remodel, on calm water off San Diego, her name on the hull and the wheelhouse';
 // the full logo's drawn width (hero.css `.hero__logo`)
 const LOGO_SIZES = '(min-width: 62em) 16rem, (min-width: 48em) 14rem, 11rem';
 ---
 <style is:inline set:html={ph}></style>
 <section class="hero" data-hero data-budget="hero">
   <div class="hero__pic">
+    <!-- `.hero__sway`: the whole frame rocks a little, as a camera on the water does (the `sway` effect, motion.css);
+         the picture, the weather over it and the shimmer move as one, so nothing slides against the boat. -->
+    <div class="hero__sway" data-hero-sway>
     <div class="hero__media" data-hero-media data-pull>
       <picture>
-        <source type="image/avif" media={PORTRAIT} data-srcset={stillSet('p', 'avif')} sizes={sizes.p} width={p.w} height={p.h} />
-        <source type="image/webp" media={PORTRAIT} data-srcset={stillSet('p', 'webp')} sizes={sizes.p} width={p.w} height={p.h} />
         <source type="image/avif" data-srcset={stillSet('l', 'avif')} sizes={sizes.l} />
         <img class="hero__fill" data-srcset={stillSet('l', 'webp')} sizes={sizes.l} width={l.w} height={l.h} alt={ALT} fetchpriority="high" decoding="async" />
       </picture>
       <noscript>
         <picture>
-          <source type="image/avif" media={PORTRAIT} srcset={day(stillSet('p', 'avif'))} sizes={sizes.p} />
           <source type="image/avif" srcset={day(stillSet('l', 'avif'))} sizes={sizes.l} />
           <img class="hero__fill" srcset={day(stillSet('l', 'webp'))} sizes={sizes.l} width={l.w} height={l.h} alt={ALT} />
         </picture>
       </noscript>
+    </div>
     </div>
     <div class="hero__dim"></div>
     <div class="hero__tint" data-hero-tint></div>
@@ -100,7 +103,7 @@ const LOGO_SIZES = '(min-width: 62em) 16rem, (min-width: 48em) 14rem, 11rem';
       <span data-r="swell">Swell <b></b> ft<span data-r="period" class="hero__wide"> @ <b></b> s</span></span>
       <span data-r="sunrise">Sunrise <b></b></span>
     </p>
-    <button class="round hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause video" hidden>
+    <button class="round hero__pause" type="button" data-hero-pause data-state="playing" aria-label="Pause motion" hidden>
       <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" /></svg>
       <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
     </button>

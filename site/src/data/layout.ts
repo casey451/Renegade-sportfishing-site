@@ -1,16 +1,18 @@
 // Layout facts shared by markup and the preload in <head> (Dec 17 evening). Not copy, not pictures.
 
 /**
- * How wide the hero's poster is DRAWN, for `sizes` (Hero.astro, and boot.js's preload through Base.astro).
- * Since the hero took Version 23's layout the picture sits in its own panel: full width and a share of the
- * height under 992 px, the right 57% from there up (hero.css). The plate is cover-fitted in that panel:
- *   p (9:16, a device held upright): as wide as the panel;
- *   l (16:9): as wide as the panel, or 16:9 of its height where that is more (the split, about 46vw tall).
- * The upright plate is declared a little under the panel's width (92vw): a 412 px phone at 1.75× then takes the
- * 720 px file (63 KB) and not the 1080 px one (115 KB) for 1 px; a 3× phone still takes the 1080. The poster is the
- * largest paint on a phone now that it no longer fills the whole screen, so its weight is the LCP (04 §2).
+ * How wide the hero's picture is DRAWN, for `sizes` (Hero.astro, and boot.js's preload through Base.astro).
+ * Version 52 (Dec 18): one 16:9 plate at every size (scenes.ts PORTRAIT), cover-fitted in the picture panel
+ * (hero.css), which is always narrower than 16:9, so the plate is as wide as 16:9 of the panel's height:
+ *   the split (from 992 px): the panel is at most 41vw tall: 73vw;
+ *   upright under it: the panel is 70vw to 74vw tall, so the plate is drawn 124vw to 132vw wide. Declared at
+ *     112vw: a 412 px phone at 1.75× then takes the 960 px file and not the 1280 px one for a few pixels; a 3×
+ *     phone takes the 1280 or the 1920. The picture is the largest paint on a phone, so its weight is the LCP (04 §2);
+ *   on its side under the split: as wide as the screen.
+ * `p` is kept for boot.js's preload list; the 9:16 plate is not in use (it never matches).
  */
-export const HERO_SIZES = { p: '(min-width: 62em) 57vw, 92vw', l: '(min-width: 62em) 84vw, 100vw' } as const;
+const HERO_L = '(min-width: 62em) 73vw, (orientation: portrait) 112vw, 100vw';
+export const HERO_SIZES = { p: HERO_L, l: HERO_L } as const;
 
 /**
  * The same for the page head's sea plate (ScenicBand.astro, Base.astro's preload). The 4:5 plate of a phone is

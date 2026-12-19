@@ -1,6 +1,6 @@
 ---
-// One of Jimmy's real pictures (src/data/photos.ts PICS; Dec 17), or one of our own pictures of the boat (OURS,
-// AI-made, cut to the shape it is shown at): ALWAYS the whole picture at its own shape.
+// One of Jimmy's pictures (src/data/photos.ts PICS; Dec 17; the boat's outside: his Version 52 renderings, Dec 18):
+// ALWAYS the whole picture at its own shape.
 // The frame takes the picture's aspect ratio, so nothing is ever cropped at any width: faces, both people, the
 // bow, the stern and the rail stay in. No drift and no settle here on purpose: both would slide or scale the
 // picture inside its frame and cut its edges while they run. The figure may `rise` (the caller's data-rise).
@@ -10,10 +10,10 @@
 // Props: pic (name in PICS), sizes, caption (optional figcaption), eager (above the fold), label (false hides the tag
 // where a caption already says it).
 import '../styles/page.css';
-import { OURS, PICS, picSet, picSrc, type OurName, type Pic, type PicName } from '../data/photos';
+import { PICS, picSet, picSrc, type Pic, type PicName } from '../data/photos';
 
 interface Props {
-  pic: PicName | OurName;
+  pic: PicName;
   sizes: string;
   caption?: string;
   eager?: boolean;
@@ -21,7 +21,7 @@ interface Props {
   class?: string;
 }
 const { pic, sizes, caption, eager = false, label = true, class: cls } = Astro.props;
-const p: Pic = { ...PICS, ...OURS }[pic];
+const p: Pic = PICS[pic];
 ---
 <figure class:list={['pic', cls]} style={`--ar:${p.w}/${p.h}`}>
   <div class="pic__frame">

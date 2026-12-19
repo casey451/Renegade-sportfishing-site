@@ -1,3 +1,6 @@
+// Version 52 (Dec 18): the picture is Jimmy's rendering of the remodelled boat and there are no loops yet
+// (scenes.ts LOOPS). What moves until they exist: the water's shimmer (drift.ts) and the frame's slight rocking
+// (the `sway` effect), both under the pause button; the night lights are off (his lighting is in his picture).
 // Hero (04 §3, DESIGN-DECISIONS §2.3 and §4): the still is already painted by the time this runs. This file
 // adds, in order and only where allowed: the weather tint, the weather card on the sky (card.ts), the hero loop (or the retired
 // moving sea, if SEA_LIVE were switched back on), the gull shadows and the live weather (rain, fog, haze, wind:
@@ -15,14 +18,18 @@ import { showsWx } from '../data/weather';
 import type { WxFx } from './wx';
 import type { Card } from './card';
 import type { Lights } from './lights';
+import type { Drift } from './drift';
 import type { Sea } from './sea';
 
-/** The one picture the night lights are measured for (src/data/hero-lights.json). */
-const NIGHT = 'night-clear';
+/** The one picture the night lights are measured for (src/data/hero-lights.json). NONE since Version 52: Jimmy's
+ *  night rendering has his lighting painted in (red wheelhouse, warm galley, the light under the stern), and our
+ *  lights were measured on the old boat. If they return over a new night loop: measure it, then name it here. */
+const NIGHT: string = '';
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 if (hero) {
   const $ = <T extends HTMLElement>(name: string) => hero.querySelector<T>(`[data-hero-${name}]`)!;
   const media = $('media');
+  const sway = $('sway');
   const still = media.querySelector<HTMLImageElement>('img')!;
   const tint = $('tint');
   const button = $<HTMLButtonElement>('pause');
@@ -77,15 +84,17 @@ if (hero) {
   // The Renegade's night lights (lights.ts, Dec 18): fetched when the night picture shows, placed by measured data.
   let lights: Lights | undefined;
   let lightsLoad = false;
+  // The water's shimmer and the frame's rocking (drift.ts, Version 52): made after load, run while `fxOn`.
+  let drift: Drift | undefined;
   // The lab page can hold the weather still for a capture (`?still`), as reduced motion would.
   const wxLab = lab ? new URLSearchParams(location.search) : undefined;
 
   /** Pause button: hidden until there is something to pause or play (never a control that does nothing). */
   const show = () => {
-    button.hidden = !clip && !canSea && !wx?.moving;
+    button.hidden = !clip && !canSea && !wx?.moving && !drift;
     const on = clip || canSea ? playing : fxOn;
     button.dataset.state = on ? 'playing' : 'paused';
-    button.setAttribute('aria-label', on ? 'Pause video' : 'Play video');
+    button.setAttribute('aria-label', on ? 'Pause motion' : 'Play motion');
   };
 
   /** One place decides whether anything moves: wanted, on screen, tab visible (08 §6 rule 6). */
@@ -96,6 +105,10 @@ if (hero) {
     wx?.motion(fxOn);
     wx?.run(fxOn && inView && !document.hidden);
     lights?.run(fxOn && inView && !document.hidden);
+    // the shimmer and the rocking: never under a loop (the loop is the motion then)
+    const moving = fxOn && inView && !document.hidden && !video && !!drift?.ok;
+    drift?.run(moving);
+    sway.toggleAttribute('data-run', moving);
     if (run && scene?.sunny && !reduce.matches && liveOn) {
       if (!stopGulls) {
         stopGulls = () => {}; // claimed while the module loads
@@ -278,6 +291,21 @@ if (hero) {
     sync();
   };
 
+  /** The shimmer: fetched once the page has loaded and is idle, where WebGL is to be had. It starts by itself only
+   *  where motion is welcome (`fxOn`); otherwise it waits under the play button. */
+  const setDrift = () => {
+    if (drift || clip || canSea) return;
+    void import('./drift').then((m) => {
+      drift = m.startDrift(media, still, lab);
+      if (!drift) return;
+      if (lab) (window as unknown as { drift: Drift }).drift = drift;
+      show();
+      // its two pictures arrive a moment later: look again until it can run
+      const wait = setInterval(() => drift!.ok && (clearInterval(wait), sync()), 200);
+      setTimeout(() => clearInterval(wait), 10000);
+    }, () => {});
+  };
+
   /** The readings: the card on the sky; on a phone held sideways, the caption under the picture (hero.css). */
   const fill = (c: Conditions | null) => {
     if (card) card.set(c, scene?.weather, scene!.time);
@@ -352,7 +380,7 @@ if (hero) {
     sync();
   });
   // the sea is drawn to the hero's own size: re-measure when it changes (address bar, rotation, window)
-  new ResizeObserver(() => (sea?.fit(), wx?.fit(), card?.fit(), lights?.fit())).observe(hero);
+  new ResizeObserver(() => (sea?.fit(), wx?.fit(), card?.fit(), lights?.fit(), drift?.fit())).observe(hero);
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     sync();
@@ -360,7 +388,7 @@ if (hero) {
   document.addEventListener('visibilitychange', sync);
   // Back from another page (Safari keeps the page whole, with its video paused): pick the loop up again.
   addEventListener('pageshow', (e) => e.persisted && sync());
-  portrait.addEventListener('change', () => (wx?.fit(), card?.fit(), lights?.fit(), (video || sea) && load()));
+  portrait.addEventListener('change', () => (wx?.fit(), card?.fit(), lights?.fit(), drift?.fit(), (video || sea) && load()));
   // reduced motion switched on while the page is open: stop (the visitor can still press play)
   reduce.addEventListener('change', () => {
     if (!reduce.matches) return;
@@ -375,6 +403,7 @@ if (hero) {
     const ghost = !reduce.matches && still.currentSrc ? (picture.cloneNode(true) as HTMLElement) : undefined;
     for (const el of hero.querySelectorAll<HTMLImageElement | HTMLSourceElement>('[data-srcset]'))
       el.srcset = el.dataset.srcset!.replace(/\{s\}/g, key);
+    drift?.refresh();
     if (!ghost) return;
     const img = ghost.querySelector('img')!;
     img.removeAttribute('fetchpriority');
@@ -411,5 +440,6 @@ if (hero) {
     setWx();
     setLights();
     afterLoad(setClip);
+    afterLoad(setDrift);
   });
 }
