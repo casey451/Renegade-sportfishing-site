@@ -1207,3 +1207,6 @@ Every seam is inside an ordinary frame's step. A mid-fade frame of the day, grey
 - Review files: `/mnt/user-data/outputs/v54-review/` (before/after sheet, home at 390 and 1440 by day, night, first light and grey night, a 6 s 720p clip of the day loop across its seam).
 - **Not checked:** the loops watched as moving pictures by a person; a real iPhone or Safari on a Mac; R2.
 - **For Casey:** drag `renegade-v54-upload/` into `hero/renegade-hero-videos/` on R2; all 36 files must answer `206` and `video/mp4` before `main` moves. Show Jimmy the day frame.
+
+## Dec 20: the wake closes home
+Jimmy (texted with two screenshots, relayed by Casey Dec 20, 05:12: "We should put this at the bottom of the site ... Where this is"; Casey: "make it live"): the wake at first light (WakeBand, the loop) now ends the home page in place of the gull still; the gull (CloseBand name="gull") ends /open-party/ in its place, so neither shows twice. Same frame shapes (4:5 phones, 21:9 from tablet), nothing else changed. npm test passes; the loop plays on home at 390 and 1440 px.
