@@ -1210,3 +1210,6 @@ Every seam is inside an ordinary frame's step. A mid-fade frame of the day, grey
 
 ## Dec 20: the wake closes home
 Jimmy (texted with two screenshots, relayed by Casey Dec 20, 05:12: "We should put this at the bottom of the site ... Where this is"; Casey: "make it live"): the wake at first light (WakeBand, the loop) now ends the home page in place of the gull still; the gull (CloseBand name="gull") ends /open-party/ in its place, so neither shows twice. Same frame shapes (4:5 phones, 21:9 from tablet), nothing else changed. npm test passes; the loop plays on home at 390 and 1440 px.
+
+## Dec 20: no pause button on the wake
+Casey, Dec 20, 05:25: "Remove the pause button". The wake loop that closes home has no button of its own; it still waits for load, plays only on screen, and stays a still under reduced motion, Save-Data, 2G/3G or a pause set on the hero.

@@ -4,8 +4,8 @@
 // decoration: empty alt text, hidden from readers, no words.
 // The picture is the loop's first frame (public/plates/wake-dawn-*); the loop is laid over it by wake.ts the
 // way the hero's is (04 §3): only where the build has clips (MEDIA_BASE), after the page has loaded and the band
-// is near, by `src` (never <source> with preload="none": Safari), paused off screen, and a still with a play
-// button under reduced motion, Save-Data, a slow link or the visitor's own pause.
+// is near, by `src` (never <source> with preload="none": Safari), paused off screen, and a still (no button since Dec 20)
+// under reduced motion, Save-Data, a slow link or the visitor's own pause on the hero.
 // Effects by name (motion.css): drift (picture and loop move together in the frame), loop (the fade-in).
 import '../styles/ui.css';
 import '../styles/page.css';
@@ -26,12 +26,6 @@ const files = MEDIA_BASE ? JSON.stringify({ p: wakeFiles('p', MEDIA_BASE), l: wa
     </picture>
   </div>
   <div class="wake__shade" aria-hidden="true"></div>
-  {files && (
-    <button class="round wake__pause" type="button" data-wake-pause data-state="playing" aria-label="Pause video" hidden>
-      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1h3v12H3zM8 1h3v12H8z" /></svg>
-      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1l10 6-10 6z" /></svg>
-    </button>
-  )}
 </div>
 {files && <script>import '../scripts/wake.ts';</script>}
 
@@ -46,9 +40,6 @@ const files = MEDIA_BASE ? JSON.stringify({ p: wakeFiles('p', MEDIA_BASE), l: wa
     pointer-events: none;
     background: linear-gradient(rgb(0 0 0 / 0) 68%, var(--foot));
   }
-  .wake__pause { position: absolute; z-index: 1; left: var(--gutter); bottom: var(--space-5); background: rgb(0 0 0 / 0.45); }
-  .wake__pause svg + svg, .wake__pause[data-state='paused'] svg { display: none; }
-  .wake__pause[data-state='paused'] svg + svg { display: block; }
   @media (min-width: 48em) {
     .wake { aspect-ratio: 21 / 9; max-height: 72svh; width: 100%; }
   }

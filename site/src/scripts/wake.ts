@@ -3,10 +3,10 @@
 // (the first encode this browser can play, then the next if that fails: never <source> with preload="none",
 // which Safari and every iPhone browser never load); it plays only on screen in a visible tab; reduced motion,
 // Save-Data, a 2G/3G link, a refused autoplay or the visitor's own pause (shared with the hero) leave the still
-// and a play button. A clip that cannot load at all leaves the still and no button.
+// (no button since Dec 20, Casey: "Remove the pause button"; the hero's pause still stops it). A clip that
+// cannot load at all leaves the still.
 const band = document.querySelector<HTMLElement>('[data-wake]');
-const button = band?.querySelector<HTMLButtonElement>('[data-wake-pause]');
-if (band && button && band.dataset.wake) {
+if (band && band.dataset.wake) {
   const files = JSON.parse(band.dataset.wake) as Record<'p' | 'l', { src: string; type: string }[]>;
   const holder = band.querySelector<HTMLElement>('[data-loop]')!;
   const portrait = matchMedia(band.dataset.portrait!);
@@ -25,11 +25,7 @@ if (band && button && band.dataset.wake) {
   let dead = false;
   let video: HTMLVideoElement | undefined;
 
-  const show = () => {
-    button.hidden = dead;
-    button.dataset.state = playing ? 'playing' : 'paused';
-    button.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
-  };
+  const show = () => {};
   const sync = () => {
     if (!video) return;
     playing && inView && !document.hidden ? video.play().catch(() => {}) : video.pause();
@@ -66,7 +62,7 @@ if (band && button && band.dataset.wake) {
       v.play().catch((e: Error) => {
         if (v !== video) return;
         if (e.name === 'NotAllowedError') {
-          playing = false; // Low Power Mode, a data saver: a play button, not a broken player
+          playing = false; // Low Power Mode, a data saver: the still, not a broken player
           show();
         } else if (e.name === 'NotSupportedError' && v.src.endsWith(file.src)) next();
       });
@@ -87,16 +83,6 @@ if (band && button && band.dataset.wake) {
   };
   const want = () => playing && near && !video && !dead && load();
 
-  button.addEventListener('click', () => {
-    playing = !playing;
-    try {
-      playing ? localStorage.removeItem('heroPaused') : (localStorage.heroPaused = '1');
-    } catch {}
-    near = true;
-    want();
-    show();
-    sync();
-  });
   // Fetch when the band is within a screen of view; play only while some of it shows.
   new IntersectionObserver(([entry]) => ((near ||= entry.isIntersecting), want()), { rootMargin: '100% 0px' }).observe(band);
   new IntersectionObserver(([entry]) => ((inView = entry.isIntersecting), sync())).observe(band);
@@ -104,7 +90,7 @@ if (band && button && band.dataset.wake) {
   addEventListener('pageshow', (e) => e.persisted && sync());
   portrait.addEventListener('change', () => video && load());
   reduce.addEventListener('change', () => reduce.matches && ((playing = false), show(), sync()));
-  // Nothing before the page has loaded; then the still shows a play button at once where motion is off.
+  // Nothing before the page has loaded; where motion is off the still stays.
   const start = () => (playing ? want() : show());
   document.readyState === 'complete' ? start() : addEventListener('load', start, { once: true });
 }
