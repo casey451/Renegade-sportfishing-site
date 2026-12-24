@@ -214,10 +214,11 @@ if (!failed) ok(`the remodelled boat: ${boatRefs} references to pictures of the 
   for (const page of ['/', '/story/', '/where-it-started/', '/experience/', '/renegade/', '/innovation/', '/galley/', '/crew/', '/maxxn/', '/open-party/', '/charters/', '/reports/', '/faq/', '/policies/', '/contact/', '/trips/', '/info/', '/book/', '/privacy/', '/accessibility/']) if (!pages[page]) fail(`${page}: the page is missing`);
   for (const id of ['id="open"', 'id="charter"']) if (!pages['/trips/']?.includes(id)) fail(`/trips/ lost its old anchor (${id})`);
   for (const [page, html] of Object.entries(pages)) {
-    if (/hmlanding\.com|instagram\.com/i.test(html)) fail(`${page}: links to H&M Landing's site or Instagram (Jimmy, Dec 17: never)`);
+    if (/hmlanding\.com|instagram\.com\/(?!fishrenegade\/)/i.test(html)) fail(`${page}: links to H&M Landing's site or an Instagram other than @fishrenegade (Jimmy, Dec 17; Casey, Dec 24)`);
+    if (page !== '/404.html' && !html.includes('https://www.instagram.com/fishrenegade/')) fail(`${page}: no Instagram button in the footer (Casey, Dec 24)`);
     for (const [, href] of html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) if (!pages[href] && !/\.(?:avif|webp|png|jpg|pdf|xml|webmanifest)$/.test(href) && !existsSync(join(dist, href))) fail(`${page}: link to ${href}, which is not a page`);
   }
-  if (!failed) ok("v23's structure: eight menu items in its order and Book Now, every v23 page and every old address present, no dead link, no link to H&M Landing's site or Instagram");
+  if (!failed) ok("v23's structure: eight menu items in its order and Book Now, every v23 page and every old address present, no dead link, no link to H&M Landing's site or another Instagram, @fishrenegade in every footer but the one-line 404");
 }
 
 // 13

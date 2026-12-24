@@ -121,10 +121,11 @@ export const PHONE: { display: string; tel: string } | undefined = undefined;
 export const EMAIL: { display: string; mailto: string } | undefined = undefined;
 
 /**
- * Instagram: the full handle is not confirmed (06: "@daiwa_p…", and it may be renamed). While undefined the
- * footer leaves the Instagram link out (O16 lists it, but a guessed address would be worse than none).
+ * Instagram: Renegade's own account, @fishrenegade (Casey, Dec 24: "Need to add a button for the instagram").
+ * The share link's tracking query is dropped. The footer shows it as a button on every page. Still never H&M
+ * Landing's site or the old Instagram (Jimmy, Dec 17); `npm run test:v23` check 12 allows this account only.
  */
-export const INSTAGRAM: { href: string } | undefined = undefined;
+export const INSTAGRAM: { href: string; handle: string } | undefined = { href: 'https://www.instagram.com/fishrenegade/', handle: '@fishrenegade' };
 
 /** Date shown at the top of the privacy and accessibility pages. Update it whenever either page's text changes. */
 export const LEGAL_UPDATED = 'December 15, 2026';

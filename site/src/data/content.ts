@@ -232,7 +232,7 @@ export const CONTACT = {
   line: 'Renegade Sportfishing · San Diego, California',
   title: 'H&M Landing',
   parts: ['Departing from H&M Landing in San Diego, California.', `Parking is available at the landing. Please arrive at least ${ARRIVE_MINUTES} minutes before scheduled departure.`],
-  pending: 'Phone, email and social media links will be added once confirmed.',
+  pending: 'Phone and email will be added once confirmed.',
 };
 
 // ---- MAXXN ------------------------------------------------------------------------------------------------

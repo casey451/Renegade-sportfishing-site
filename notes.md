@@ -1213,3 +1213,6 @@ Jimmy (texted with two screenshots, relayed by Casey Dec 20, 05:12: "We should p
 
 ## Dec 20: no pause button on the wake
 Casey, Dec 20, 05:25: "Remove the pause button". The wake loop that closes home has no button of its own; it still waits for load, plays only on screen, and stays a still under reduced motion, Save-Data, 2G/3G or a pause set on the hero.
+
+## Dec 24: Instagram
+Casey, Dec 24: "Need to add a button for the instagram" (https://www.instagram.com/fishrenegade/, share-link tracking query dropped). Renegade's own account, not the old one Jimmy ruled out on Dec 17. An outline button with the glyph and @fishrenegade under the San Diego group of the footer on every page (the 404 keeps its one-line footer); the small-print Instagram link is not used, so it shows once. INSTAGRAM in site.ts also puts it in home's JSON-LD sameAs. /contact/'s notice now says phone and email only. test:v23 check 12 allows @fishrenegade only and fails if the footer button goes missing.
